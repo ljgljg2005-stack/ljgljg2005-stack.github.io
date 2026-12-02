@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>숏폼커머스실습 3D 쇼룸 | 걸어 다니는 상담·전시 공간</title>
-<meta name="description" content="숏폼커머스실습 3D 웹 쇼룸. 커리큘럼·사례 채널·1:1 과외 상담 데스크를 폰에서 바로 걸어 다니며 둘러보세요. 잘하실 때까지 무한 AS.">
+<meta name="description" content="숏폼커머스실습 3D 웹 쇼룸. 실습 안내·사례 채널·1:1 상담 데스크를 폰에서 바로 걸어 다니며 둘러보세요. 잘하실 때까지 AS.">
 <meta name="theme-color" content="#0D1B2A">
 <meta property="og:title" content="숏폼커머스실습 3D 쇼룸">
-<meta property="og:description" content="커리큘럼·사례 채널·1:1 상담 데스크를 3D 공간에서 걸어 다니며 둘러보세요. 잘하실 때까지 무한 AS.">
+<meta property="og:description" content="실습 안내·사례 채널·1:1 상담 데스크를 3D 공간에서 걸어 다니며 둘러보세요. 잘하실 때까지 AS.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ljgljg2005-stack.github.io/metaverse/">
 <meta property="og:site_name" content="숏폼커머스실습">
@@ -219,7 +219,7 @@
   <dl>
     <dt>PC</dt><dd><b>W A S D</b> / 방향키 이동 · <b>Shift</b> 빠르게 · 마우스 드래그로 시점 회전</dd>
     <dt>폰</dt><dd>왼쪽 아래 <b>조이스틱</b>으로 이동 · 화면을 드래그하면 시점이 돌아갑니다</dd>
-    <dt>부스</dt><dd>커리큘럼·사례·상담 부스를 <b>누르면</b> 상세 카드가 열립니다 (가까이 가면 자동으로 열려요)</dd>
+    <dt>부스</dt><dd>실습 안내·사례·상담 부스를 <b>누르면</b> 상세 카드가 열립니다 (가까이 가면 자동으로 열려요)</dd>
     <dt>바로가기</dt><dd>아래 <b>텔레포트</b> 버튼을 누르면 한 번에 그 자리로 이동합니다</dd>
   </dl>
   <div class="foot">3D가 무겁거나 보이지 않으면 <a href="../">일반 홈페이지</a>에서 모든 내용을 보실 수 있습니다.</div>
@@ -234,7 +234,7 @@
 
 <nav class="tp" id="tp" aria-label="부스 바로가기">
   <button type="button" data-spot="entrance" class="on"><i>◉</i>입구</button>
-  <button type="button" data-spot="curriculum"><i>01</i>커리큘럼</button>
+  <button type="button" data-spot="curriculum"><i>01</i>실습 안내</button>
   <button type="button" data-spot="cases"><i>02</i>사례·채널</button>
   <button type="button" data-spot="desk"><i>03</i>1:1 상담</button>
 </nav>
@@ -266,7 +266,7 @@
 
 <div style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">
   <h1>숏폼커머스실습 3D 웹 쇼룸</h1>
-  <p>커리큘럼, 사례 채널, 1:1 과외 상담 데스크를 3D 공간에서 둘러보세요. 잘하실 때까지 무한 AS.</p>
+  <p>실습 안내, 사례 채널, 1:1 과외 상담 데스크를 3D 공간에서 둘러보세요. 잘하실 때까지 AS.</p>
 </div>
 
 <noscript>
@@ -324,20 +324,20 @@ if(!(window.WebGLRenderingContext || window.WebGL2RenderingContext)){
 /* ── card content ── */
 const CARDS = {
   curriculum: {
-    kicker: 'ZONE 01 · CURRICULUM',
-    title: '커리큘럼',
-    sub: '기획부터 배포까지, 실제로 팔리는 순서 그대로 배웁니다.',
+    kicker: 'ZONE 01 · PRACTICE',
+    title: '실습 안내',
+    sub: '가게마다 목적이 다릅니다. 1:1로 맞춰 진행합니다.',
     body: `
       <ol class="c-list">
-        <li><span class="n">01</span><div><b>AI 숏폼 기획·대본</b><span>팔릴 상품을 고르고, 15초 대본까지 AI로 뽑습니다.</span></div></li>
-        <li><span class="n">02</span><div><b>영상·음성·편집 자동화</b><span>촬영 없이 이미지·음성·자막을 붙여 한 편을 완성합니다.</span></div></li>
-        <li><span class="n">03</span><div><b>쿠팡·스마트스토어·11번가 상품 등록</b><span>상품 선정부터 등록 문구·이미지까지 실습으로 진행합니다.</span></div></li>
-        <li class="gold"><span class="n">04</span><div><b>13채널 + 밴드 20곳 원클릭 배포</b><span>한 번 만든 영상을 13개 채널과 밴드 20곳에 동시에 배포합니다.</span></div></li>
+        <li><div><b>우리 가게 영상 1편 완성</b><span>매장이나 상품 사진만 있으면 대본·목소리·자막까지 한 번에 완성합니다.</span></div></li>
+        <li><div><b>유튜브·인스타·틱톡 바로 올리기</b><span>사장님 계정에 직접 올려 보고 확인까지 마칩니다.</span></div></li>
+        <li><div><b>팔고 싶은 상품 등록까지</b><span>상품을 어디에 어떻게 올릴지 함께 해 봅니다.</span></div></li>
+        <li class="gold"><div><b>혼자서도 반복할 수 있게</b><span>실습 뒤에도 막히지 않도록 쉬운 순서로 짚어 드립니다.</span></div></li>
       </ol>
       <p class="c-note">왕초보 환영 · 1:1 맞춤 진행 · 실전 위주 수업</p>`,
     actions: [
       { label: '카톡으로 바로 상담하기', href: LINKS.kakao, primary: true },
-      { label: '홈페이지에서 자세히 보기', href: LINKS.home + '#curriculum' }
+      { label: '홈페이지에서 자세히 보기', href: LINKS.home + '#practice' }
     ]
   },
   cases: {
@@ -365,7 +365,7 @@ const CARDS = {
   },
   desk: {
     kicker: 'ZONE 03 · 1:1 TUTORING DESK',
-    title: '잘하실 때까지 무한 AS',
+    title: '잘하실 때까지 AS',
     sub: '수업이 끝나도 혼자 막히는 부분은 언제든 다시 봐 드립니다. 완성될 때까지 함께 갑니다.',
     body: `
       <ol class="c-list">
@@ -712,7 +712,7 @@ function boot(THREE){
     ctx.fillStyle = g; ctx.fillText('숏폼커머스실습', w / 2, h / 2 - 22);
     ctx.shadowBlur = 0;
     ctx.font = '700 34px ' + FONT; ctx.fillStyle = 'rgba(200,236,255,.9)';
-    ctx.fillText('1:1 맞춤 과외  ·  잘하실 때까지 무한 AS', w / 2, h / 2 + 72);
+    ctx.fillText('1:1 맞춤 과외  ·  잘하실 때까지 AS', w / 2, h / 2 + 72);
   });
   const holoMat = new THREE.MeshBasicMaterial({ map: holoTex, transparent: true, opacity: .96,
     blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
@@ -801,28 +801,26 @@ function boot(THREE){
     ctx.textBaseline = 'middle';
     try{ ctx.letterSpacing = '5px'; }catch(e){}
     ctx.font = '800 22px ' + FONT; ctx.fillStyle = '#7FD4FF';
-    ctx.fillText('CURRICULUM', 48, 62);
+    ctx.fillText('PRACTICE', 48, 62);
     try{ ctx.letterSpacing = '0px'; }catch(e){}
     ctx.font = '900 58px ' + FONT; ctx.fillStyle = '#FFFFFF';
     ctx.shadowColor = 'rgba(56,189,248,.8)'; ctx.shadowBlur = 24;
-    ctx.fillText('커리큘럼', 46, 118);
+    ctx.fillText('실습 안내', 46, 118);
     ctx.shadowBlur = 0;
     ctx.strokeStyle = 'rgba(56,189,248,.35)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(48, 156); ctx.lineTo(w - 48, 156); ctx.stroke();
     const rows = [
-      ['01', 'AI 숏폼 기획·대본', '팔릴 상품을 고르고 15초 대본까지 AI로 뽑습니다.'],
-      ['02', '영상·음성·편집 자동화', '촬영 없이 이미지·음성·자막을 붙여 완성합니다.'],
-      ['03', '쿠팡·스마트스토어·11번가 상품 등록', '상품 선정부터 등록 문구·이미지까지 실습합니다.'],
-      ['04', '13채널 + 밴드 20곳 원클릭 배포', '한 편을 13개 채널과 밴드 20곳에 동시에 배포합니다.']
+      ['우리 가게 영상 1편 완성', '사진만 있으면 대본·목소리·자막까지 완성합니다.'],
+      ['유튜브·인스타·틱톡 바로 올리기', '사장님 계정에 직접 올려 보고 확인까지 합니다.'],
+      ['팔고 싶은 상품 등록까지', '어디에 어떻게 올릴지 함께 해 봅니다.'],
+      ['혼자서도 반복할 수 있게', '막히지 않도록 쉬운 순서로 짚어 드립니다.']
     ];
     rows.forEach((r, i)=>{
       const y = 208 + i * 76;
-      ctx.font = '900 30px ' + FONT; ctx.fillStyle = i === 3 ? HEX.gold : HEX.cyan;
-      ctx.fillText(r[0], 50, y);
-      ctx.font = '800 32px ' + FONT; ctx.fillStyle = '#EAF6FF';
-      ctx.fillText(r[1], 116, y - 4);
+      ctx.font = '800 32px ' + FONT; ctx.fillStyle = i === 3 ? HEX.gold : '#EAF6FF';
+      ctx.fillText(r[0], 50, y - 4);
       ctx.font = '500 21px ' + FONT; ctx.fillStyle = '#93A9C2';
-      ctx.fillText(r[2], 116, y + 30);
+      ctx.fillText(r[1], 50, y + 30);
     });
   });
   const NEON = (t, c) => new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, fog: true });
@@ -939,7 +937,7 @@ function boot(THREE){
     ctx.fillText('1 : 1 TUTORING DESK', 46, 58);
     ctx.font = '900 74px ' + FONT; ctx.fillStyle = '#FFFFFF';
     ctx.shadowColor = 'rgba(251,191,36,.9)'; ctx.shadowBlur = 30;
-    ctx.fillText('잘하실 때까지 무한 AS', 42, 168);
+    ctx.fillText('잘하실 때까지 AS', 42, 168);
     ctx.shadowBlur = 0;
     ctx.strokeStyle = 'rgba(251,191,36,.35)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(46, 232); ctx.lineTo(w - 46, 232); ctx.stroke();
@@ -1035,7 +1033,7 @@ function boot(THREE){
   };
   // booth framing: stand back far enough that the whole booth fits the screen (matters on portrait phones)
   const ZONES_SPOT = {
-    curriculum: { ax: -8.4, az: -3.2, halfW: 3.35, base: 6.2, lookY: 2.6, hint: '커리큘럼 4단계 — 부스를 눌러 보세요' },
+    curriculum: { ax: -8.4, az: -3.2, halfW: 3.35, base: 6.2, lookY: 2.6, hint: '실습 안내 — 부스를 눌러 보세요' },
     cases: { ax: 8.4, az: -3.2, halfW: 3.75, base: 6.2, lookY: 2.9, hint: '유튜브 · 인포크 · 스마트스토어로 바로 이동' },
     desk: { ax: 0, az: -9, halfW: 2.9, base: 4.7, lookY: 2.9, hint: '상담 데스크 — 카톡 오픈채팅으로 바로 연결' }
   };
@@ -1167,7 +1165,7 @@ function boot(THREE){
 
   // proximity + suppression
   const zones = [
-    { key: 'curriculum', p: CUR_P, r: 3.5, hint: '커리큘럼 · 눌러서 자세히 보기' },
+    { key: 'curriculum', p: CUR_P, r: 3.5, hint: '실습 안내 · 눌러서 자세히 보기' },
     { key: 'cases', p: CASE_P, r: 3.5, hint: '사례·채널 · 눌러서 채널 바로가기' },
     { key: 'desk', p: new THREE.Vector3(0, 0, -9), r: 3.4, hint: '1:1 상담 · 눌러서 카톡 연결' }
   ];
