@@ -7,9 +7,9 @@
 
 | 파일 | 역할 |
 |---|---|
-| `index.html` | 첫 화면 — 세 갈래(숏폼커머스실습 · 이국장의 톡친구 · 박람회신문) 안내 |
+| `index.html` | 첫 화면 — 세 갈래(숏폼커머스실습 · 이국장의 소싱여행 · 박람회신문) 안내 |
 | `shortform.html` | 숏폼커머스실습 — 매장 방문 일대일 실습 안내 (금액 미기재) |
-| `kakao-friends.html` | 이국장의 톡친구 — 월 2회 소싱취재 소식과 원가 특가 |
+| `kakao-friends.html` | 이국장의 소싱여행 — 월 2회 소싱취재 소식과 원가 특가 |
 | `expo.html` | 박람회신문 — 취재·보도·제휴 / AI 자동화 무료 특강 |
 | `privacy.html` | 개인정보 처리방침 |
 | `offline.html` | 연결이 끊겼을 때 보이는 안내 |
@@ -34,7 +34,7 @@
 | 키 | 값 |
 |---|---|
 | `kakao.shortform` | `https://pf.kakao.com/_xlxiNeX` (숏폼커머스실습 · 2026-12-02 채널 개설) |
-| `kakao.kakaoFriends` | `https://pf.kakao.com/_NxcaeX` (이국장의 톡친구) |
+| `kakao.kakaoFriends` | `https://pf.kakao.com/_NxcaeX` (이국장의 소싱여행) |
 | `kakao.expo` | `https://pf.kakao.com/_dLaeX` (박람회신문) |
 | `forms.common.url` | `https://docs.google.com/forms/d/e/1FAIpQLSdCDU8…Smqg/viewform` |
 

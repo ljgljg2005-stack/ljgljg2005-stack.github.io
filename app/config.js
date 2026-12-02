@@ -33,7 +33,7 @@ window.APP_CONFIG = {
     // ① 숏폼커머스실습 (가게 사장님·셀러 · 일대일 상담)
     shortform: "https://pf.kakao.com/_xlxiNeX",
     shortformChat: "https://pf.kakao.com/_xlxiNeX/chat",
-    // ② 이국장의 톡친구 (소비자 · 월 2회 원가 특가)
+    // ② 이국장의 소싱여행 (소비자 · 월 2회 원가 특가)
     kakaoFriends: "https://pf.kakao.com/_NxcaeX",
     kakaoFriendsChat: "https://pf.kakao.com/_NxcaeX/chat",
     // ③ 박람회신문 (제조사·생산자·수입상·창고 · 취재·제휴)
