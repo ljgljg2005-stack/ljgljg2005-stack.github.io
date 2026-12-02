@@ -10,6 +10,7 @@
   .box{background:#fff;border:1px solid #bbb}
   .cap{padding:7px 9px;font-weight:700;background:#222;color:#fff}
   iframe{display:block;width:390px;height:844px;border:0}
+  .hint{padding:0 14px 14px;color:#333}
 </style>
 </head>
 <body>
@@ -18,5 +19,23 @@
     <div class="box"><div class="cap">/sourcing/ 이국장의 소싱여행</div><iframe id="p2" src="/sourcing/?qa=1"></iframe></div>
     <div class="box"><div class="cap">/expo/ 박람회신문</div><iframe id="p3" src="/expo/?qa=1"></iframe></div>
   </div>
+  <div class="hint">아래는 브라우저가 설치를 제안할 때 보이는 <b>‘홈 화면에 추가’ 버튼을 강제로 노출</b>한 화면입니다(설치 프롬프트는 실기기에서만 뜹니다).</div>
+  <div class="row">
+    <div class="box"><div class="cap">/ 설치 버튼 노출</div><iframe id="q1" src="/?qa=2"></iframe></div>
+    <div class="box"><div class="cap">/sourcing/ 설치 버튼 노출</div><iframe id="q2" src="/sourcing/?qa=2"></iframe></div>
+    <div class="box"><div class="cap">/expo/ 설치 버튼 노출</div><iframe id="q3" src="/expo/?qa=2"></iframe></div>
+  </div>
+  <script>
+    ['q1','q2','q3'].forEach(function(id){
+      var f = document.getElementById(id);
+      f.addEventListener('load', function(){
+        try{
+          var d = f.contentDocument;
+          var b = d && d.getElementById('installBtn');
+          if(b){ b.removeAttribute('hidden'); b.style.outline = '2px dashed #d00'; }
+        }catch(e){}
+      });
+    });
+  </script>
 </body>
 </html>
