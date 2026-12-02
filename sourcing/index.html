@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이국장의 소싱여행 | 기자 출신이 직접 갑니다 · 제철 먹거리 소싱취재 소식</title>
+<meta name="description" content="기자 출신이 산지에 직접 가서 보고 온 제철 먹거리 소식. 12월 1호는 충남 서천·서산 햇 곱창김 — 산지 직송, 산지 시세, 품질, 고르는 법, 조리 팁. 월 2회 발행, 채널 추가만 하면 이름·연락처 입력 없이 받습니다.">
+<meta name="theme-color" content="#f7f2e7">
+<meta property="og:title" content="이국장의 소싱여행 | 산지에서 직접 보고 온 제철 먹거리">
+<meta property="og:description" content="12월 1호 · 충남 서천·서산 햇 곱창김. 산지 시세·품질·고르는 법·조리 팁을 현장에서 확인해 적었습니다. 월 2회 발행.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ljgljg2005-stack.github.io/sourcing/">
+<meta property="og:site_name" content="이국장의 소싱여행">
+<meta property="og:locale" content="ko_KR">
+<link rel="canonical" href="https://ljgljg2005-stack.github.io/sourcing/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f4a3d'/%3E%3Cpath d='M16 25s6-6.1 6-11a6 6 0 1 0-12 0c0 4.9 6 11 6 11z' fill='%23f0c86a'/%3E%3Ccircle cx='16' cy='14' r='2.4' fill='%231f4a3d'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --paper:#f7f2e7;
+    --paper-2:#efe7d6;
+    --card:#fffdf8;
+    --ink:#14261f;
+    --green:#1f4a3d;
+    --green-2:#2f6a55;
+    --rust:#a94b28;
+    --gold:#b8893a;
+    --muted:#5f6b62;
+    --line:rgba(20,38,31,.14);
+    --line-strong:rgba(20,38,31,.28);
+    --max:1080px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    line-height:1.72;letter-spacing:-.012em;-webkit-font-smoothing:antialiased;word-break:keep-all;
+    background-image:
+      radial-gradient(760px 420px at 88% -6%, rgba(184,137,58,.16), transparent 66%),
+      radial-gradient(700px 420px at 2% 4%, rgba(47,106,85,.10), transparent 62%);
+    background-repeat:no-repeat;
+  }
+  a{color:inherit;text-decoration:none}
+  ::selection{background:rgba(240,200,106,.5)}
+  .wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
+  .serif{font-family:"Nanum Myeongjo","Noto Serif KR",Batang,"Apple SD Gothic Neo",serif}
+
+  /* top */
+  .topbar{position:sticky;top:0;z-index:40;background:rgba(247,242,231,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16.5px;letter-spacing:-.03em}
+  .brand svg{width:28px;height:28px;flex:none}
+  .brand small{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0}
+  .kbtn{
+    display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
+    padding:10px 15px;border-radius:11px;font-size:13.5px;font-weight:800;letter-spacing:-.02em;
+    color:#2a1f00;background:#fee500;border:1px solid rgba(0,0,0,.06);
+    box-shadow:0 6px 16px -10px rgba(180,150,0,.9);transition:.18s;
+  }
+  .kbtn:hover{filter:brightness(.97);transform:translateY(-1px)}
+  .kbtn svg{width:16px;height:16px;flex:none}
+
+  /* hero */
+  .hero{padding:clamp(30px,5vw,58px) 0 clamp(24px,4vw,44px);border-bottom:1px solid var(--line)}
+  .hero-in{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(22px,4vw,48px);align-items:center}
+  .tag{
+    display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border-radius:999px;
+    font-size:12.5px;font-weight:800;color:#24503f;background:rgba(47,106,85,.10);border:1px solid rgba(47,106,85,.28);
+  }
+  .tag i{width:6px;height:6px;border-radius:50%;background:var(--rust)}
+  h1{margin:18px 0 0;font-size:clamp(28px,4.1vw,44px);line-height:1.32;font-weight:800;letter-spacing:-.045em}
+  h1 em{font-style:normal;color:var(--green-2);position:relative;white-space:nowrap}
+  h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.07em;height:.34em;background:rgba(240,200,106,.55);border-radius:2px;z-index:-1}
+  .lead{margin:18px 0 0;font-size:clamp(15px,1.6vw,17px);color:#33443b;line-height:1.78}
+  .lead b{font-weight:800;color:var(--ink);border-bottom:2px solid rgba(169,75,40,.35)}
+  .cta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 20px;border-radius:12px;font-size:15px;font-weight:800;letter-spacing:-.02em;transition:.18s;border:1px solid transparent}
+  .btn svg{width:17px;height:17px;flex:none}
+  .btn-kakao{color:#2a1f00;background:#fee500;border-color:rgba(0,0,0,.07);box-shadow:0 10px 24px -14px rgba(180,150,0,.95)}
+  .btn-kakao:hover{filter:brightness(.97);transform:translateY(-1px)}
+  .btn-line{color:var(--green);background:transparent;border-color:var(--line-strong)}
+  .btn-line:hover{background:rgba(31,74,61,.06)}
+  .micro{margin:12px 0 0;font-size:12.5px;color:var(--muted)}
+  .micro b{color:var(--rust);font-weight:800}
+
+  .hero-art{display:flex;justify-content:center}
+  .hero-art svg{width:100%;max-width:400px;height:auto;filter:drop-shadow(0 22px 34px rgba(20,38,31,.13))}
+
+  /* trust strip */
+  .strip{border-bottom:1px solid var(--line);background:rgba(255,253,248,.55)}
+  .strip ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr)}
+  .strip li{padding:15px 8px;text-align:center;font-size:13px;color:#33443b;border-left:1px dashed var(--line-strong)}
+  .strip li:first-child{border-left:0}
+  .strip b{display:block;font-size:14.5px;font-weight:800;color:var(--green);letter-spacing:-.02em}
+
+  section{padding:clamp(38px,5vw,64px) 0}
+  .kicker{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--rust);text-transform:uppercase}
+  .kicker::before{content:"";width:20px;height:2px;background:var(--rust);border-radius:2px}
+  h2{margin:13px 0 0;font-size:clamp(22px,3vw,32px);line-height:1.38;font-weight:800;letter-spacing:-.04em}
+  .sub{margin:11px 0 0;color:#3c4c43;font-size:clamp(14px,1.5vw,16px);max-width:680px}
+
+  /* 3 cards */
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 22px;box-shadow:0 10px 26px -22px rgba(20,38,31,.55)}
+  .card .no{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--gold)}
+  .card h3{margin:10px 0 8px;font-size:17.5px;font-weight:800;letter-spacing:-.03em;line-height:1.45}
+  .card p{margin:0;font-size:14px;color:#415246;line-height:1.72}
+  .card svg{width:26px;height:26px;margin-bottom:12px;color:var(--green-2)}
+
+  /* issue feature */
+  .issue{background:linear-gradient(180deg,rgba(239,231,214,.75),rgba(239,231,214,.25));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .issue-top{display:grid;grid-template-columns:1.08fr .92fr;gap:clamp(20px,3.6vw,42px);align-items:start;margin-top:26px}
+  .stamp{
+    display:inline-flex;align-items:baseline;gap:10px;padding:8px 15px;border-radius:8px;
+    background:var(--green);color:#f7f2e7;font-weight:800;font-size:13px;letter-spacing:.02em;
+    box-shadow:0 8px 18px -14px rgba(20,38,31,.9);
+  }
+  .stamp b{font-size:16px;letter-spacing:.06em}
+  .issue h2{margin-top:16px;font-size:clamp(25px,3.6vw,38px)}
+  .issue .body p{margin:14px 0 0;font-size:15.5px;line-height:1.85;color:#2b3c33}
+  .issue .body p:first-child{margin-top:16px}
+  .issue .body p b{font-weight:800;color:var(--ink);background:linear-gradient(transparent 62%,rgba(240,200,106,.55) 62%)}
+
+  /* note card (spec) */
+  .note{background:var(--card);border:1px solid var(--line-strong);border-radius:16px;padding:8px 0 0;box-shadow:0 18px 40px -34px rgba(20,38,31,.8);position:relative;overflow:hidden}
+  .note::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--rust),var(--gold))}
+  .note h4{margin:14px 20px 4px;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+  .note dl{margin:8px 20px 16px;display:grid;grid-template-columns:auto 1fr;gap:9px 14px}
+  .note dt{font-size:12.5px;font-weight:800;color:var(--green);white-space:nowrap;padding-top:1px}
+  .note dd{margin:0;font-size:13.5px;color:#33443b;line-height:1.6}
+  .note .foot{margin:0;padding:12px 20px 15px;border-top:1px dashed var(--line-strong);font-size:12px;color:var(--muted)}
+
+  /* details 2x2 */
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:26px}
+  .detail{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 22px 22px;position:relative;overflow:hidden}
+  .detail::after{content:"";position:absolute;right:-40px;top:-40px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(184,137,58,.16),transparent 70%)}
+  .detail .h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .detail .h svg{width:22px;height:22px;color:var(--rust);flex:none}
+  .detail h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.03em}
+  .detail p{margin:0 0 10px;font-size:14px;color:#415246;line-height:1.75}
+  .detail ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+  .detail li{position:relative;padding-left:16px;font-size:13.5px;color:#33443b;line-height:1.65}
+  .detail li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;border-radius:2px;background:rgba(47,106,85,.55);transform:rotate(45deg)}
+  .price-line{margin:12px 0 0;padding:11px 13px;border-radius:10px;background:rgba(47,106,85,.08);border:1px solid rgba(47,106,85,.2);font-size:13px;color:#24503f;font-weight:700}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px;counter-reset:s}
+  .step{position:relative;padding:26px 22px 24px;background:rgba(255,253,248,.7);border:1px solid var(--line);border-radius:16px}
+  .step .n{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--green);color:#f0c86a;font-size:13px;font-weight:800}
+  .step b{display:block;margin:13px 0 7px;font-size:16px;font-weight:800;letter-spacing:-.03em}
+  .step p{margin:0;font-size:13.5px;color:#415246;line-height:1.7}
+
+  /* cta */
+  .cta-card{
+    margin-top:34px;border-radius:20px;padding:clamp(26px,4vw,44px);position:relative;overflow:hidden;
+    background:linear-gradient(135deg,#1c4236 0%,#255846 58%,#2f6a55 100%);color:#f3efe2;
+    box-shadow:0 26px 60px -40px rgba(20,38,31,.95);
+  }
+  .cta-card::after{content:"";position:absolute;right:-90px;bottom:-120px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(240,200,106,.28),transparent 68%)}
+  .cta-in{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(20px,4vw,40px);align-items:center}
+  .cta-card h2{margin:8px 0 0;color:#fff;font-size:clamp(22px,3vw,30px)}
+  .cta-card p{margin:12px 0 0;font-size:14.5px;color:#d7e2d8;line-height:1.75}
+  .cta-card .kicker{color:#f0c86a}
+  .cta-card .kicker::before{background:#f0c86a}
+  .tel{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:13px 16px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.16);font-size:13px;color:#dbe6dc}
+  .tel .val{font-family:"SFMono-Regular",Consolas,monospace;font-size:15.5px;font-weight:700;color:#fff;letter-spacing:.02em}
+  .tel a{font-size:12.5px;font-weight:800;color:#f0c86a;border-bottom:1px dashed rgba(240,200,106,.6);padding-bottom:1px}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 42px;background:rgba(239,231,214,.5)}
+  .foot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:flex-start}
+  .foot .fb{display:flex;align-items:center;gap:9px;font-weight:800;font-size:14.5px}
+  .foot .fb svg{width:22px;height:22px}
+  .foot p{margin:8px 0 0;font-size:12px;color:var(--muted);line-height:1.75;max-width:520px}
+  .foot .links{display:flex;gap:15px;font-size:12.5px;color:#42544a;flex-wrap:wrap}
+  .foot .links a:hover{color:var(--rust)}
+
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .65s ease,transform .65s cubic-bezier(.22,.8,.28,1)}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
+
+  @media (max-width:900px){
+    .hero-in{grid-template-columns:1fr}
+    .hero-art{order:2;margin-top:4px}
+    .hero-art svg{max-width:300px}
+    .grid3{grid-template-columns:1fr}
+    .issue-top{grid-template-columns:1fr}
+    .grid2{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr}
+    .cta-in{grid-template-columns:1fr}
+  }
+  @media (max-width:680px){
+    .wrap{padding:0 18px}
+    .brand{font-size:15px}
+    .brand small{display:none}
+    .kbtn{padding:9px 12px;font-size:12.5px}
+    .strip ul{grid-template-columns:repeat(2,1fr)}
+    .strip li{border-top:1px dashed var(--line-strong);padding:13px 6px}
+    .strip li:nth-child(-n+2){border-top:0}
+    .strip li:nth-child(odd){border-left:0}
+    .btn{width:100%}
+    .cta-row{gap:9px}
+    .note dl{grid-template-columns:1fr;gap:3px 0}
+    .note dt{padding-top:7px}
+    .foot{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" rx="9" fill="#1f4a3d"/>
+        <path d="M16 25.6s6.3-6.4 6.3-11.4a6.3 6.3 0 1 0-12.6 0c0 5 6.3 11.4 6.3 11.4z" fill="#f0c86a"/>
+        <circle cx="16" cy="14" r="2.5" fill="#1f4a3d"/>
+      </svg>
+      <span>이국장의 소싱여행<small>기자 출신이 직접 갑니다</small></span>
+    </a>
+    <a class="kbtn" href="https://pf.kakao.com/_NxcaeX" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.2c-5 0-9 3.1-9 6.9 0 2.5 1.6 4.7 4 6l-.8 3.2c-.1.4.3.7.7.5l3.7-2.3c.4.1.9.1 1.4.1 5 0 9-3.1 9-6.9s-4-6.9-9-6.9z"/></svg>
+      채널 추가
+    </a>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div>
+        <span class="tag"><i></i>월 2회 발행 · 산지 취재 소식</span>
+        <h1>산지에서 직접 보고 온<br><em>제철 먹거리</em>만 보냅니다</h1>
+        <p class="lead">광고가 아니라 발품입니다. 이번 달은 충남 서천·서산의 <b>첫물 햇 곱창김</b>입니다. 양식장과 작업장에서 확인한 시세, 품질, 고르는 법과 조리 팁을 그대로 적었습니다.</p>
+        <div class="cta-row">
+          <a class="btn btn-kakao" href="https://pf.kakao.com/_NxcaeX" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.2c-5 0-9 3.1-9 6.9 0 2.5 1.6 4.7 4 6l-.8 3.2c-.1.4.3.7.7.5l3.7-2.3c.4.1.9.1 1.4.1 5 0 9-3.1 9-6.9s-4-6.9-9-6.9z"/></svg>
+            카카오톡 채널로 소식 받기
+          </a>
+          <a class="btn btn-line" href="#issue-01">12월 1호 읽기</a>
+        </div>
+        <p class="micro"><b>이름·연락처 입력 없이</b>, 채널 추가만 하면 됩니다.</p>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 420 420">
+          <defs>
+            <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#cfe0d6"/><stop offset="1" stop-color="#a9c8b8"/>
+            </linearGradient>
+            <linearGradient id="kelp" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#2f6a55"/><stop offset="1" stop-color="#14392e"/>
+            </linearGradient>
+          </defs>
+
+          <rect x="26" y="44" width="368" height="336" rx="20" fill="#fffdf8" stroke="rgba(20,38,31,.16)"/>
+          <g stroke="rgba(20,38,31,.07)" stroke-width="1">
+            <path d="M26 120h368M26 196h368M26 272h368M120 44v336M214 44v336M308 44v336"/>
+          </g>
+          <path d="M26 300c60-14 96 10 150-4s104-34 218-12v96H26z" fill="url(#sea)" opacity=".75"/>
+          <path d="M40 318c22-8 34 8 56 0s34 8 56 0 34 8 56 0 34 8 56 0 34 8 56 0" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M56 342c22-8 34 8 56 0s34 8 56 0 34 8 56 0 34 8 56 0" fill="none" stroke="#ffffff" stroke-opacity=".38" stroke-width="2.5" stroke-linecap="round"/>
+
+          <path d="M84 352c52-6 66-58 122-70s64-58 118-84" fill="none" stroke="#a94b28" stroke-width="3.2" stroke-dasharray="8 9" stroke-linecap="round"/>
+          <circle cx="84" cy="352" r="6" fill="#a94b28"/>
+          <g transform="translate(318,178)">
+            <path d="M0 22c0-12 10-22 22-22s22 10 22 22c0 15-22 34-22 34S0 37 0 22z" fill="#a94b28"/>
+            <circle cx="22" cy="21" r="7.5" fill="#fffdf8"/>
+          </g>
+
+          <g transform="translate(126,86) rotate(-8)">
+            <rect x="0" y="0" width="86" height="52" rx="8" fill="url(#kelp)"/>
+            <g stroke="#0e2b22" stroke-opacity=".5" stroke-width="1.6">
+              <path d="M10 12h66M10 22h66M10 32h66M10 42h66"/>
+            </g>
+            <rect x="6" y="-6" width="74" height="10" rx="5" fill="#f0c86a"/>
+          </g>
+          <g transform="translate(206,110) rotate(6)">
+            <rect x="0" y="0" width="86" height="52" rx="8" fill="url(#kelp)"/>
+            <g stroke="#0e2b22" stroke-opacity=".5" stroke-width="1.6">
+              <path d="M10 12h66M10 22h66M10 32h66M10 42h66"/>
+            </g>
+            <rect x="6" y="-6" width="74" height="10" rx="5" fill="#f0c86a"/>
+          </g>
+
+          <g>
+            <rect x="58" y="86" width="112" height="34" rx="10" fill="#f0c86a" />
+            <text x="114" y="109" text-anchor="middle" font-family="Pretendard,'Apple SD Gothic Neo',sans-serif" font-size="13.5" font-weight="800" fill="#14261f">12월 1호</text>
+          </g>
+          <g>
+            <rect x="268" y="300" width="108" height="34" rx="10" fill="#fffdf8" stroke="rgba(20,38,31,.2)"/>
+            <text x="322" y="323" text-anchor="middle" font-family="Pretendard,'Apple SD Gothic Neo',sans-serif" font-size="12.5" font-weight="800" fill="#24503f">서천 · 서산</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <div class="strip">
+    <div class="wrap">
+      <ul>
+        <li><b>월 2회</b>제철 소식</li>
+        <li><b>현장 취재</b>산지·작업장</li>
+        <li><b>광고비 0원</b>대가 없이 씁니다</li>
+        <li><b>채널 전용</b>원가할인 쿠폰</li>
+      </ul>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <div class="reveal">
+        <span class="kicker">Why</span>
+        <h2>다른 소식과 무엇이 다른가</h2>
+        <p class="sub">많이 보내는 것보다, 확인한 것만 보내는 쪽을 택했습니다.</p>
+      </div>
+      <div class="grid3">
+        <article class="card reveal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+          <span class="no">01</span>
+          <h3>발로 뛴 곳만 씁니다</h3>
+          <p>산지와 양식장, 손질·건조 작업장에 직접 갑니다. 사진과 무게, 시세는 그날 그 자리에서 확인한 값입니다.</p>
+        </article>
+        <article class="card reveal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M9.5 8.5l5 5M14.5 8.5l-5 5"/></svg>
+          <span class="no">02</span>
+          <h3>광고비를 받고 쓰지 않습니다</h3>
+          <p>대가를 받은 소식은 싣지 않습니다. 좋은 점만 적는 대신, 아쉬운 점과 주의할 점도 같이 적습니다.</p>
+        </article>
+        <article class="card reveal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5V19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9.5"/><path d="M2 9.5 12 3l10 6.5-10 6z"/></svg>
+          <span class="no">03</span>
+          <h3>할인은 채널에서만</h3>
+          <p>정가는 그대로 두고, 채널 구독자에게만 원가할인 쿠폰을 보냅니다. 검색으로는 열리지 않는 비공개 쿠폰입니다.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="issue" id="issue-01">
+    <div class="wrap">
+      <div class="reveal">
+        <span class="stamp"><b>12월 1호</b> 충남 서천 · 서산</span>
+        <h2>첫물 햇 곱창김,<br>지금이 가장 고운 때입니다</h2>
+      </div>
+
+      <div class="issue-top">
+        <div class="body reveal">
+          <p>서천·서산 앞바다 양식장에서 <b>11월 중순부터 첫 물</b>이 올라옵니다. 첫물은 잎이 얇고 기름기가 올라, 겨울 내내 나오는 김 가운데 결이 가장 고운 편입니다. 물이 차가워질수록 잎은 두꺼워지고, 봄으로 갈수록 값은 내려갑니다.</p>
+          <p>곱창김은 그 김을 <b>곱창처럼 돌돌 엮어</b> 말린 것입니다. 낱장으로 겹쳐 놓은 김보다 부피가 잡혀 보관이 쉽고, 한 줄씩 뜯어 밥에 올리기도 좋습니다. 대신 엮은 틈으로 습기가 들기 쉬워, 포장과 보관을 잘 봐야 합니다.</p>
+          <p>이번 취재는 양식장과 손질·건조 작업장을 함께 봤습니다. 1톳(100장)의 무게를 직접 달아 보고, 요즘 오픈마켓에 올라 있는 시세와 산지 직거래 값을 나란히 적었습니다. 아래 숫자는 <b>2026년 11월 중순 확인 기준</b>입니다.</p>
+        </div>
+
+        <aside class="note reveal" aria-label="취재 노트">
+          <h4>취재 노트</h4>
+          <dl>
+            <dt>산지</dt><dd>충남 서천 · 서산 앞바다 양식장</dd>
+            <dt>품목</dt><dd>햇 곱창김(첫물)</dd>
+            <dt>출하</dt><dd>11월 중순 ~ 12월 초가 첫 물 피크</dd>
+            <dt>규격</dt><dd>1톳 = 100장 · 특상품 350 ~ 380g</dd>
+            <dt>배송</dt><dd>산지 직송 (상온)</dd>
+            <dt>보관</dt><dd>밀봉해 냉동, 먹을 만큼만 소분</dd>
+          </dl>
+          <p class="foot">무게와 등급은 산지·시기에 따라 조금씩 달라집니다.</p>
+        </aside>
+      </div>
+
+      <div class="grid2" style="margin-top:26px">
+        <article class="detail reveal">
+          <div class="h">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="M8 15l4-5 3 3 4-6"/></svg>
+            <h3>산지 시세</h3>
+          </div>
+          <p>시중 오픈마켓에서 1톳(100장·특상품 350~380g)이 <b>3만 1천 ~ 3만 9천9백 원</b>대에 올라 있습니다. 특가 상품은 2만 4천 ~ 2만 9천 원대도 있습니다.</p>
+          <ul>
+            <li>산지에서 대량으로 직거래하면 택배비를 넣고도 그보다 낮게 맞출 수 있습니다.</li>
+            <li>그 값을 채널 쿠폰가로 보냅니다. 정가는 오픈마켓과 비슷하게 두고, 쿠폰으로만 낮춥니다.</li>
+            <li>10~20장, 50장(반톳) 소분도 가능합니다. 처음엔 소분이 낫습니다.</li>
+          </ul>
+          <p class="price-line">가격은 산지 사정과 물량에 따라 달라집니다. 쿠폰가는 채널에서 확인하세요.</p>
+        </article>
+
+        <article class="detail reveal">
+          <div class="h">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.4-3 7.7-7 9-4-1.3-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+            <h3>품질</h3>
+          </div>
+          <p>첫물은 두께가 얇고 윤기가 있습니다. 같은 곱창김이라도 엮은 틈이 벌어지거나 잡티가 많으면 등급이 낮습니다.</p>
+          <ul>
+            <li>포장 무게를 꼭 보세요. 같은 100장이라도 350g이 안 되면 특상품이 아닙니다.</li>
+            <li>색이 검푸르고 은은하게 광이 도는 것이 좋습니다. 누렇게 뜬 것은 습기를 먹은 것입니다.</li>
+            <li>엮은 줄이 촘촘하고 끝이 풀어지지 않은 것을 고르세요.</li>
+          </ul>
+        </article>
+
+        <article class="detail reveal">
+          <div class="h">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="15" r="3.2"/><path d="M20.4 17.4L22 19"/></svg>
+            <h3>고르는 법 네 가지</h3>
+          </div>
+          <ul>
+            <li>색 — 검푸르고 은은한 윤기. 하얗게 뜬 소금 알갱이가 과하게 붙은 것은 피하세요.</li>
+            <li>모양 — 곱창처럼 엮인 줄이 고르고, 들었을 때 축 처지지 않아야 합니다.</li>
+            <li>무게 — 100장에 350~380g이면 특상품, 300g 아래는 등급이 낮습니다.</li>
+            <li>포장 — 비닐이 밀봉돼 있고, 개봉 후 냉동 보관 안내가 적힌 곳.</li>
+          </ul>
+        </article>
+
+        <article class="detail reveal">
+          <div class="h">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14l-1.2 8a2 2 0 0 1-2 1.7H8.2a2 2 0 0 1-2-1.7z"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>
+            <h3>조리 팁</h3>
+          </div>
+          <p>불에 올리면 <b>3~5초</b>만. 곱창김은 얇아서 한 번만 지나가도 탑니다. 뒤집어 한 번 더, 색이 짙어지면 바로 내리세요.</p>
+          <ul>
+            <li>갓 구운 김을 밥 위에 올리고 참기름 몇 방울, 소금 한 꼬집.</li>
+            <li>남으면 김부각으로. 찹쌀풀을 얇게 발라 말린 뒤 튀기면 오래 둘 수 있습니다.</li>
+            <li>라면·국수 마지막에 한 줄 부숴 넣으면 향이 살아납니다.</li>
+            <li>개봉하면 밀봉해 냉동 보관. 먹을 만큼만 꺼내세요.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="reveal">
+        <span class="kicker">How</span>
+        <h2>받는 방법은 세 단계입니다</h2>
+        <p class="sub">신청서도, 회원가입도 없습니다. 채널을 추가하면 그다음 소식부터 받습니다.</p>
+      </div>
+      <div class="steps">
+        <article class="step reveal">
+          <span class="n">1</span>
+          <b>채널 추가</b>
+          <p>아래 버튼을 누르고 카카오톡 채널을 추가하면 끝입니다. 이름과 연락처는 받지 않습니다.</p>
+        </article>
+        <article class="step reveal">
+          <span class="n">2</span>
+          <b>소식과 쿠폰 받기</b>
+          <p>월 2회, 그때 올라온 제철 품목과 원가할인 쿠폰을 보냅니다. 광고성 알림은 보내지 않습니다.</p>
+        </article>
+        <article class="step reveal">
+          <span class="n">3</span>
+          <b>필요할 때만 주문</b>
+          <p>쿠폰은 채널 안에서만 열립니다. 필요할 때 그때 쓰시면 되고, 안 쓰셔도 됩니다.</p>
+        </article>
+      </div>
+
+      <div class="cta-card reveal">
+        <div class="cta-in">
+          <div>
+            <span class="kicker">12월 1호</span>
+            <h2>곱창김 쿠폰은<br>채널에서 열립니다</h2>
+            <p>첫물 물량이 한정이라 준비된 수량만 채널에서 안내합니다. 다음 호는 12월 중순, 그때 올라오는 제철 품목으로 찾아뵙겠습니다.</p>
+          </div>
+          <div>
+            <a class="btn btn-kakao" style="width:100%" href="https://pf.kakao.com/_NxcaeX" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.2c-5 0-9 3.1-9 6.9 0 2.5 1.6 4.7 4 6l-.8 3.2c-.1.4.3.7.7.5l3.7-2.3c.4.1.9.1 1.4.1 5 0 9-3.1 9-6.9s-4-6.9-9-6.9z"/></svg>
+              카카오톡 채널 추가
+            </a>
+            <a class="btn btn-line" style="width:100%;margin-top:9px;color:#f3efe2;border-color:rgba(255,255,255,.35)" href="https://pf.kakao.com/_NxcaeX/chat" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.8-.9L3 21l1.9-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg>
+              일대일 문의하기
+            </a>
+            <div class="tel">
+              <span>전화 문의 <span class="val">010-8461-5510</span></span>
+              <a href="tel:+821084615510">걸기</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div class="fb">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="9" fill="#1f4a3d"/>
+          <path d="M16 25.6s6.3-6.4 6.3-11.4a6.3 6.3 0 1 0-12.6 0c0 5 6.3 11.4 6.3 11.4z" fill="#f0c86a"/>
+          <circle cx="16" cy="14" r="2.5" fill="#1f4a3d"/>
+        </svg>
+        이국장의 소싱여행
+      </div>
+      <p>기자 출신이 직접 갑니다 · 제철 먹거리 산지 취재 소식과 원가할인 쿠폰 · 월 2회 발행<br>
+      가격과 출하는 산지 사정에 따라 달라질 수 있습니다. 쿠폰과 주문은 카카오톡 채널에서 안내합니다.</p>
+    </div>
+    <div class="links">
+      <a href="https://pf.kakao.com/_NxcaeX" target="_blank" rel="noopener">카카오톡 채널</a>
+      <a href="https://pf.kakao.com/_NxcaeX/chat" target="_blank" rel="noopener">일대일 문의</a>
+      <a href="tel:+821084615510">010-8461-5510</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var items = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, {rootMargin:'0px 0px -6% 0px', threshold:0.1});
+    items.forEach(function(el, i){ el.style.transitionDelay = (i % 3) * 70 + 'ms'; io.observe(el); });
+  } else {
+    items.forEach(function(el){ el.classList.add('in'); });
+  }
+})();
+</script>
+</body>
+</html>

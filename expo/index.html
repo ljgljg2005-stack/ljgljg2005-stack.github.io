@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>박람회신문 | 박람회 현장 취재 · AI 자동화 무료 특강 · 소싱 제휴</title>
+<meta name="description" content="박람회 참가업체·주최사의 부스를 직접 찾아가 취재하고 기사로 싣습니다. 보도자료 정리와 묶음 기사, 참관 상인·소상공인을 위한 AI 자동화 무료 특강, 제조사·생산자·수입상·창고 소싱 제휴. 기사는 광고·협찬 대가 없이 씁니다.">
+<meta name="theme-color" content="#f9f7f1">
+<meta property="og:title" content="박람회신문 | 박람회 현장을 기사로 싣습니다">
+<meta property="og:description" content="부스 취재·보도자료·묶음 기사, AI 자동화 무료 특강(현장·온라인), 제조사·생산자·수입상·창고 소싱 제휴. 광고·협찬 대가 없이 취재합니다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ljgljg2005-stack.github.io/expo/">
+<meta property="og:site_name" content="박람회신문">
+<meta property="og:locale" content="ko_KR">
+<link rel="canonical" href="https://ljgljg2005-stack.github.io/expo/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2316181c'/%3E%3Cpath d='M8 8h16v3H8zM8 14h16v1.6H8zM8 18h11v1.6H8zM8 22h13v1.6H8z' fill='%23f9f7f1'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --paper:#f9f7f1;
+    --paper-2:#f2eee2;
+    --ink:#16181c;
+    --ink-2:#2c2f35;
+    --muted:#6a6d74;
+    --rule:#d6d0c0;
+    --rule-dark:#16181c;
+    --red:#a3241c;
+    --max:1060px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    line-height:1.8;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;word-break:keep-all;
+  }
+  a{color:inherit;text-decoration:none}
+  ::selection{background:rgba(163,36,28,.16)}
+  .wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
+  .serif{font-family:"Nanum Myeongjo","Noto Serif KR",Batang,"Apple SD Gothic Neo",serif}
+
+  /* util bar */
+  .util{border-bottom:1px solid var(--rule);background:var(--paper-2)}
+  .util .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:38px;font-size:11.5px;letter-spacing:.02em;color:#4d5057}
+  .util .l{display:flex;align-items:center;gap:10px}
+  .util .l b{font-weight:800;color:var(--ink)}
+  .util .l span{color:#9a9585}
+  .util a.k{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--ink);border-bottom:1px solid rgba(22,24,28,.4);padding-bottom:1px}
+  .util a.k:hover{color:var(--red);border-color:var(--red)}
+  .util a.k svg{width:13px;height:13px}
+
+  /* masthead */
+  .mast{padding:clamp(18px,3vw,30px) 0 0;text-align:center;position:relative}
+  .mast .rule-d{border-top:3px solid var(--ink);border-bottom:1px solid var(--ink);height:5px;margin-bottom:18px}
+  .mast .row{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+  .mast .row .side{font-size:11px;letter-spacing:.2em;color:var(--muted);font-weight:700}
+  h1.logo{
+    margin:0;font-family:"Nanum Myeongjo","Noto Serif KR",Batang,serif;
+    font-size:clamp(34px,6.6vw,58px);font-weight:700;letter-spacing:-.01em;line-height:1.1;
+    color:var(--ink);
+  }
+  .mast .slogan{margin:9px 0 0;font-size:clamp(12px,1.4vw,13.5px);color:#4a4d54;letter-spacing:.01em}
+  .mast .slogan b{color:var(--red);font-weight:800}
+  .mast .rule-s{border-top:1px solid var(--rule);margin-top:16px}
+  .nav{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;padding:11px 0;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:#3b3e45}
+  .nav a:hover{color:var(--red)}
+
+  /* lead */
+  .lead-sec{padding:clamp(26px,4vw,44px) 0 clamp(24px,3.6vw,40px);border-bottom:1px solid var(--rule)}
+  .label{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;font-weight:800;letter-spacing:.18em;color:var(--red);text-transform:uppercase}
+  .label::before{content:"";width:18px;height:2px;background:var(--red)}
+  h2.head{
+    margin:14px 0 0;font-family:"Nanum Myeongjo","Noto Serif KR",Batang,serif;
+    font-size:clamp(27px,4.4vw,42px);line-height:1.4;font-weight:700;letter-spacing:-.045em;
+  }
+  h2.head small{display:block;font-size:.5em;font-weight:400;color:var(--muted);letter-spacing:0;margin-top:8px;font-family:inherit}
+  .lead-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(20px,3.4vw,38px);align-items:start;margin-top:22px}
+  .lead-txt p{margin:0 0 13px;font-size:clamp(15px,1.55vw,16.5px);line-height:1.9;color:#23262c}
+  .lead-txt p.first::first-letter{font-size:2.6em;font-weight:700;float:left;line-height:.86;margin:6px 8px 0 0;color:var(--ink);font-family:"Nanum Myeongjo","Noto Serif KR",Batang,serif}
+  .lead-txt b{font-weight:800;box-shadow:inset 0 -9px 0 rgba(163,36,28,.12)}
+  .lede-quote{margin:16px 0 0;padding:14px 18px;border-left:3px solid var(--red);background:rgba(163,36,28,.045);font-size:14.5px;line-height:1.8;color:#2b2e34}
+  .lede-quote b{font-weight:800;color:var(--red)}
+
+  .facts{border:1px solid var(--rule);background:#fffdf6}
+  .facts .fh{padding:10px 14px;border-bottom:1px solid var(--rule);font-size:11px;font-weight:800;letter-spacing:.16em;color:#4d5057}
+  .facts dl{margin:0;padding:6px 14px 12px}
+  .facts .f{padding:9px 0;border-bottom:1px dashed var(--rule);display:flex;justify-content:space-between;gap:10px;font-size:13px}
+  .facts .f:last-child{border-bottom:0}
+  .facts dt{color:#5c5f66;font-weight:600;white-space:nowrap}
+  .facts dd{margin:0;font-weight:800;text-align:right;color:var(--ink)}
+  .facts .note{padding:10px 14px;border-top:1px solid var(--rule);font-size:11.5px;color:var(--muted);line-height:1.6}
+
+  .btns{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 19px;font-size:14.5px;font-weight:800;letter-spacing:-.02em;border:1px solid transparent;transition:.18s}
+  .btn svg{width:16px;height:16px;flex:none}
+  .btn-dark{background:var(--ink);color:#f9f7f1;border-color:var(--ink)}
+  .btn-dark:hover{background:#000}
+  .btn-kakao{background:#fee500;color:#2a1f00;border-color:rgba(0,0,0,.08)}
+  .btn-kakao:hover{filter:brightness(.97)}
+  .btn-line{background:transparent;color:var(--ink);border-color:var(--rule)}
+  .btn-line:hover{border-color:var(--ink)}
+
+  section{padding:clamp(32px,4.4vw,54px) 0}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:11px;flex-wrap:wrap}
+  .sec-head h3{margin:0;font-family:"Nanum Myeongjo","Noto Serif KR",Batang,serif;font-size:clamp(20px,2.7vw,26px);font-weight:700;letter-spacing:-.04em;line-height:1.4}
+  .sec-head .tag{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--red)}
+  .sec-sub{margin:13px 0 0;font-size:14.5px;color:#45484f;max-width:720px;line-height:1.8}
+
+  /* rows */
+  .rows{margin-top:8px;border-top:1px solid var(--rule)}
+  .row{display:grid;grid-template-columns:44px 1fr;gap:0 14px;padding:18px 0;border-bottom:1px solid var(--rule)}
+  .row .n{font-family:"Nanum Myeongjo","Noto Serif KR",Batang,serif;font-size:15px;font-weight:700;color:var(--red);padding-top:2px}
+  .row b{display:block;font-size:16px;font-weight:800;letter-spacing:-.03em;margin-bottom:5px}
+  .row p{margin:0;font-size:14px;color:#43464d;line-height:1.78}
+  .row p em{font-style:normal;font-weight:800;color:var(--ink);background:linear-gradient(transparent 64%,rgba(163,36,28,.13) 64%)}
+
+  /* proposal box */
+  .proposal{margin-top:22px;border:1px solid var(--rule-dark);background:
+    linear-gradient(180deg,rgba(242,238,226,.9),rgba(249,247,241,0));
+    padding:clamp(20px,3vw,32px);position:relative}
+  .proposal::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--red)}
+  .proposal .pt{display:flex;align-items:center;gap:9px;font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--red)}
+  .proposal h4{margin:10px 0 8px;font-family:"Nanum Myeongjo","Noto Serif KR",Batang,serif;font-size:clamp(18px,2.3vw,22px);font-weight:700;letter-spacing:-.035em;line-height:1.5}
+  .proposal p{margin:0 0 10px;font-size:14.5px;color:#2b2e34;line-height:1.85}
+  .proposal ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:9px}
+  .proposal li{position:relative;padding-left:20px;font-size:14px;color:#33363c;line-height:1.75}
+  .proposal li::before{content:"—";position:absolute;left:0;top:0;color:var(--red);font-weight:800}
+  .proposal .closing{margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--rule);font-size:13.5px;color:#4a4d54;font-weight:700}
+
+  /* lecture */
+  .lecture{background:var(--paper-2);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+  .lec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:22px;border-top:1px solid var(--rule-dark);border-bottom:1px solid var(--rule-dark)}
+  .lec{padding:20px 18px;border-left:1px solid var(--rule)}
+  .lec:first-child{border-left:0}
+  .lec .sn{font-family:"Nanum Myeongjo","Noto Serif KR",Batang,serif;font-size:13px;font-weight:700;color:var(--red);letter-spacing:.06em}
+  .lec b{display:block;margin:8px 0 6px;font-size:15.5px;font-weight:800;letter-spacing:-.03em;line-height:1.5}
+  .lec p{margin:0;font-size:13.5px;color:#45484f;line-height:1.75}
+  .lec-note{margin:16px 0 0;font-size:13px;color:#4a4d54}
+  .lec-note b{font-weight:800;color:var(--ink)}
+
+  /* partner chips */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .chips span{font-size:13px;font-weight:800;padding:8px 14px;border:1px solid var(--rule-dark);letter-spacing:-.02em;background:#fffdf6}
+
+  /* send */
+  .send-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+  .send{border:1px solid var(--rule);padding:18px 16px;background:#fffdf6}
+  .send .q{font-family:"Nanum Myeongjo","Noto Serif KR",Batang,serif;font-size:12px;font-weight:700;color:var(--red);letter-spacing:.1em}
+  .send b{display:block;margin:7px 0 5px;font-size:15px;font-weight:800;letter-spacing:-.03em}
+  .send p{margin:0;font-size:13px;color:#4a4d54;line-height:1.7}
+  .fine{margin:16px 0 0;font-size:12.5px;color:var(--muted);line-height:1.8;border-top:1px solid var(--rule);padding-top:12px}
+
+  /* contact */
+  .contact{padding-bottom:clamp(40px,5vw,64px)}
+  .contact-box{border:2px solid var(--ink);padding:clamp(22px,3.4vw,38px);display:grid;grid-template-columns:1.2fr .8fr;gap:clamp(20px,3.4vw,36px);align-items:center}
+  .contact-box h3{margin:0 0 10px;font-family:"Nanum Myeongjo","Noto Serif KR",Batang,serif;font-size:clamp(20px,2.8vw,27px);font-weight:700;letter-spacing:-.04em;line-height:1.45}
+  .contact-box p{margin:0;font-size:14px;color:#3f4249;line-height:1.8}
+  .contact-box .tel{margin-top:14px;padding-top:12px;border-top:1px dashed var(--rule);font-size:13px;color:#4a4d54}
+  .contact-box .tel b{font-family:"SFMono-Regular",Consolas,monospace;font-size:16px;letter-spacing:.02em;color:var(--ink)}
+
+  footer{border-top:3px double var(--ink);padding:24px 0 36px}
+  .foot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:flex-start}
+  .foot .fb{font-family:"Nanum Myeongjo","Noto Serif KR",Batang,serif;font-weight:700;font-size:16px;letter-spacing:-.02em}
+  .foot p{margin:7px 0 0;font-size:11.5px;color:var(--muted);line-height:1.8;max-width:520px}
+  .foot .links{display:flex;gap:14px;font-size:12px;color:#43464d;flex-wrap:wrap}
+  .foot .links a:hover{color:var(--red)}
+
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s cubic-bezier(.22,.8,.28,1)}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
+
+  @media (max-width:900px){
+    .lead-grid{grid-template-columns:1fr}
+    .lec-grid{grid-template-columns:1fr}
+    .lec{border-left:0;border-top:1px solid var(--rule)}
+    .lec:first-child{border-top:0}
+    .send-grid{grid-template-columns:1fr}
+    .contact-box{grid-template-columns:1fr}
+  }
+  @media (max-width:680px){
+    .wrap{padding:0 18px}
+    .util .l span{display:none}
+    .nav{gap:14px;font-size:12px}
+    .lead-txt p.first::first-letter{font-size:2.2em}
+    .btn{width:100%}
+    .row{grid-template-columns:30px 1fr;gap:0 10px}
+    .foot{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+
+<div class="util">
+  <div class="wrap">
+    <div class="l">
+      <b>2026년 12월 3일 목요일</b>
+      <span>|</span>
+      <span>박람회 현장 취재 · 보도 · 제휴</span>
+    </div>
+    <a class="k" href="https://pf.kakao.com/_dLaeX" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.2c-5 0-9 3.1-9 6.9 0 2.5 1.6 4.7 4 6l-.8 3.2c-.1.4.3.7.7.5l3.7-2.3c.4.1.9.1 1.4.1 5 0 9-3.1 9-6.9s-4-6.9-9-6.9z"/></svg>
+      카카오톡 채널
+    </a>
+  </div>
+</div>
+
+<header class="mast">
+  <div class="wrap">
+    <div class="rule-d"></div>
+    <div class="row">
+      <span class="side">취재</span>
+      <h1 class="logo">박람회신문</h1>
+      <span class="side">보도</span>
+    </div>
+    <p class="slogan">박람회 현장에서 취재합니다 &nbsp;·&nbsp; <b>광고·협찬 대가 없이 씁니다</b></p>
+    <div class="rule-s"></div>
+    <nav class="nav">
+      <a href="#press">참가업체</a>
+      <a href="#host">주최사</a>
+      <a href="#lecture">AI 자동화 무료 특강</a>
+      <a href="#partner">소싱 제휴</a>
+      <a href="#send">자료 보내기</a>
+      <a href="#contact">문의</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <section class="lead-sec">
+    <div class="wrap">
+      <span class="label">박람회 현장</span>
+      <h2 class="head">박람회 현장을<br>기사로 싣습니다</h2>
+
+      <div class="lead-grid">
+        <div class="lead-txt">
+          <p class="first">참가업체와 주최사의 부스를 직접 찾아가 취재하고 기사로 씁니다. 부스 사진 몇 장과 한 줄 소개만 있으면 됩니다. 여러 업체를 한 번에 싣는 <b>묶음 기사</b>, 보도자료를 기사 형태로 다듬는 일도 합니다.</p>
+          <p>기사는 <b>광고·협찬 대가 없이</b> 씁니다. 그래서 실을 수 있는 것만 싣고, 현장에서 본 그대로 씁니다. 취재와 거래는 자리를 나눠 진행합니다 — 기사가 잘 나오게 하려고 물건을 사거나, 물건을 사려고 기사를 쓰지 않습니다.</p>
+          <p>현장에서는 참관 상인과 소상공인을 대상으로 <b>AI 자동화 무료 특강</b>도 엽니다. 주최 측 예산 부담 없이 모객에 보탬이 되는 방식으로, 부스나 세미나실을 함께 쓰는 제안입니다.</p>
+          <div class="lede-quote">“부스 사진과 한 줄 소개면 충분합니다. 나머지는 현장에서 확인해 정리하겠습니다.”</div>
+          <div class="btns">
+            <a class="btn btn-kakao" href="https://pf.kakao.com/_dLaeX/chat" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.2c-5 0-9 3.1-9 6.9 0 2.5 1.6 4.7 4 6l-.8 3.2c-.1.4.3.7.7.5l3.7-2.3c.4.1.9.1 1.4.1 5 0 9-3.1 9-6.9s-4-6.9-9-6.9z"/></svg>
+              카카오톡으로 문의하기
+            </a>
+            <a class="btn btn-line" href="tel:+821084615510">전화 010-8461-5510</a>
+          </div>
+        </div>
+
+        <aside class="facts" aria-label="한눈에 보기">
+          <div class="fh">한눈에 보기</div>
+          <dl>
+            <div class="f"><dt>부스 취재·기사</dt><dd>무료</dd></div>
+            <div class="f"><dt>기사 종류</dt><dd>단독 · 묶음 · 보도자료</dd></div>
+            <div class="f"><dt>특강</dt><dd>현장 · 온라인</dd></div>
+            <div class="f"><dt>특강 대상</dt><dd>참관 상인 · 소상공인</dd></div>
+            <div class="f"><dt>제휴</dt><dd>제조사 · 생산자 · 수입상 · 창고</dd></div>
+          </dl>
+          <p class="note">기사는 광고·협찬 대가 없이 씁니다.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="press">
+    <div class="wrap">
+      <div class="sec-head">
+        <h3>참가업체 — 이렇게 해 드립니다</h3>
+        <span class="tag">취재 · 보도</span>
+      </div>
+      <p class="sec-sub">부스에서 만나 이야기를 듣고, 사진과 함께 기사로 정리합니다. 발행되면 링크를 보내 드립니다.</p>
+
+      <div class="rows">
+        <div class="row">
+          <span class="n">01</span>
+          <div>
+            <b>단독 기사</b>
+            <p>업체 한 곳을 인터뷰하고 제품과 사람을 소개합니다. <em>무엇을 만드는 곳인지</em>가 첫 문단에 오도록 씁니다.</p>
+          </div>
+        </div>
+        <div class="row">
+          <span class="n">02</span>
+          <div>
+            <b>묶음 기사</b>
+            <p>「현장 리포트 · 주목할 부스」처럼 여러 업체를 한 번에 싣습니다. 작은 부스도 같이 실릴 수 있습니다.</p>
+          </div>
+        </div>
+        <div class="row">
+          <span class="n">03</span>
+          <div>
+            <b>보도자료 정리</b>
+            <p>신제품·행사 소식을 기사 형태로 다듬습니다. 자료만 보내 주시면 현장 확인 후 정리합니다.</p>
+          </div>
+        </div>
+        <div class="row">
+          <span class="n">04</span>
+          <div>
+            <b>발행 후 링크 전달</b>
+            <p>기사가 나가면 링크를 보내 드립니다. 필요하면 보도자료에 인용할 수 있는 문장도 함께 드립니다.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="host" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h3>주최사께 드리는 제안</h3>
+        <span class="tag">상생</span>
+      </div>
+      <div class="proposal">
+        <div class="pt">PROPOSAL</div>
+        <h4>예산 부담 없이, 취재와 교육으로 박람회를 돕겠습니다</h4>
+        <p>박람회가 잘 열리도록 언론 보도와 현장 교육으로 힘을 보태고자 합니다. 주최 측에 별도 예산을 요청하지 않습니다.</p>
+        <ul>
+          <li>참가업체 부스를 무료로 취재해 기사로 싣습니다.</li>
+          <li>현장 부스나 세미나실에서 참관 상인·소상공인 대상 ‘AI·자동화 활용 매출 증대 실무’ 무료 교육을 진행합니다.</li>
+          <li>방문객에게는 실질적인 경영 개선 혜택이, 주최 측에는 모객 효과가 남는 구조입니다.</li>
+          <li>지역 밀착형 채널을 통한 온·오프라인 홍보도 함께합니다.</li>
+        </ul>
+        <p class="closing">일정과 장소는 주최 측 사정에 맞춰 조정합니다. 편한 방법으로 연락 주십시오.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lecture" id="lecture">
+    <div class="wrap">
+      <div class="sec-head">
+        <h3>AI 자동화 무료 특강</h3>
+        <span class="tag">현장 · 온라인</span>
+      </div>
+      <p class="sec-sub">매장·온라인·셀러 등 물건을 파는 분을 위한 특강입니다. 영상이 어렵다고 생각하셨다면, 한 번으로 판이 바뀝니다.</p>
+
+      <div class="lec-grid">
+        <article class="lec">
+          <span class="sn">첫째</span>
+          <b>영상 한 편을 직접 만듭니다</b>
+          <p>사진 몇 장으로 대본·음성·자막까지 한 편을 완성해 봅니다. 손으로 끝까지 따라오시면 그 자리에서 파일이 남습니다.</p>
+        </article>
+        <article class="lec">
+          <span class="sn">둘째</span>
+          <b>유튜브·인스타·틱톡에 올리는 법</b>
+          <p>채널마다 맞는 규격과 문구를 맞추고, 한 번에 올리는 세팅을 함께 합니다.</p>
+        </article>
+        <article class="lec">
+          <span class="sn">셋째</span>
+          <b>혼자서도 반복할 수 있게</b>
+          <p>특강이 끝나도 막히지 않도록 쉬운 순서로 짚어 드립니다. 교육비는 받지 않습니다.</p>
+        </article>
+      </div>
+
+      <p class="lec-note"><b>현장 특강과 온라인 특강</b> 중 가능한 일정으로 안내합니다. 박람회 일정이 정해지면 주최 측과 함께 공지합니다.</p>
+      <div class="btns">
+        <a class="btn btn-dark" href="https://pf.kakao.com/_dLaeX/chat" target="_blank" rel="noopener">특강·세미나 문의</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="partner">
+    <div class="wrap">
+      <div class="sec-head">
+        <h3>제조사 · 생산자 · 수입상 · 창고</h3>
+        <span class="tag">소싱 제휴</span>
+      </div>
+      <p class="sec-sub">박람회에서 인연이 닿은 곳과는 취재로 끝내지 않습니다. 좋은 물건을 안정적으로 댈 수 있는 곳을 찾고 있습니다. 물량과 단가, 창고 사정까지 함께 봅니다.</p>
+      <div class="chips">
+        <span>제조사</span>
+        <span>생산자 · 농가</span>
+        <span>수입상</span>
+        <span>창고 · 물류</span>
+        <span>지역 유통</span>
+        <span>프랜차이즈 본부</span>
+      </div>
+      <p class="fine">제휴 문의도 카카오톡 채널 일대일 채팅으로 받습니다. 상호와 다루는 품목만 먼저 알려 주시면 됩니다.</p>
+    </div>
+  </section>
+
+  <section id="send" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h3>자료는 이렇게 보내 주세요</h3>
+        <span class="tag">3가지</span>
+      </div>
+      <p class="sec-sub">많이 준비하지 않으셔도 됩니다. 세 가지만 있으면 기사를 시작할 수 있습니다.</p>
+
+      <div class="send-grid">
+        <div class="send">
+          <span class="q">01</span>
+          <b>부스·제품 사진 3~5장</b>
+          <p>휴대폰으로 찍은 것도 괜찮습니다. 부스 전경과 대표 제품이 있으면 충분합니다.</p>
+        </div>
+        <div class="send">
+          <span class="q">02</span>
+          <b>한 줄 소개</b>
+          <p>“무엇을 만드는 곳인지” 한 문장이면 됩니다. 자세한 설명은 현장에서 듣겠습니다.</p>
+        </div>
+        <div class="send">
+          <span class="q">03</span>
+          <b>상호 · 연락처</b>
+          <p>기사 링크와 다음 소식을 보내 드릴 곳입니다. 담당자 성함이 있으면 함께 적어 주세요.</p>
+        </div>
+      </div>
+      <p class="fine">카카오톡 채널 일대일 채팅으로 보내 주시면 됩니다. 받은 연락처는 기사 회신과 다음 소식에만 쓰고, 다른 곳에 넘기지 않습니다.</p>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <div class="contact-box">
+        <div>
+          <span class="label">문의</span>
+          <h3>취재·보도·특강·제휴,<br>카카오톡으로 말씀 주세요</h3>
+          <p>부스 위치와 박람회 일정을 알려 주시면 찾아가겠습니다. 기사로 실을 수 없는 사정이 있으면 그 자리에서 솔직하게 말씀드립니다.</p>
+          <p class="tel">전화 <b>010-8461-5510</b></p>
+        </div>
+        <div>
+          <a class="btn btn-kakao" style="width:100%" href="https://pf.kakao.com/_dLaeX/chat" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.2c-5 0-9 3.1-9 6.9 0 2.5 1.6 4.7 4 6l-.8 3.2c-.1.4.3.7.7.5l3.7-2.3c.4.1.9.1 1.4.1 5 0 9-3.1 9-6.9s-4-6.9-9-6.9z"/></svg>
+            카카오톡 채널 일대일 문의
+          </a>
+          <a class="btn btn-dark" style="width:100%;margin-top:9px" href="https://pf.kakao.com/_dLaeX" target="_blank" rel="noopener">채널 추가하고 소식 받기</a>
+          <a class="btn btn-line" style="width:100%;margin-top:9px" href="tel:+821084615510">전화 걸기</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div class="fb">박람회신문</div>
+      <p>박람회 현장 취재 · 보도자료 · 묶음 기사 · AI 자동화 무료 특강 · 소싱 제휴<br>
+      기사는 광고·협찬 대가 없이 씁니다. 문의 010-8461-5510</p>
+    </div>
+    <div class="links">
+      <a href="https://pf.kakao.com/_dLaeX" target="_blank" rel="noopener">카카오톡 채널</a>
+      <a href="https://pf.kakao.com/_dLaeX/chat" target="_blank" rel="noopener">일대일 문의</a>
+      <a href="tel:+821084615510">010-8461-5510</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var items = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, {rootMargin:'0px 0px -6% 0px', threshold:0.1});
+    items.forEach(function(el, i){ el.style.transitionDelay = (i % 3) * 70 + 'ms'; io.observe(el); });
+  } else {
+    items.forEach(function(el){ el.classList.add('in'); });
+  }
+})();
+</script>
+</body>
+</html>
