@@ -4,7 +4,7 @@
 
    [ 바뀐 곳 — 2026-12-02 첫 배포 ]
 
-   1) 카카오톡 채널 홈 URL 3개 + 1:1 채팅 URL 3개  →  kakao 아래에 입력 완료
+   1) 카카오톡 채널 홈 URL 3개 + 일대일 채팅 URL 3개  →  kakao 아래에 입력 완료
 
    2) 구글 폼 1개  →  forms.common.url 에 입력 완료
       · 짧은 주소 https://forms.gle/JvM9XPNaZCNG8FZh9 를 실제 폼 주소로 풀어서 넣었습니다.
@@ -30,7 +30,7 @@ window.APP_CONFIG = {
 
   // ── 1단: 카카오톡 채널 3개 ───────────────────────────────
   kakao: {
-    // ① 숏폼커머스실습 (가게 사장님·셀러 · 1:1 상담)
+    // ① 숏폼커머스실습 (가게 사장님·셀러 · 일대일 상담)
     shortform: "https://pf.kakao.com/_xlxiNeX",
     shortformChat: "https://pf.kakao.com/_xlxiNeX/chat",
     // ② 이국장의 톡친구 (소비자 · 월 2회 원가 특가)

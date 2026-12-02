@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>숏폼커머스실습 3D 쇼룸 | 걸어 다니는 상담·전시 공간</title>
-<meta name="description" content="숏폼커머스실습 3D 웹 쇼룸. 실습 안내·사례 채널·1:1 상담 데스크를 폰에서 바로 걸어 다니며 둘러보세요. 잘하실 때까지 AS.">
+<meta name="description" content="숏폼커머스실습 3D 웹 쇼룸. 실습 안내·사례 채널·일대일 상담 데스크를 폰에서 바로 걸어 다니며 둘러보세요. 잘하실 때까지 AS.">
 <meta name="theme-color" content="#0D1B2A">
 <meta property="og:title" content="숏폼커머스실습 3D 쇼룸">
-<meta property="og:description" content="실습 안내·사례 채널·1:1 상담 데스크를 3D 공간에서 걸어 다니며 둘러보세요. 잘하실 때까지 AS.">
+<meta property="og:description" content="실습 안내·사례 채널·일대일 상담 데스크를 3D 공간에서 걸어 다니며 둘러보세요. 잘하실 때까지 AS.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ljgljg2005-stack.github.io/metaverse/">
 <meta property="og:site_name" content="숏폼커머스실습">
@@ -236,7 +236,7 @@
   <button type="button" data-spot="entrance" class="on"><i>◉</i>입구</button>
   <button type="button" data-spot="curriculum"><i>01</i>실습 안내</button>
   <button type="button" data-spot="cases"><i>02</i>사례·채널</button>
-  <button type="button" data-spot="desk"><i>03</i>1:1 상담</button>
+  <button type="button" data-spot="desk"><i>03</i>일대일 상담</button>
 </nav>
 
 <div class="cardwrap" id="cardwrap" hidden>
@@ -266,7 +266,7 @@
 
 <div style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">
   <h1>숏폼커머스실습 3D 웹 쇼룸</h1>
-  <p>실습 안내, 사례 채널, 1:1 과외 상담 데스크를 3D 공간에서 둘러보세요. 잘하실 때까지 AS.</p>
+  <p>실습 안내, 사례 채널, 일대일 과외 상담 데스크를 3D 공간에서 둘러보세요. 잘하실 때까지 AS.</p>
 </div>
 
 <noscript>
@@ -326,7 +326,7 @@ const CARDS = {
   curriculum: {
     kicker: 'ZONE 01 · PRACTICE',
     title: '실습 안내',
-    sub: '가게마다 목적이 다릅니다. 1:1로 맞춰 진행합니다.',
+    sub: '가게마다 목적이 다릅니다. 일대일로 맞춰 진행합니다.',
     body: `
       <ol class="c-list">
         <li><div><b>우리 가게 영상 1편 완성</b><span>매장이나 상품 사진만 있으면 대본·목소리·자막까지 한 번에 완성합니다.</span></div></li>
@@ -334,7 +334,7 @@ const CARDS = {
         <li><div><b>팔고 싶은 상품 등록까지</b><span>상품을 어디에 어떻게 올릴지 함께 해 봅니다.</span></div></li>
         <li class="gold"><div><b>혼자서도 반복할 수 있게</b><span>실습 뒤에도 막히지 않도록 쉬운 순서로 짚어 드립니다.</span></div></li>
       </ol>
-      <p class="c-note">왕초보 환영 · 1:1 맞춤 진행 · 실전 위주 수업</p>`,
+      <p class="c-note">왕초보 환영 · 일대일 맞춤 진행 · 실전 위주 수업</p>`,
     actions: [
       { label: '카톡으로 바로 상담하기', href: LINKS.kakao, primary: true },
       { label: '홈페이지에서 자세히 보기', href: LINKS.home + '#practice' }
@@ -364,7 +364,7 @@ const CARDS = {
     ]
   },
   desk: {
-    kicker: 'ZONE 03 · 1:1 TUTORING DESK',
+    kicker: 'ZONE 03 · 일대일 TUTORING DESK',
     title: '잘하실 때까지 AS',
     sub: '수업이 끝나도 혼자 막히는 부분은 언제든 다시 봐 드립니다. 완성될 때까지 함께 갑니다.',
     body: `
@@ -374,7 +374,7 @@ const CARDS = {
       </ol>
       <div class="c-id">오픈채팅이 안 열리면 카톡 ID <b>soojibi</b> <button type="button" data-copy>복사</button></div>`,
     actions: [
-      { label: '카톡 1:1 오픈채팅 열기', href: LINKS.kakao, primary: true },
+      { label: '카톡 일대일 오픈채팅 열기', href: LINKS.kakao, primary: true },
       { label: '홈페이지 상담 안내 보기', href: LINKS.home + '#contact' }
     ]
   }
@@ -712,7 +712,7 @@ function boot(THREE){
     ctx.fillStyle = g; ctx.fillText('숏폼커머스실습', w / 2, h / 2 - 22);
     ctx.shadowBlur = 0;
     ctx.font = '700 34px ' + FONT; ctx.fillStyle = 'rgba(200,236,255,.9)';
-    ctx.fillText('1:1 맞춤 과외  ·  잘하실 때까지 AS', w / 2, h / 2 + 72);
+    ctx.fillText('일대일 맞춤 과외  ·  잘하실 때까지 AS', w / 2, h / 2 + 72);
   });
   const holoMat = new THREE.MeshBasicMaterial({ map: holoTex, transparent: true, opacity: .96,
     blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
@@ -928,7 +928,7 @@ function boot(THREE){
     new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
   caseHit.position.set(0, 3.0, 0.3); caseHit.userData.zone = 'cases'; cases.add(caseHit);
 
-  /* ── 1:1 consult desk ── */
+  /* ── 일대일 consult desk ── */
   const desk = new THREE.Group(); desk.position.set(0, 0, -9); scene.add(desk);
   const deskTex = canvasTex(1024, 448, (ctx, w, h)=>{
     panelBase(ctx, w, h, HEX.gold);
@@ -991,7 +991,7 @@ function boot(THREE){
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = '900 48px ' + FONT; ctx.fillStyle = '#FFFFFF';
     ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 10;
-    ctx.fillText('1:1 상담 시작', w / 2, h / 2 - 8);
+    ctx.fillText('일대일 상담 시작', w / 2, h / 2 - 8);
     ctx.shadowBlur = 0;
     ctx.font = '700 20px ' + FONT; ctx.fillStyle = 'rgba(255,255,255,.85)';
     ctx.fillText('카톡 오픈채팅 바로 열기', w / 2, h / 2 + 32);
@@ -1167,7 +1167,7 @@ function boot(THREE){
   const zones = [
     { key: 'curriculum', p: CUR_P, r: 3.5, hint: '실습 안내 · 눌러서 자세히 보기' },
     { key: 'cases', p: CASE_P, r: 3.5, hint: '사례·채널 · 눌러서 채널 바로가기' },
-    { key: 'desk', p: new THREE.Vector3(0, 0, -9), r: 3.4, hint: '1:1 상담 · 눌러서 카톡 연결' }
+    { key: 'desk', p: new THREE.Vector3(0, 0, -9), r: 3.4, hint: '일대일 상담 · 눌러서 카톡 연결' }
   ];
   const suppressed = new Set();
 

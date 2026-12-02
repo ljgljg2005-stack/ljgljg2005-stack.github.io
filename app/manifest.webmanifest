@@ -2,7 +2,7 @@
   "id": "/app/",
   "name": "이국장 — 가게 혜택·소식",
   "short_name": "이국장",
-  "description": "매장 방문 1:1 실습(숏폼커머스실습) · 월 2회 제철 먹거리 소식과 원가 특가(이국장의 톡친구) · 박람회 취재와 AI 무료 특강(박람회신문)을 한곳에서.",
+  "description": "매장 방문 일대일 실습(숏폼커머스실습) · 월 2회 제철 먹거리 소식과 원가 특가(이국장의 톡친구) · 박람회 취재와 AI 무료 특강(박람회신문)을 한곳에서.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./?utm_source=homescreen",
@@ -23,7 +23,7 @@
     {
       "name": "매장 방문 실습",
       "short_name": "실습",
-      "description": "숏폼커머스실습 1:1 실습 안내",
+      "description": "숏폼커머스실습 일대일 실습 안내",
       "url": "./shortform.html?utm_source=shortcut",
       "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
     },

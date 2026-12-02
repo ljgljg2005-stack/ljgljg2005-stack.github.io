@@ -8,7 +8,7 @@
 | 파일 | 역할 |
 |---|---|
 | `index.html` | 첫 화면 — 세 갈래(숏폼커머스실습 · 이국장의 톡친구 · 박람회신문) 안내 |
-| `shortform.html` | 숏폼커머스실습 — 매장 방문 1:1 실습 안내 (금액 미기재) |
+| `shortform.html` | 숏폼커머스실습 — 매장 방문 일대일 실습 안내 (금액 미기재) |
 | `kakao-friends.html` | 이국장의 톡친구 — 월 2회 소싱취재 소식과 원가 특가 |
 | `expo.html` | 박람회신문 — 취재·보도·제휴 / AI 자동화 무료 특강 |
 | `privacy.html` | 개인정보 처리방침 |
@@ -22,8 +22,8 @@
 ## 배포 전에 채울 것 — `config.js` 한 파일
 
 1. **카카오톡 채널 주소 3개** — `kakao.shortform` / `kakao.kakaoFriends` / `kakao.expo`
-   같은 채널의 1:1 채팅 주소는 `kakao.shortformChat` / `kakao.kakaoFriendsChat` / `kakao.expoChat`
-   ("카톡으로 1:1 상담" 같은 버튼은 채팅 주소로 바로 열립니다)
+   같은 채널의 일대일 채팅 주소는 `kakao.shortformChat` / `kakao.kakaoFriendsChat` / `kakao.expoChat`
+   ("카톡으로 일대일 상담" 같은 버튼은 채팅 주소로 바로 열립니다)
 2. **구글 폼 주소 1개** — `forms.common.url`
    `'유형'` 문항의 항목 ID는 `entryType` 에 넣어 두면 상담·특강 버튼으로 열 때 미리 골라집니다.
    이 폼에는 `'출처'` 문항이 없어 `entrySource` 는 비워 두었습니다
