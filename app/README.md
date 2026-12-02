@@ -7,8 +7,8 @@
 
 | 파일 | 역할 |
 |---|---|
-| `index.html` | 첫 화면 — 세 갈래(숏폼커머스교육 · 이국장의 톡친구 · 박람회신문) 안내 |
-| `shortform.html` | 숏폼커머스교육 — 매장 방문 1:1 실습 안내 (금액 미기재) |
+| `index.html` | 첫 화면 — 세 갈래(숏폼커머스실습 · 이국장의 톡친구 · 박람회신문) 안내 |
+| `shortform.html` | 숏폼커머스실습 — 매장 방문 1:1 실습 안내 (금액 미기재) |
 | `kakao-friends.html` | 이국장의 톡친구 — 월 2회 소싱취재 소식과 원가 특가 |
 | `expo.html` | 박람회신문 — 취재·보도·제휴 / AI 자동화 무료 특강 |
 | `privacy.html` | 개인정보 처리방침 |
@@ -33,7 +33,7 @@
 
 | 키 | 값 |
 |---|---|
-| `kakao.shortform` | `https://pf.kakao.com/_mUaeX` (숏폼커머스교육) |
+| `kakao.shortform` | `https://pf.kakao.com/_xlxiNeX` (숏폼커머스실습 · 2026-12-02 채널 개설) |
 | `kakao.kakaoFriends` | `https://pf.kakao.com/_NxcaeX` (이국장의 톡친구) |
 | `kakao.expo` | `https://pf.kakao.com/_dLaeX` (박람회신문) |
 | `forms.common.url` | `https://docs.google.com/forms/d/e/1FAIpQLSdCDU8…Smqg/viewform` |
@@ -51,13 +51,13 @@
 
 ```bash
 cd <저장소 폴더>
-git add app
-git commit -m "2단 정적 PWA — /app 첫 배포"
+git add app index.html metaverse
+git commit -m "브랜드 개편: 숏폼커머스교육 → 숏폼커머스실습"
 git push
 ```
 
 푸시 후 1~2분 뒤 `https://ljgljg2005-stack.github.io/app/` 에서 열립니다.
-**기존 `/` (숏폼커머스교육 랜딩)와 `/metaverse/` 는 건드리지 않습니다.**
+**루트 `/` 와 `/metaverse/` 도 2026-12-02 브랜드 개편(숏폼커머스실습) 때 함께 고쳤습니다.** 루트 파일은 `git add index.html metaverse` 로 따로 커밋합니다.
 
 ## 고칠 때 주의
 

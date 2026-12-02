@@ -30,9 +30,9 @@ window.APP_CONFIG = {
 
   // ── 1단: 카카오톡 채널 3개 ───────────────────────────────
   kakao: {
-    // ① 숏폼커머스교육 (가게 사장님·셀러 · 1:1 상담)
-    shortform: "https://pf.kakao.com/_mUaeX",
-    shortformChat: "https://pf.kakao.com/_mUaeX/chat",
+    // ① 숏폼커머스실습 (가게 사장님·셀러 · 1:1 상담)
+    shortform: "https://pf.kakao.com/_xlxiNeX",
+    shortformChat: "https://pf.kakao.com/_xlxiNeX/chat",
     // ② 이국장의 톡친구 (소비자 · 월 2회 원가 특가)
     kakaoFriends: "https://pf.kakao.com/_NxcaeX",
     kakaoFriendsChat: "https://pf.kakao.com/_NxcaeX/chat",
@@ -44,7 +44,7 @@ window.APP_CONFIG = {
   // ── 3단: 구글 폼 · 구글시트 ──────────────────────────────
   forms: {
     common: {
-      // '숏폼커머스교육 · 무료 팁 & 실습 신청' 폼
+      // '숏폼커머스실습 · 무료 팁 & 실습 신청' 폼
       // (짧은 주소 forms.gle/JvM9XPNaZCNG8FZh9 의 실제 주소)
       url: "https://docs.google.com/forms/d/e/1FAIpQLSdCDU8UhDH-a0-F5DuV0gZLtQTJqbMVrDqVsOyJmLef0ySmqg/viewform",
       // '출처' 문항은 이 폼에 없습니다. 신청 경로는 링크 뒤 utm_campaign 값으로 구분합니다.
@@ -58,7 +58,7 @@ window.APP_CONFIG = {
       // 공급사(제조사·생산자)는 폼의 '유형' 두 선택지에 해당하지 않아 비워 둡니다.
       expoPress: { source: "박람회신문 · 취재·보도·제휴", type: "" },
       expoLecture: { source: "박람회신문 · AI 자동화 무료 특강", type: "판매형(매장·온라인·셀러 등)" },
-      storeConsult: { source: "숏폼커머스교육 · 상담 예약", type: "방문형(식당·카페·미용실 등)" }
+      storeConsult: { source: "숏폼커머스실습 · 상담 예약", type: "방문형(식당·카페·미용실 등)" }
     }
   },
 
@@ -71,7 +71,7 @@ window.APP_CONFIG = {
 
   // ── 사업자 정보 (개설 후 채우면 푸터에 표시됩니다) ───────
   business: {
-    name: "",        // 예: 숏폼커머스교육
+    name: "",        // 예: 숏폼커머스실습
     ceo: "",         // 대표자
     regNo: "",       // 사업자등록번호
     address: "",     // 사업장 주소
