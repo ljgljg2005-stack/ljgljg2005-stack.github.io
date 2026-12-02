@@ -13,6 +13,12 @@
 <meta property="og:site_name" content="박람회신문">
 <meta property="og:locale" content="ko_KR">
 <link rel="canonical" href="https://ljgljg2005-stack.github.io/expo/">
+<link rel="manifest" href="/expo/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/expo/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="박람회신문">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="박람회신문">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2316181c'/%3E%3Cpath d='M8 8h16v3H8zM8 14h16v1.6H8zM8 18h11v1.6H8zM8 22h13v1.6H8z' fill='%23f9f7f1'/%3E%3C/svg%3E">
 <style>
   :root{
@@ -47,10 +53,28 @@
   .util a.k{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--ink);border-bottom:1px solid rgba(22,24,28,.4);padding-bottom:1px}
   .util a.k:hover{color:var(--red);border-color:var(--red)}
   .util a.k svg{width:13px;height:13px}
+  .util-r{display:flex;align-items:center;gap:10px}
+  .util .sep{color:#b3ae9d}
+  .util-install{
+    display:inline-flex;align-items:center;gap:5px;justify-content:center;
+    font:inherit;font-size:11.5px;font-weight:800;letter-spacing:.02em;
+    color:var(--ink);background:none;border:0;padding:0 0 1px;cursor:pointer;
+    border-bottom:1px solid rgba(22,24,28,.4);transition:.16s;
+  }
+  .util-install:hover{color:var(--red);border-color:var(--red)}
+  .util-install[hidden]{display:none}
+  .util-install svg{width:12px;height:12px}
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);
+    padding:12px 18px;border-radius:4px;font-size:13.5px;font-weight:700;line-height:1.5;
+    background:rgba(22,24,28,.97);color:#f9f7f1;box-shadow:0 16px 36px -18px rgba(0,0,0,.8);
+    opacity:0;pointer-events:none;transition:.26s;z-index:99;max-width:90vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
 
   /* masthead */
   .mast{padding:clamp(18px,3vw,30px) 0 0;text-align:center;position:relative}
-  .mast .rule-d{border-top:3px solid var(--ink);border-bottom:1px solid var(--ink);height:5px;margin-bottom:18px}
+  .mast .rule-d{border-top:4px solid var(--ink);border-bottom:1px solid var(--ink);height:3px;margin-bottom:18px}
   .mast .row{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
   .mast .row .side{font-size:11px;letter-spacing:.2em;color:var(--muted);font-weight:700}
   h1.logo{
@@ -75,7 +99,7 @@
   h2.head small{display:block;font-size:.5em;font-weight:400;color:var(--muted);letter-spacing:0;margin-top:8px;font-family:inherit}
   .lead-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(20px,3.4vw,38px);align-items:start;margin-top:22px}
   .lead-txt p{margin:0 0 13px;font-size:clamp(15px,1.55vw,16.5px);line-height:1.9;color:#23262c}
-  .lead-txt p.first::first-letter{font-size:2.6em;font-weight:700;float:left;line-height:.86;margin:6px 8px 0 0;color:var(--ink);font-family:"Nanum Myeongjo","Noto Serif KR",Batang,serif}
+  .lead-txt p.first{font-size:clamp(15.5px,1.65vw,17.5px);font-weight:600;color:#1c1f24}
   .lead-txt b{font-weight:800;box-shadow:inset 0 -9px 0 rgba(163,36,28,.12)}
   .lede-quote{margin:16px 0 0;padding:14px 18px;border-left:3px solid var(--red);background:rgba(163,36,28,.045);font-size:14.5px;line-height:1.8;color:#2b2e34}
   .lede-quote b{font-weight:800;color:var(--red)}
@@ -179,8 +203,8 @@
   @media (max-width:680px){
     .wrap{padding:0 18px}
     .util .l span{display:none}
+    .util-install{font-size:11px}
     .nav{gap:14px;font-size:12px}
-    .lead-txt p.first::first-letter{font-size:2.2em}
     .btn{width:100%}
     .row{grid-template-columns:30px 1fr;gap:0 10px}
     .foot{flex-direction:column}
@@ -196,10 +220,17 @@
       <span>|</span>
       <span>박람회 현장 취재 · 보도 · 제휴</span>
     </div>
-    <a class="k" href="https://pf.kakao.com/_dLaeX" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.2c-5 0-9 3.1-9 6.9 0 2.5 1.6 4.7 4 6l-.8 3.2c-.1.4.3.7.7.5l3.7-2.3c.4.1.9.1 1.4.1 5 0 9-3.1 9-6.9s-4-6.9-9-6.9z"/></svg>
-      카카오톡 채널
-    </a>
+    <div class="util-r">
+      <button class="util-install" id="installBtn" type="button" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M5 19h14"/></svg>
+        홈 화면에 추가
+      </button>
+      <span class="sep" aria-hidden="true">·</span>
+      <a class="k" href="https://pf.kakao.com/_dLaeX" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.2c-5 0-9 3.1-9 6.9 0 2.5 1.6 4.7 4 6l-.8 3.2c-.1.4.3.7.7.5l3.7-2.3c.4.1.9.1 1.4.1 5 0 9-3.1 9-6.9s-4-6.9-9-6.9z"/></svg>
+        카카오톡 채널
+      </a>
+    </div>
   </div>
 </div>
 
@@ -442,8 +473,45 @@
   </div>
 </footer>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
 (function(){
+  var toastEl = document.getElementById('toast');
+  function toast(msg){
+    if(!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ toastEl.classList.remove('show'); }, 3200);
+  }
+
+  // 홈 화면에 추가(PWA)
+  var installBtn = document.getElementById('installBtn');
+  var deferredPrompt = null;
+  var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  if(installBtn && !isStandalone){
+    if(isIOS){
+      installBtn.hidden = false;
+      installBtn.addEventListener('click', function(){
+        toast("Safari 공유 버튼 → '홈 화면에 추가'를 눌러 주세요");
+      });
+    }
+    window.addEventListener('beforeinstallprompt', function(e){
+      e.preventDefault(); deferredPrompt = e; installBtn.hidden = false;
+    });
+    installBtn.addEventListener('click', function(){
+      if(!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(){ deferredPrompt = null; installBtn.hidden = true; });
+    });
+    window.addEventListener('appinstalled', function(){ installBtn.hidden = true; });
+  }
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', function(){ navigator.serviceWorker.register('/expo/sw.js', {scope: '/expo/'}); });
+  }
+
   var items = document.querySelectorAll('.reveal');
   if('IntersectionObserver' in window){
     var io = new IntersectionObserver(function(entries){

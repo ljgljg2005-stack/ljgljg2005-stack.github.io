@@ -1,0 +1,19 @@
+{
+  "name": "이국장의 소싱여행",
+  "short_name": "이국장의 소싱여행",
+  "description": "기자 출신이 직접 갑니다 · 제철 먹거리 산지 취재 소식과 원가할인 쿠폰",
+  "lang": "ko-KR",
+  "dir": "ltr",
+  "start_url": "/sourcing/",
+  "scope": "/sourcing/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f2e7",
+  "theme_color": "#f7f2e7",
+  "categories": ["food", "shopping", "news"],
+  "icons": [
+    { "src": "/sourcing/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/sourcing/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/sourcing/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

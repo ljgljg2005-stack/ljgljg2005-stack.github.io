@@ -1,0 +1,19 @@
+{
+  "name": "박람회신문",
+  "short_name": "박람회신문",
+  "description": "박람회 현장 취재 · AI 자동화 무료 특강 · 소싱 제휴",
+  "lang": "ko-KR",
+  "dir": "ltr",
+  "start_url": "/expo/",
+  "scope": "/expo/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f9f7f1",
+  "theme_color": "#f9f7f1",
+  "categories": ["news", "business"],
+  "icons": [
+    { "src": "/expo/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/expo/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/expo/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

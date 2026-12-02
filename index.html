@@ -13,6 +13,13 @@
 <meta property="og:site_name" content="숏폼커머스실습">
 <meta property="og:locale" content="ko_KR">
 <link rel="canonical" href="https://ljgljg2005-stack.github.io/">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="숏폼커머스실습">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="숏폼커머스실습">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a1228'/%3E%3Cpath d='M12 9l12 7-12 7z' fill='%23e3c069'/%3E%3C/svg%3E">
 <style>
   :root{
@@ -84,6 +91,17 @@
     transition:.2s;white-space:nowrap;
   }
   .top-cta:hover{filter:brightness(1.07);box-shadow:0 10px 24px -12px rgba(227,192,105,.9)}
+  .install-btn{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:8px 13px;border-radius:999px;font:inherit;
+    font-size:12.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;
+    color:#cfe0ff;background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.18);cursor:pointer;transition:.18s;
+  }
+  .install-btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.32)}
+  .topbar .install-btn{margin-left:auto}
+  .install-btn svg{width:14px;height:14px;flex:none}
+  .install-btn[hidden]{display:none}
 
   /* ── hero ── */
   .hero{position:relative;padding:clamp(38px,7vw,86px) 0 clamp(30px,5vw,60px)}
@@ -412,6 +430,8 @@
     .hero-visual svg{max-width:250px}
     .foot{flex-direction:column;align-items:flex-start;gap:12px}
     .top-cta{padding:8px 13px;font-size:12.5px}
+    .install-btn{padding:7px 10px;font-size:11.5px;gap:5px}
+    .install-btn svg{width:13px;height:13px}
     .brand{font-size:15px}
   }
 </style>
@@ -432,6 +452,10 @@
       </svg>
       숏폼커머스실습
     </a>
+    <button class="install-btn" id="installBtn" type="button" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M5 19h14"/></svg>
+      홈 화면에 추가
+    </button>
     <a class="top-cta" href="#contact">상담 신청</a>
   </div>
 </header>
@@ -903,6 +927,32 @@
       else copyText(smsText(), "문자 안내문이", btn);
     });
   });
+
+  // 홈 화면에 추가(PWA)
+  var installBtn = document.getElementById("installBtn");
+  var deferredPrompt = null;
+  var isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  if(installBtn && !isStandalone){
+    if(isIOS){
+      installBtn.hidden = false;
+      installBtn.addEventListener("click", function(){
+        toast("Safari 공유 버튼 → '홈 화면에 추가'를 눌러 주세요");
+      });
+    }
+    window.addEventListener("beforeinstallprompt", function(e){
+      e.preventDefault(); deferredPrompt = e; installBtn.hidden = false;
+    });
+    installBtn.addEventListener("click", function(){
+      if(!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(){ deferredPrompt = null; installBtn.hidden = true; });
+    });
+    window.addEventListener("appinstalled", function(){ installBtn.hidden = true; });
+  }
+  if("serviceWorker" in navigator){
+    window.addEventListener("load", function(){ navigator.serviceWorker.register("/sw.js"); });
+  }
 
   // reveal on scroll
   var items = document.querySelectorAll(".reveal");

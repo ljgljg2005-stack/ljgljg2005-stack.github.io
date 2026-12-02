@@ -13,6 +13,12 @@
 <meta property="og:site_name" content="이국장의 소싱여행">
 <meta property="og:locale" content="ko_KR">
 <link rel="canonical" href="https://ljgljg2005-stack.github.io/sourcing/">
+<link rel="manifest" href="/sourcing/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/sourcing/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="이국장의 소싱여행">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="이국장의 소싱여행">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f4a3d'/%3E%3Cpath d='M16 25s6-6.1 6-11a6 6 0 1 0-12 0c0 4.9 6 11 6 11z' fill='%23f0c86a'/%3E%3Ccircle cx='16' cy='14' r='2.4' fill='%231f4a3d'/%3E%3C/svg%3E">
 <style>
   :root{
@@ -59,6 +65,23 @@
   }
   .kbtn:hover{filter:brightness(.97);transform:translateY(-1px)}
   .kbtn svg{width:16px;height:16px;flex:none}
+  .ibtn{
+    display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+    padding:9px 13px;border-radius:11px;font:inherit;
+    font-size:12.5px;font-weight:800;letter-spacing:-.02em;
+    color:var(--green);background:rgba(255,255,255,.6);
+    border:1px solid var(--line-strong);cursor:pointer;transition:.18s;
+  }
+  .ibtn:hover{background:#fffdf8;border-color:var(--green)}
+  .ibtn svg{width:14px;height:14px;flex:none}
+  .ibtn[hidden]{display:none}
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);
+    padding:12px 18px;border-radius:12px;font-size:13.5px;font-weight:700;line-height:1.5;
+    background:rgba(20,38,31,.96);color:#f7f2e7;box-shadow:0 16px 36px -18px rgba(0,0,0,.8);
+    opacity:0;pointer-events:none;transition:.26s;z-index:99;max-width:90vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
 
   /* hero */
   .hero{padding:clamp(30px,5vw,58px) 0 clamp(24px,4vw,44px);border-bottom:1px solid var(--line)}
@@ -193,6 +216,8 @@
     .brand{font-size:15px}
     .brand small{display:none}
     .kbtn{padding:9px 12px;font-size:12.5px}
+    .ibtn{padding:8px 10px;font-size:11.5px;gap:5px}
+    .ibtn svg{width:13px;height:13px}
     .strip ul{grid-template-columns:repeat(2,1fr)}
     .strip li{border-top:1px dashed var(--line-strong);padding:13px 6px}
     .strip li:nth-child(-n+2){border-top:0}
@@ -217,6 +242,10 @@
       </svg>
       <span>이국장의 소싱여행<small>기자 출신이 직접 갑니다</small></span>
     </a>
+    <button class="ibtn" id="installBtn" type="button" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M5 19h14"/></svg>
+      홈 화면에 추가
+    </button>
     <a class="kbtn" href="https://pf.kakao.com/_NxcaeX" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.2c-5 0-9 3.1-9 6.9 0 2.5 1.6 4.7 4 6l-.8 3.2c-.1.4.3.7.7.5l3.7-2.3c.4.1.9.1 1.4.1 5 0 9-3.1 9-6.9s-4-6.9-9-6.9z"/></svg>
       채널 추가
@@ -268,24 +297,24 @@
             <circle cx="22" cy="21" r="7.5" fill="#fffdf8"/>
           </g>
 
-          <g transform="translate(126,86) rotate(-8)">
-            <rect x="0" y="0" width="86" height="52" rx="8" fill="url(#kelp)"/>
+          <g transform="translate(96,72) rotate(-9)">
+            <rect x="0" y="0" width="78" height="47" rx="7" fill="url(#kelp)"/>
             <g stroke="#0e2b22" stroke-opacity=".5" stroke-width="1.6">
-              <path d="M10 12h66M10 22h66M10 32h66M10 42h66"/>
+              <path d="M9 11h60M9 20h60M9 29h60M9 38h60"/>
             </g>
-            <rect x="6" y="-6" width="74" height="10" rx="5" fill="#f0c86a"/>
+            <rect x="5" y="-5" width="68" height="9" rx="4.5" fill="#f0c86a"/>
           </g>
-          <g transform="translate(206,110) rotate(6)">
-            <rect x="0" y="0" width="86" height="52" rx="8" fill="url(#kelp)"/>
+          <g transform="translate(228,116) rotate(7)">
+            <rect x="0" y="0" width="78" height="47" rx="7" fill="url(#kelp)"/>
             <g stroke="#0e2b22" stroke-opacity=".5" stroke-width="1.6">
-              <path d="M10 12h66M10 22h66M10 32h66M10 42h66"/>
+              <path d="M9 11h60M9 20h60M9 29h60M9 38h60"/>
             </g>
-            <rect x="6" y="-6" width="74" height="10" rx="5" fill="#f0c86a"/>
+            <rect x="5" y="-5" width="68" height="9" rx="4.5" fill="#f0c86a"/>
           </g>
 
           <g>
-            <rect x="58" y="86" width="112" height="34" rx="10" fill="#f0c86a" />
-            <text x="114" y="109" text-anchor="middle" font-family="Pretendard,'Apple SD Gothic Neo',sans-serif" font-size="13.5" font-weight="800" fill="#14261f">12월 1호</text>
+            <rect x="52" y="196" width="106" height="32" rx="10" fill="#f0c86a" />
+            <text x="105" y="217" text-anchor="middle" font-family="Pretendard,'Apple SD Gothic Neo',sans-serif" font-size="13" font-weight="800" fill="#14261f">12월 1호</text>
           </g>
           <g>
             <rect x="268" y="300" width="108" height="34" rx="10" fill="#fffdf8" stroke="rgba(20,38,31,.2)"/>
@@ -398,6 +427,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="15" r="3.2"/><path d="M20.4 17.4L22 19"/></svg>
             <h3>고르는 법 네 가지</h3>
           </div>
+          <p>포장을 들고 아래 네 가지만 확인하시면 됩니다.</p>
           <ul>
             <li>색 — 검푸르고 은은한 윤기. 하얗게 뜬 소금 알갱이가 과하게 붙은 것은 피하세요.</li>
             <li>모양 — 곱창처럼 엮인 줄이 고르고, 들었을 때 축 처지지 않아야 합니다.</li>
@@ -498,8 +528,45 @@
   </div>
 </footer>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
 (function(){
+  var toastEl = document.getElementById('toast');
+  function toast(msg){
+    if(!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ toastEl.classList.remove('show'); }, 3200);
+  }
+
+  // 홈 화면에 추가(PWA)
+  var installBtn = document.getElementById('installBtn');
+  var deferredPrompt = null;
+  var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  if(installBtn && !isStandalone){
+    if(isIOS){
+      installBtn.hidden = false;
+      installBtn.addEventListener('click', function(){
+        toast("Safari 공유 버튼 → '홈 화면에 추가'를 눌러 주세요");
+      });
+    }
+    window.addEventListener('beforeinstallprompt', function(e){
+      e.preventDefault(); deferredPrompt = e; installBtn.hidden = false;
+    });
+    installBtn.addEventListener('click', function(){
+      if(!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(){ deferredPrompt = null; installBtn.hidden = true; });
+    });
+    window.addEventListener('appinstalled', function(){ installBtn.hidden = true; });
+  }
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', function(){ navigator.serviceWorker.register('/sourcing/sw.js', {scope: '/sourcing/'}); });
+  }
+
   var items = document.querySelectorAll('.reveal');
   if('IntersectionObserver' in window){
     var io = new IntersectionObserver(function(entries){
