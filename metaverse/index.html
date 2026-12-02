@@ -209,7 +209,7 @@
     <button class="icon-btn" id="helpBtn" type="button" aria-label="조작 방법 보기">?</button>
     <a class="pill-kakao" href="https://pf.kakao.com/_xlxiNeX" target="_blank" rel="noopener noreferrer">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3 9 9 0 0 1-3.9-.9L3 20.5l1.6-4.6a8.1 8.1 0 0 1-1.1-4A8.4 8.4 0 0 1 12 3.5a8.4 8.4 0 0 1 9 8z"/></svg>
-      카톡 상담
+      카카오톡 상담
     </a>
   </div>
 </header>
@@ -701,7 +701,7 @@ function boot(THREE){
     ctx.fillStyle = g; ctx.fillText('숏폼커머스실습', w / 2, h / 2 - 22);
     ctx.shadowBlur = 0;
     ctx.font = '700 34px ' + FONT; ctx.fillStyle = 'rgba(200,236,255,.9)';
-    ctx.fillText('일대일 맞춤 과외  ·  잘하실 때까지 AS', w / 2, h / 2 + 72);
+    ctx.fillText('내 가게 직접 홍보 시대  ·  일대일 방문 실습', w / 2, h / 2 + 72);
   });
   const holoMat = new THREE.MeshBasicMaterial({ map: holoTex, transparent: true, opacity: .96,
     blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
@@ -923,17 +923,17 @@ function boot(THREE){
     panelBase(ctx, w, h, HEX.gold);
     ctx.textBaseline = 'middle';
     ctx.font = '800 22px ' + FONT; ctx.fillStyle = '#FFD97A';
-    ctx.fillText('일대일 TUTORING DESK', 46, 58);
+    ctx.fillText('VISIT PRACTICE DESK', 46, 58);
     ctx.font = '900 74px ' + FONT; ctx.fillStyle = '#FFFFFF';
     ctx.shadowColor = 'rgba(251,191,36,.9)'; ctx.shadowBlur = 30;
-    ctx.fillText('잘하실 때까지 AS', 42, 168);
+    ctx.fillText('일대일 방문 실습', 42, 168);
     ctx.shadowBlur = 0;
     ctx.strokeStyle = 'rgba(251,191,36,.35)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(46, 232); ctx.lineTo(w - 46, 232); ctx.stroke();
     ctx.font = '500 30px ' + FONT; ctx.fillStyle = '#C7D8EA';
-    ctx.fillText('수업이 끝나도, 막히는 부분은 언제든 다시 봐 드립니다.', 46, 288);
+    ctx.fillText('2시간 19만 원 · 사장님 매장으로 찾아가 2시간 대면 실습.', 46, 288);
     ctx.font = '800 26px ' + FONT; ctx.fillStyle = '#FFD97A';
-    ctx.fillText('카톡 오픈채팅으로 바로 연결됩니다.', 46, 344);
+    ctx.fillText('신청서 작성 → 카카오톡 채널 → 일정 확정', 46, 344);
   });
   const deskBoard = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 2.45), NEON(deskTex));
   deskBoard.position.set(0, 2.45, -1.15); desk.add(deskBoard);
@@ -980,10 +980,10 @@ function boot(THREE){
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = '900 48px ' + FONT; ctx.fillStyle = '#FFFFFF';
     ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 10;
-    ctx.fillText('일대일 상담 시작', w / 2, h / 2 - 8);
+    ctx.fillText('일대일 상담 신청', w / 2, h / 2 - 8);
     ctx.shadowBlur = 0;
     ctx.font = '700 20px ' + FONT; ctx.fillStyle = 'rgba(255,255,255,.85)';
-    ctx.fillText('카톡 오픈채팅 바로 열기', w / 2, h / 2 + 32);
+    ctx.fillText('신청서 작성 → 카카오톡 채널', w / 2, h / 2 + 32);
   });
   const cta = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.44), NEON(ctaTex));
   cta.position.set(-1.15, 1.34, 0.82); cta.userData.zone = 'desk'; desk.add(cta);
