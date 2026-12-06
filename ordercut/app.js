@@ -276,6 +276,11 @@
     if (ch < 0xac00 || ch > 0xd7a3) return '로';
     return ((ch - 0xac00) % 28 === 0) ? '로' : '으로';
   }
+  function eul(word) {
+    var ch = String(word).charCodeAt(String(word).length - 1);
+    if (ch < 0xac00 || ch > 0xd7a3) return '을';
+    return ((ch - 0xac00) % 28 === 0) ? '를' : '을';
+  }
   function rand4() {
     var s = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', out = '';
     for (var i = 0; i < 4; i++) out += s[Math.floor(Math.random() * s.length)];
@@ -426,7 +431,7 @@
   function seqReasons(r, explore, perm, firstPerm) {
     var out = [];
     if (explore) {
-      out.push('1위는 ‘' + (firstPerm[0] + 1) + '번 컷’으로 시작합니다. 이 안은 첫 컷을 ‘' + (perm[0] + 1) + '번 컷’으로 바꾼 새로운 시도입니다.');
+      out.push('1·2위는 ‘' + (firstPerm[0] + 1) + '번 컷’으로 시작합니다. 이 안은 첫 컷을 ‘' + (perm[0] + 1) + '번 컷’으로 바꾼 새로운 시도입니다.');
     }
     out.push(r[0].hook >= 8
       ? '첫 컷 ‘' + r[0].name + '’' + ro(r[0].name) + ' 3초 안에 시선을 잡습니다.'
@@ -625,10 +630,11 @@
         if (k === 'voice_tempo') return '속도';
         return '배경음';
       });
-      out.push('앞의 두 후보에 없던 ' + (names.join('·') || '속성') + '을(를) 섞어 본 새 시도입니다.');
+      var nv = names.join('·') || '속성';
+      out.push('앞의 두 후보에 없던 ' + nv + eul(nv) + ' 섞어 본 새 시도입니다.');
     }
     out.push('첫 3초 ‘' + lbl(VOICE_SPEC, 'hook', c.voice_hook) + '’ — ' + HOOK_NOTE[c.voice_hook] + '.');
-    out.push('화자 ‘' + lbl(VOICE_SPEC, 'persona', c.voice_persona) + '’ — ' + PERSONA_NOTE[c.voice_persona] + ', ' + TEMPO_NOTE[c.voice_tempo] + '.');
+    out.push('화자 ‘' + lbl(VOICE_SPEC, 'persona', c.voice_persona) + '’ — ' + PERSONA_NOTE[c.voice_persona] + '. ' + TEMPO_NOTE[c.voice_tempo] + '.');
     out.push('배경음은 ' + BGM_NOTE[c.voice_bgm] + '.');
     if (roles) {
       var closeCount = 0;
@@ -790,11 +796,12 @@
         if (k === 'vis_motion') return '움직임';
         return '전환';
       });
-      out.push('앞의 두 후보에 없던 ' + (names.join('·') || '속성') + '을(를) 섞어 본 새 시도입니다.');
+      var nv = names.join('·') || '속성';
+      out.push('앞의 두 후보에 없던 ' + nv + eul(nv) + ' 섞어 본 새 시도입니다.');
     }
     out.push('‘' + lbl(VIS_SPEC, 'layout', c.vis_layout) + '’ 배치 — ' + LAYOUT_NOTE[c.vis_layout] + '.');
     out.push('자막은 ‘' + lbl(VIS_SPEC, 'subtitle', c.vis_subtitle) + '’ — ' + SUB_NOTE[c.vis_subtitle] + '.');
-    out.push('컷 안에서는 ‘' + lbl(VIS_SPEC, 'motion', c.vis_motion) + '’ — ' + MOTION_NOTE[c.vis_motion] + ', 전환은 ' + RHYTHM_NOTE[c.vis_rhythm] + '.');
+    out.push('컷 안에서는 ‘' + lbl(VIS_SPEC, 'motion', c.vis_motion) + '’ — ' + MOTION_NOTE[c.vis_motion] + '. 전환은 ' + RHYTHM_NOTE[c.vis_rhythm] + '.');
     if (voice) {
       var line = '';
       if (voice.voice_tempo === '1.20x_압축(0s)' || voice.voice_hook === '결론·혜택직구') line = '빠른 음성과 맞물려 자막·전환도 빠르게 가져가 리듬을 맞춥니다.';
@@ -1379,7 +1386,7 @@
     lines.push('[음성]');
     lines.push('화자: ' + lbl(VOICE_SPEC, 'persona', ch.voice.voice_persona));
     lines.push('첫 3초: ' + lbl(VOICE_SPEC, 'hook', ch.voice.voice_hook));
-    lines.push('속도·호흡: ' + lbl(VOICE_SPEC, 'tempo', ch.voice.voice_tempo) + ' (' + ch.voice.voice_tempo + ')');
+    lines.push('속도·호흡: ' + lbl(VOICE_SPEC, 'tempo', ch.voice.voice_tempo));
     lines.push('배경음: ' + lbl(VOICE_SPEC, 'bgm', ch.voice.voice_bgm));
     lines.push('');
     lines.push('[영상]');
