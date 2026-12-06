@@ -886,7 +886,8 @@
       b.dataset.purpose = p.id;
       b.innerHTML =
         '<span class="p-emoji" aria-hidden="true">' + p.emoji + '</span>' +
-        '<span class="p-txt"><b>' + p.name + '</b><span>' + p.desc + '</span><i class="p-goal">' + p.goal + '</i></span>' +
+        '<span class="p-txt"><span class="p-top"><b>' + p.name + '</b><i class="p-goal">' + p.goal + '</i></span>' +
+        '<span class="p-desc">' + p.desc + '</span></span>' +
         '<span class="cat-dot"><svg viewBox="0 0 12 12"><path d="M2.4 6.2l2.4 2.4 4.8-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
       b.addEventListener('click', function () {
         state.purposeId = p.id;
