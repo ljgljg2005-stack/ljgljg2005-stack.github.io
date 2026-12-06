@@ -1,0 +1,19 @@
+{
+  "name": "OrderCut · 영상 성과 개선 툴",
+  "short_name": "OrderCut",
+  "description": "5컷 순서를 120가지 중에서 골라 주고, 7일 뒤 성과로 다음 순서를 맞춰 주는 영상 성과 개선 툴",
+  "lang": "ko-KR",
+  "dir": "ltr",
+  "start_url": "/ordercut/",
+  "scope": "/ordercut/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f5f1",
+  "theme_color": "#12151a",
+  "categories": ["business", "productivity", "photo"],
+  "icons": [
+    { "src": "/ordercut/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/ordercut/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/ordercut/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
