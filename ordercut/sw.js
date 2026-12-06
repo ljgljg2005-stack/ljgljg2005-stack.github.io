@@ -1,5 +1,5 @@
 /* OrderCut 서비스워커 — 범위: /ordercut/ */
-const VERSION = 'ordercut-v1.0.0-2026-12-06';
+const VERSION = 'ordercut-v1.0.1-2026-12-06';
 const SCOPE = '/ordercut/';
 const SHELL = [
   SCOPE,
@@ -65,12 +65,15 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-      if (res.ok) {
-        const copy = res.clone();
-        caches.open(VERSION).then((c) => c.put(req, copy));
-      }
-      return res;
-    }))
+    caches.match(req).then((hit) => {
+      const network = fetch(req).then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(VERSION).then((c) => c.put(req, copy));
+        }
+        return res;
+      }).catch(() => hit);
+      return hit || network;
+    })
   );
 });
