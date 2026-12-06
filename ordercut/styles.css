@@ -307,7 +307,7 @@ select{
 @media (min-width:640px){
   body{font-size:16px}
   :root{--tab-h:62px}
-  .hero{padding-top:30px}
+  .hero{padding-top:24px}
   .hero h1{font-size:29px}
   .card{padding:22px 20px}
   .cut-grid{grid-template-columns:repeat(3,1fr)}
@@ -324,10 +324,10 @@ select{
    ============================================================ */
 
 /* ---------- 1단계: 영상 목적 ---------- */
-.purpose-list{display:flex;flex-direction:column;gap:9px}
+.purpose-list{display:flex;flex-direction:column;gap:8px}
 .purpose{
   display:flex;align-items:center;gap:11px;width:100%;text-align:left;
-  padding:11px 12px;border:1.5px solid var(--line);border-radius:14px;background:#fff;
+  padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:#fff;
   transition:border-color .15s ease,background .15s ease,transform .08s ease;
 }
 .purpose:active{transform:scale(.995)}
