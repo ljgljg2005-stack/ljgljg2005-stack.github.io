@@ -6,7 +6,7 @@ const SHELL = [
   SCOPE + 'index.html',
   SCOPE + 'styles.css?v=1.0.2',
   SCOPE + 'app.js?v=1.0.2',
-  SCOPE + 'config.js?v=1.0.3',
+  SCOPE + 'config.js?v=1.0.4',
   SCOPE + 'manifest.webmanifest',
   SCOPE + 'icons/icon-192.png',
   SCOPE + 'icons/icon-512.png'
