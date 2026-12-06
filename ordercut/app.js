@@ -127,6 +127,12 @@
     toast._t = setTimeout(function () { el.toast.classList.remove('show'); }, ms || 2400);
   }
   function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  /* 받침에 따라 ‘으로 / 로’ */
+  function ro(word) {
+    var ch = String(word).charCodeAt(String(word).length - 1);
+    if (ch < 0xac00 || ch > 0xd7a3) return '로';
+    return ((ch - 0xac00) % 28 === 0) ? '로' : '으로';
+  }
   function rand4() {
     var s = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', out = '';
     for (var i = 0; i < 4; i++) out += s[Math.floor(Math.random() * s.length)];
@@ -143,8 +149,7 @@
   function scrollTop() {
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
   }
-  function permute5() {
-    var out = [], a = [0, 1, 2, 3, 4];
+  function permute5() {    var out = [], a = [0, 1, 2, 3, 4];
     (function rec(cur, rest) {
       if (!rest.length) { out.push(cur.slice()); return; }
       for (var i = 0; i < rest.length; i++) {
@@ -215,13 +220,13 @@
   function reasonsFor(r) {
     var out = [];
     out.push(r[0].hook >= 8
-      ? '첫 컷 ‘' + r[0].name + '’으로 3초 안에 시선을 잡습니다.'
-      : '첫 컷 ‘' + r[0].name + '’으로 무엇을 하는 곳인지 바로 보여 줍니다.');
+      ? '첫 컷 ‘' + r[0].name + '’' + ro(r[0].name) + ' 3초 안에 시선을 잡습니다.'
+      : '첫 컷 ‘' + r[0].name + '’' + ro(r[0].name) + ' 무엇을 하는 곳인지 바로 보여 줍니다.');
     var rising = r[1].beat <= r[2].beat && r[2].beat <= r[3].beat;
     out.push(rising
       ? '2~4번은 ‘' + r[1].short + ' → ' + r[2].short + ' → ' + r[3].short + '’ 순서로 장면이 자연스럽게 쌓입니다.'
       : '2~4번은 ‘' + r[1].short + ' → ' + r[2].short + ' → ' + r[3].short + '’ 순서로 중간에 장면을 크게 바꿔 지루할 틈을 줄입니다.');
-    out.push('마지막 ‘' + r[4].name + '’으로 ' + r[4].closeWhy + '.');
+    out.push('마지막 ‘' + r[4].name + '’' + ro(r[4].name) + ' ' + r[4].closeWhy + '.');
     return out;
   }
 
@@ -303,7 +308,7 @@
       b.innerHTML =
         '<span class="cat-emoji" aria-hidden="true">' + c.emoji + '</span>' +
         '<span class="cat-txt"><b>' + c.name + '</b><span>' +
-          c.roles.map(function (r) { return r.name; }).join(' · ') +
+          c.roles.map(function (r) { return r.short; }).join(' · ') +
         '</span></span>' +
         '<span class="cat-dot"><svg viewBox="0 0 12 12"><path d="M2.4 6.2l2.4 2.4 4.8-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
       b.addEventListener('click', function () {
@@ -471,7 +476,7 @@
       html += '<li>' +
         '<img src="' + cut.src + '" alt="' + (slot + 1) + '번 컷" loading="lazy">' +
         '<span class="pos">' + (i + 1) + '</span>' +
-        (withLabels === false ? '' : '<span class="rlabel">' + slot + '번·' + roles[i].short + '</span>') +
+        (withLabels === false ? '' : '<span class="rlabel">' + (slot + 1) + '번·' + roles[i].short + '</span>') +
       '</li>';
     }
     return html + '</ol>';
