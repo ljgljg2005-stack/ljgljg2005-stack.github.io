@@ -1,7 +1,7 @@
 {
   "name": "OrderCut · 영상 성과 개선 툴",
   "short_name": "OrderCut",
-  "description": "5컷 순서를 120가지 중에서 골라 주고, 7일 뒤 성과로 다음 순서를 맞춰 주는 영상 성과 개선 툴",
+  "description": "5컷 순서를 120가지 중에서 골라 주고, 3일 뒤 성과로 다음 순서를 맞춰 주는 영상 성과 개선 툴",
   "lang": "ko-KR",
   "dir": "ltr",
   "start_url": "/ordercut/",
