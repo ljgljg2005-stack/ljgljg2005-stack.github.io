@@ -19,44 +19,44 @@
       id: 'visit', emoji: '🚪', name: '방문·유입형', short: '방문·유입',
       desc: '가게에 사람을 부르는 영상', goal: '저장·방문·길찾기',
       roles: [
-        { name: '매장 첫인상', short: '첫인상', hook: 9, close: 3, beat: 3, kind: 'hook', tags: ['space'], closeWhy: '매장 인상을 남깁니다' },
-        { name: '대표 메뉴·상품', short: '대표', hook: 7, close: 4, beat: 4, kind: 'body', tags: ['product'], closeWhy: '대표 메뉴를 다시 보여 줍니다' },
-        { name: '공간·분위기', short: '분위기', hook: 5, close: 4, beat: 5, kind: 'body', tags: ['space'], closeWhy: '머물고 싶은 분위기를 남깁니다' },
-        { name: '손님 반응·현장', short: '현장', hook: 6, close: 5, beat: 6, kind: 'body', tags: ['buzz'], closeWhy: '사람이 찾는 곳임을 보여 줍니다' },
-        { name: '오시는 길·간판', short: '위치', hook: 2, close: 10, beat: 1, kind: 'close', tags: ['loc'], closeWhy: '찾아오는 길까지 남겨 망설임을 줄입니다' }
+        { name: '매장 첫인상', short: '첫인상' },
+        { name: '대표 메뉴·상품', short: '대표' },
+        { name: '공간·분위기', short: '분위기' },
+        { name: '손님 반응·현장', short: '현장' },
+        { name: '오시는 길·간판', short: '위치' }
       ]
     },
     {
       id: 'sell', emoji: '🛒', name: '상품 판매형', short: '상품 판매',
       desc: '상품을 바로 사게 하는 영상', goal: '구매·주문·문의',
       roles: [
-        { name: '완성·사용 장면', short: '완성', hook: 10, close: 4, beat: 4, kind: 'hook', tags: ['finish', 'product'], closeWhy: '완성된 모습을 다시 남깁니다' },
-        { name: '개봉·구성', short: '구성', hook: 7, close: 3, beat: 2, kind: 'body', tags: ['detail'], closeWhy: '구성을 남깁니다' },
-        { name: '사용·조리 과정', short: '과정', hook: 6, close: 4, beat: 3, kind: 'body', tags: ['process'], closeWhy: '쓰는 방법을 남깁니다' },
-        { name: '가격·혜택', short: '가격', hook: 3, close: 10, beat: 6, kind: 'close', tags: ['price'], closeWhy: '가격과 혜택을 마지막에 확실히 남깁니다' },
-        { name: '구매·배송 안내', short: '구매', hook: 2, close: 9, beat: 2, kind: 'close', tags: ['order'], closeWhy: '구매 방법과 배송을 남깁니다' }
+        { name: '완성·사용 장면', short: '완성' },
+        { name: '개봉·구성', short: '구성' },
+        { name: '사용·조리 과정', short: '과정' },
+        { name: '가격·혜택', short: '가격' },
+        { name: '구매·배송 안내', short: '구매' }
       ]
     },
     {
       id: 'proof', emoji: '✨', name: '전후 입증형', short: '전후 입증',
       desc: '전후 차이를 증명하는 영상', goal: '신뢰·예약',
       roles: [
-        { name: '전후 비교', short: '전후', hook: 10, close: 4, beat: 4, kind: 'hook', tags: ['proof'], closeWhy: '달라진 모습을 다시 보여 줍니다' },
-        { name: '고치기 전 문제', short: '문제', hook: 6, close: 3, beat: 2, kind: 'body', tags: ['problem'], closeWhy: '문제를 되짚어 줍니다' },
-        { name: '작업·해결 과정', short: '과정', hook: 6, close: 4, beat: 3, kind: 'body', tags: ['process'], closeWhy: '해결 과정을 남깁니다' },
-        { name: '결과 디테일', short: '결과', hook: 5, close: 7, beat: 5, kind: 'body', tags: ['result'], closeWhy: '결과의 디테일을 남깁니다' },
-        { name: '비용·예약 안내', short: '비용', hook: 2, close: 10, beat: 2, kind: 'close', tags: ['price', 'order'], closeWhy: '비용과 예약 방법을 남겨 문의를 유도합니다' }
+        { name: '전후 비교', short: '전후' },
+        { name: '고치기 전 문제', short: '문제' },
+        { name: '작업·해결 과정', short: '과정' },
+        { name: '결과 디테일', short: '결과' },
+        { name: '비용·예약 안내', short: '비용' }
       ]
     },
     {
       id: 'trust', emoji: '📋', name: '정보·신뢰형', short: '정보·신뢰',
       desc: '과정과 근거로 믿게 하는 영상', goal: '신뢰·상담',
       roles: [
-        { name: '신뢰 포인트', short: '신뢰', hook: 8, close: 5, beat: 3, kind: 'hook', tags: ['trust'], closeWhy: '믿을 이유를 남깁니다' },
-        { name: '과정·원리 설명', short: '원리', hook: 6, close: 4, beat: 4, kind: 'body', tags: ['process'], closeWhy: '어떻게 하는지 남깁니다' },
-        { name: '시설·장비·자격', short: '시설', hook: 5, close: 5, beat: 5, kind: 'body', tags: ['facility'], closeWhy: '갖춘 시설을 남깁니다' },
-        { name: '후기·사례', short: '후기', hook: 7, close: 6, beat: 4, kind: 'body', tags: ['case'], closeWhy: '다른 손님의 사례를 남깁니다' },
-        { name: '상담·위치 안내', short: '상담', hook: 2, close: 9, beat: 1, kind: 'close', tags: ['loc', 'contact'], closeWhy: '상담 방법과 위치를 남깁니다' }
+        { name: '신뢰 포인트', short: '신뢰' },
+        { name: '과정·원리 설명', short: '원리' },
+        { name: '시설·장비·자격', short: '시설' },
+        { name: '후기·사례', short: '후기' },
+        { name: '상담·위치 안내', short: '상담' }
       ]
     }
   ];
@@ -68,51 +68,51 @@
     {
       id: 'food', emoji: '🍽️', name: '음식 · 카페 · 주점',
       roles: [
-        { name: '완성 클로즈업', short: '완성', hook: 9, close: 4, beat: 2, kind: 'hook', tags: ['finish', 'product'], closeWhy: '먹고 싶은 마음을 끝까지 남깁니다' },
-        { name: '먹는·자르는 장면', short: '먹방', hook: 8, close: 3, beat: 3, kind: 'body', tags: ['process', 'buzz'], closeWhy: '먹는 순간을 보여 줍니다' },
-        { name: '메뉴·가격', short: '가격', hook: 3, close: 10, beat: 5, kind: 'close', tags: ['price'], closeWhy: '가격 확인과 방문 결정을 유도합니다' },
-        { name: '분위기', short: '분위기', hook: 6, close: 4, beat: 4, kind: 'body', tags: ['space'], closeWhy: '매장 분위기를 남깁니다' },
-        { name: '간판·위치', short: '위치', hook: 2, close: 9, beat: 1, kind: 'close', tags: ['loc'], closeWhy: '찾아오는 길까지 남겨 망설임을 줄입니다' }
+        { name: '완성 클로즈업', short: '완성' },
+        { name: '먹는·자르는 장면', short: '먹방' },
+        { name: '메뉴·가격', short: '가격' },
+        { name: '분위기', short: '분위기' },
+        { name: '간판·위치', short: '위치' }
       ]
     },
     {
       id: 'beauty', emoji: '💇', name: '뷰티 · 헬스 · 병의원',
       roles: [
-        { name: '결과·전후 비교', short: '결과', hook: 10, close: 4, beat: 4, kind: 'hook', tags: ['proof', 'result'], closeWhy: '달라진 모습을 다시 한 번 보여 줍니다' },
-        { name: '케어·시술 장면', short: '시술', hook: 7, close: 3, beat: 3, kind: 'body', tags: ['process'], closeWhy: '관리 과정을 남깁니다' },
-        { name: '시설·디테일', short: '시설', hook: 5, close: 5, beat: 5, kind: 'body', tags: ['facility', 'space'], closeWhy: '매장의 청결함을 남깁니다' },
-        { name: '가격·혜택', short: '가격', hook: 3, close: 10, beat: 6, kind: 'close', tags: ['price'], closeWhy: '가격과 혜택을 보여 예약을 유도합니다' },
-        { name: '간판·위치', short: '위치', hook: 2, close: 8, beat: 1, kind: 'close', tags: ['loc'], closeWhy: '매장 위치를 남겨 예약 전 망설임을 줄입니다' }
+        { name: '결과·전후 비교', short: '결과' },
+        { name: '케어·시술 장면', short: '시술' },
+        { name: '시설·디테일', short: '시설' },
+        { name: '가격·혜택', short: '가격' },
+        { name: '간판·위치', short: '위치' }
       ]
     },
     {
       id: 'repair', emoji: '🔧', name: '수리 · 청소 · 시공 · 학원',
       roles: [
-        { name: '해결 전·후', short: '전후', hook: 10, close: 3, beat: 3, kind: 'hook', tags: ['proof'], closeWhy: '해결된 모습을 남깁니다' },
-        { name: '작업하는 손', short: '작업', hook: 7, close: 3, beat: 2, kind: 'body', tags: ['process'], closeWhy: '손끝의 일을 남깁니다' },
-        { name: '신뢰 포인트', short: '신뢰', hook: 5, close: 6, beat: 4, kind: 'body', tags: ['trust'], closeWhy: '믿을 수 있는 이유를 남깁니다' },
-        { name: '비용·시간', short: '비용', hook: 3, close: 9, beat: 5, kind: 'close', tags: ['price', 'order'], closeWhy: '비용과 시간을 확정해 문의를 유도합니다' },
-        { name: '명함·위치', short: '명함', hook: 2, close: 9, beat: 1, kind: 'close', tags: ['loc', 'contact'], closeWhy: '연락처와 위치를 남겨 바로 문의하게 합니다' }
+        { name: '해결 전·후', short: '전후' },
+        { name: '작업하는 손', short: '작업' },
+        { name: '신뢰 포인트', short: '신뢰' },
+        { name: '비용·시간', short: '비용' },
+        { name: '명함·위치', short: '명함' }
       ]
     },
     {
       id: 'retail', emoji: '🛍️', name: '소매매장 · 꽃 · 반려동물',
       roles: [
-        { name: '대표 상품', short: '상품', hook: 9, close: 4, beat: 2, kind: 'hook', tags: ['product', 'finish'], closeWhy: '대표 상품을 한 번 더 남깁니다' },
-        { name: '진열·공간감', short: '진열', hook: 6, close: 4, beat: 4, kind: 'body', tags: ['space'], closeWhy: '매장 공간을 남깁니다' },
-        { name: '추천 디테일', short: '추천', hook: 7, close: 5, beat: 3, kind: 'body', tags: ['detail', 'trust'], closeWhy: '추천 이유를 남깁니다' },
-        { name: '가격·이벤트', short: '가격', hook: 3, close: 10, beat: 5, kind: 'close', tags: ['price'], closeWhy: '가격과 이벤트로 매장 방문을 유도합니다' },
-        { name: '간판·위치', short: '위치', hook: 2, close: 8, beat: 1, kind: 'close', tags: ['loc'], closeWhy: '매장 위치를 남겨 방문 결정을 돕습니다' }
+        { name: '대표 상품', short: '상품' },
+        { name: '진열·공간감', short: '진열' },
+        { name: '추천 디테일', short: '추천' },
+        { name: '가격·이벤트', short: '가격' },
+        { name: '간판·위치', short: '위치' }
       ]
     },
     {
       id: 'seller', emoji: '📦', name: '온라인 상품 판매 (셀러)',
       roles: [
-        { name: '사용·조리 결과', short: '완성', hook: 10, close: 4, beat: 4, kind: 'hook', tags: ['finish', 'result'], closeWhy: '완성된 모습을 다시 남깁니다' },
-        { name: '개봉·구성', short: '개봉', hook: 7, close: 3, beat: 2, kind: 'body', tags: ['detail'], closeWhy: '구성을 남깁니다' },
-        { name: '손 크기·단면', short: '크기', hook: 6, close: 5, beat: 3, kind: 'body', tags: ['detail', 'proof'], closeWhy: '실제 크기를 남깁니다' },
-        { name: '사용 과정', short: '과정', hook: 6, close: 4, beat: 3, kind: 'body', tags: ['process'], closeWhy: '쓰는 방법을 남깁니다' },
-        { name: '가격·구매 안내', short: '구매', hook: 3, close: 10, beat: 5, kind: 'close', tags: ['price', 'order'], closeWhy: '가격과 구매 방법을 남겨 주문을 유도합니다' }
+        { name: '사용·조리 결과', short: '완성' },
+        { name: '개봉·구성', short: '개봉' },
+        { name: '손 크기·단면', short: '크기' },
+        { name: '사용 과정', short: '과정' },
+        { name: '가격·구매 안내', short: '구매' }
       ]
     }
   ];
@@ -309,145 +309,44 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
     });
   }
-  function hasTag(role, t) {
-    return !!(role && role.tags && role.tags.indexOf(t) >= 0);
-  }
-  function permute5() {
-    var out = [], a = [0, 1, 2, 3, 4];
-    (function rec(cur, rest) {
-      if (!rest.length) { out.push(cur.slice()); return; }
-      for (var i = 0; i < rest.length; i++) {
-        var next = rest.slice(0, i).concat(rest.slice(i + 1));
-        rec(cur.concat([rest[i]]), next);
-      }
-    })([], a);
-    return out;
-  }
-  var ALL_PERMS = permute5();
 
   /* ============================================================
-     8. 배열(순서) 채점 — 120순열 · 목적 가중 · 1·2위 안정 + 3위 탐색
+     8. 추천 API — 채점은 서버에서만 수행
+        (브라우저에는 가중치·채점 공식·역할 속성 수치가 없습니다)
      ============================================================ */
-  function seqPurposeBonus(r, pid) {
-    var b = 0, i;
-    if (pid === 'visit') {
-      if (hasTag(r[3], 'loc') || hasTag(r[4], 'loc')) b += 2.4;
-      if (hasTag(r[0], 'space') || hasTag(r[1], 'space')) b += 1.6;
-      if (hasTag(r[3], 'buzz')) b += 1.0;
-    } else if (pid === 'sell') {
-      if (hasTag(r[4], 'price')) b += 2.6;
-      if (hasTag(r[4], 'order')) b += 1.2;
-      if (hasTag(r[0], 'product') || hasTag(r[0], 'finish')) b += 1.8;
-      for (i = 1; i < 4; i++) if (hasTag(r[i], 'process')) b += 0.6;
-    } else if (pid === 'proof') {
-      if (hasTag(r[0], 'proof')) b += 3.0;
-      if (hasTag(r[1], 'problem')) b += 1.2;
-      if (hasTag(r[3], 'result')) b += 1.4;
-    } else if (pid === 'trust') {
-      var trustHit = false, procHit = false;
-      for (i = 0; i < 3; i++) if (hasTag(r[i], 'trust') || hasTag(r[i], 'facility')) trustHit = true;
-      for (i = 1; i < 4; i++) if (hasTag(r[i], 'process') || hasTag(r[i], 'case')) procHit = true;
-      if (trustHit) b += 2.0;
-      if (procHit) b += 1.0;
-    }
-    return b;
+  var API_TIMEOUT_MS = 12000;
+  var axisToken = 0;
+
+  function apiBase() {
+    var c = window.ORDERCUT_API;
+    return (c && c.base) ? String(c.base) : '';
   }
 
-  function scoreOf(r, pid) {
-    var s = 8;
-    s += r[0].hook * 3.4;
-    s += r[4].close * 3.0;
-    s += r[1].hook * 0.8;
-    var flow = 0;
-    for (var i = 0; i < 4; i++) {
-      var d = r[i + 1].beat - r[i].beat;
-      flow += d > 0 ? 1 : (d === 0 ? 0.35 : 0);
-    }
-    s += flow * 3.5;
-    for (var j = 0; j < 4; j++) {
-      if (r[j].kind === 'close') {
-        var exempt = (j === 3 && r[4].close >= 9);
-        if (!exempt) s -= 3.5;
-      }
-    }
-    if (r[4].kind !== 'close') s -= 5;
-    for (var k = 2; k < 5; k++) {
-      if (r[k].hook >= 8) s -= (k - 1) * 2.5;
-    }
-    s += seqPurposeBonus(r, pid);
-    return s;
-  }
-
-  function invCount(r) {
-    var n = 0;
-    for (var i = 0; i < 5; i++) for (var j = i + 1; j < 5; j++) if (r[i].beat > r[j].beat) n++;
-    return n;
-  }
-
-  function byScore(a, b) {
-    if (b.score !== a.score) return b.score - a.score;
-    if (a.inv !== b.inv) return a.inv - b.inv;
-    return a.key < b.key ? -1 : 1;
-  }
-
-  function fitIn(list, mn, mx) {
-    var span = mx - mn || 1;
-    list.forEach(function (x) {
-      x.fit = Math.max(1, Math.min(99, Math.round(56 + 43 * (x.score - mn) / span)));
+  function apiAsk(payload) {
+    var base = apiBase();
+    if (!base) return Promise.reject(new Error('no_api'));
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, API_TIMEOUT_MS);
+    return fetch(base, {
+      method: 'POST',
+      /* text/plain 은 CORS 사전 요청(preflight)을 만들지 않습니다 */
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      clearTimeout(timer);
+      return res.json();
+    }).then(function (data) {
+      if (!data || !data.ok) throw new Error((data && data.code) || 'api_fail');
+      return data;
+    }).catch(function (err) {
+      clearTimeout(timer);
+      throw err;
     });
   }
 
-  function buildSeq(rolesBySlot, pid) {
-    var list = ALL_PERMS.map(function (perm) {
-      var roles = perm.map(function (slot) { return rolesBySlot[slot]; });
-      return { perm: perm, roles: roles, score: scoreOf(roles, pid), inv: invCount(roles), key: perm.join('-') };
-    });
-    list.sort(byScore);
-    fitIn(list, list[list.length - 1].score, list[0].score);
-
-    var r1 = list[0], r2 = list[1], r3 = null, i;
-    for (i = 2; i < list.length; i++) {
-      if (list[i].perm[0] !== r1.perm[0] && list[i].perm[0] !== r2.perm[0]) { r3 = list[i]; break; }
-    }
-    if (!r3) {
-      for (i = 2; i < list.length; i++) {
-        if (list[i].perm[0] !== r1.perm[0]) { r3 = list[i]; break; }
-      }
-    }
-    if (!r3) r3 = list[2];
-
-    return [r1, r2, r3].map(function (x, idx) {
-      return {
-        rank: idx + 1,
-        perm: x.perm,
-        roles: x.roles,
-        score: x.fit,
-        explore: idx === 2,
-        reasons: seqReasons(x.roles, idx === 2, x.perm, r1.perm)
-      };
-    });
-  }
-
-  function seqReasons(r, explore, perm, firstPerm) {
-    var out = [];
-    if (explore) {
-      out.push('1·2위는 ‘' + (firstPerm[0] + 1) + '번 컷’으로 시작합니다. 이 안은 첫 컷을 ‘' + (perm[0] + 1) + '번 컷’으로 바꾼 새로운 시도입니다.');
-    }
-    out.push(r[0].hook >= 8
-      ? '첫 컷 ‘' + r[0].name + '’' + ro(r[0].name) + ' 3초 안에 시선을 잡습니다.'
-      : '첫 컷 ‘' + r[0].name + '’' + ro(r[0].name) + ' 무엇을 하는 곳인지 바로 보여 줍니다.');
-    var rising = r[1].beat <= r[2].beat && r[2].beat <= r[3].beat;
-    out.push(rising
-      ? '2~4번은 ‘' + r[1].short + ' → ' + r[2].short + ' → ' + r[3].short + '’ 순서로 장면이 자연스럽게 쌓입니다.'
-      : '2~4번은 ‘' + r[1].short + ' → ' + r[2].short + ' → ' + r[3].short + '’ 순서로 중간에 장면을 크게 바꿔 지루할 틈을 줄입니다.');
-    out.push('마지막 ‘' + r[4].name + '’' + ro(r[4].name) + ' ' + r[4].closeWhy + '.');
-    return out;
-  }
-
-  /* ============================================================
-     9. D+3 성과 가중치 (이 기기에 쌓인 확정·성과 기록에서)
-     ============================================================ */
-  function buildBias() {
+  /* ---------- D+3 성과 요약(이 기기 기록 → 속성값별 합계) ---------- */
+  function biasPayload() {
     var ctx = { voice: {}, vis: {} };
     var sessions = lsGet(K_SESSIONS, []);
     var perfs = lsGet(K_PERF, []);
@@ -470,347 +369,36 @@
       cell.sum += w; cell.n++;
     });
   }
-  function biasOf(store, key, value) {
-    var cell = store[key + '|' + value];
-    if (!cell || !cell.n) return 0;
-    return Math.max(-2.5, Math.min(2.5, (cell.sum / cell.n) * 2.2));
-  }
 
-  /* ============================================================
-     10. 음성 채점 — 180조합 · 충돌 제외 · 1·2위 안정 + 3위 탐색
-     ============================================================ */
-  function voiceBlocked(c) {
-    if (c.voice_persona === '아나운서' && c.voice_hook === '반전·속삭임') return '아나운서 톤과 속삭임은 어울리지 않습니다';
-    if ((c.voice_persona === '중년남성' || c.voice_persona === '아나운서') && c.voice_tempo === '1.20x_압축(0s)') return '고속 발성에서 발음이 뭉개집니다';
-    if ((c.voice_hook === '차분·검증' || c.voice_hook === '반전·속삭임') && c.voice_tempo === '1.20x_압축(0s)') return '차분한 톤이 급해져 신뢰감이 깨집니다';
-    if (c.voice_hook === '반전·속삭임' && c.voice_bgm === '경쾌·리듬(-22dB)') return '속삭임이 배경음에 묻힙니다';
-    return '';
-  }
-
-  function voiceCombos() {
-    var out = [], excluded = 0, total = 0;
-    VOICE_SPEC.persona.opts.forEach(function (p) {
-      VOICE_SPEC.hook.opts.forEach(function (h) {
-        VOICE_SPEC.tempo.opts.forEach(function (t) {
-          VOICE_SPEC.bgm.opts.forEach(function (b) {
-            total++;
-            var c = { voice_persona: p.v, voice_hook: h.v, voice_tempo: t.v, voice_bgm: b.v };
-            if (voiceBlocked(c)) { excluded++; return; }
-            out.push(c);
-          });
-        });
-      });
-    });
-    return { list: out, excluded: excluded, total: total };
-  }
-
-  function voicePurposeScore(c, pid) {
-    var s = 0;
-    if (pid === 'visit') {
-      if (c.voice_persona === '청년여성') s += 1.4;
-      else if (c.voice_persona === '중년여성') s += 0.8;
-      if (c.voice_hook === '질문·공감') s += 3.0;
-      else if (c.voice_hook === '결론·혜택직구') s += 1.0;
-      if (c.voice_tempo === '1.10x_경쾌(0.15s)') s += 1.6;
-      else if (c.voice_tempo === '1.20x_압축(0s)') s += 0.6;
-      if (c.voice_bgm === '경쾌·리듬(-22dB)') s += 2.0;
-      else if (c.voice_bgm === '차분·감성(-22dB)') s += 0.4;
-    } else if (pid === 'sell') {
-      if (c.voice_persona === '청년여성' || c.voice_persona === '청년남성') s += 1.0;
-      if (c.voice_hook === '결론·혜택직구') s += 3.4;
-      else if (c.voice_hook === '질문·공감') s += 1.2;
-      if (c.voice_tempo === '1.20x_압축(0s)') s += 2.0;
-      else if (c.voice_tempo === '1.10x_경쾌(0.15s)') s += 1.2;
-      if (c.voice_bgm === '경쾌·리듬(-22dB)') s += 1.6;
-    } else if (pid === 'proof') {
-      if (c.voice_persona === '청년여성') s += 0.8;
-      if (c.voice_hook === '반전·속삭임') s += 2.6;
-      else if (c.voice_hook === '결론·혜택직구') s += 1.4;
-      if (c.voice_tempo === '1.00x_여유(0.3s)') s += 1.2;
-      else if (c.voice_tempo === '1.10x_경쾌(0.15s)') s += 0.8;
-      if (c.voice_bgm === '무BGM') s += 1.6;
-      else if (c.voice_bgm === '차분·감성(-22dB)') s += 0.8;
-    } else if (pid === 'trust') {
-      if (c.voice_persona === '아나운서') s += 2.2;
-      else if (c.voice_persona === '중년남성') s += 1.8;
-      else if (c.voice_persona === '중년여성') s += 1.2;
-      if (c.voice_hook === '차분·검증') s += 3.4;
-      if (c.voice_tempo === '1.00x_여유(0.3s)') s += 1.8;
-      else if (c.voice_tempo === '1.10x_경쾌(0.15s)') s += 0.4;
-      if (c.voice_bgm === '차분·감성(-22dB)') s += 2.2;
-      else if (c.voice_bgm === '무BGM') s += 0.8;
-    }
-    return s;
-  }
-
-  function voiceArrayScore(c, roles) {
-    if (!roles) return 0;
-    var b = 0, closeCount = 0, i;
-    for (i = 0; i < 5; i++) if (roles[i].kind === 'close') closeCount++;
-    if (closeCount >= 2 && c.voice_hook === '결론·혜택직구') b += 1.4;
-    if (roles[0].hook >= 9 && c.voice_hook === '질문·공감') b += 1.0;
-    if (roles[0].hook <= 3 && c.voice_hook === '결론·혜택직구') b += 1.2;
-    if (roles[4].kind === 'close' && c.voice_tempo === '1.10x_경쾌(0.15s)') b += 0.6;
-    return b;
-  }
-
-  function newMixValues(c, a, b, keys) {
+  function cutsPayload() {
     var out = [];
-    for (var i = 0; i < keys.length; i++) {
-      var k = keys[i];
-      if (c[k] !== a[k] && c[k] !== b[k]) out.push(k);
-    }
+    for (var i = 0; i < 5; i++) out.push({ role: state.cuts[i] ? state.cuts[i].role : i });
     return out;
   }
 
-  function buildVoice(pid, roles) {
-    var set = voiceCombos();
-    var bias = buildBias();
-    var scored = set.list.map(function (c) {
-      var s = 10 + voicePurposeScore(c, pid) + voiceArrayScore(c, roles);
-      s += biasOf(bias.voice, 'voice_persona', c.voice_persona);
-      s += biasOf(bias.voice, 'voice_hook', c.voice_hook);
-      s += biasOf(bias.voice, 'voice_tempo', c.voice_tempo);
-      s += biasOf(bias.voice, 'voice_bgm', c.voice_bgm);
-      return { c: c, score: s };
-    });
-    scored.sort(function (a, b) { return b.score - a.score; });
-    fitIn(scored, scored[scored.length - 1].score, scored[0].score);
-
-    var r1 = scored[0], r2 = scored[1], r3 = null, i;
-    for (i = 2; i < scored.length; i++) {
-      if (newMixValues(scored[i].c, r1.c, r2.c, VOICE_KEYS).length) { r3 = scored[i]; break; }
-    }
-    if (!r3) r3 = scored[2];
-
-    var cards = [r1, r2, r3].map(function (x, idx) {
-      var mix = idx === 2 ? newMixValues(x.c, r1.c, r2.c, VOICE_KEYS) : null;
-      return {
-        rank: idx + 1,
-        attrs: x.c,
-        score: x.fit,
-        explore: idx === 2,
-        mix: mix,
-        reasons: voiceReasons(x.c, pid, roles, mix, idx === 2)
-      };
-    });
-    return { cards: cards, excluded: set.excluded, total: set.total, valid: set.total - set.excluded };
+  function askRecommend(stage, extra) {
+    var payload = {
+      stage: stage,
+      purpose_id: state.purposeId,
+      industry_id: state.industryId || '',
+      cuts: cutsPayload(),
+      bias: biasPayload()
+    };
+    if (extra) Object.keys(extra).forEach(function (k) { payload[k] = extra[k]; });
+    return apiAsk(payload);
   }
 
-  var PERSONA_NOTE = {
-    '청년여성': '밝고 또렷한 20~30대 여성 목소리로 짧은 문장을 살립니다',
-    '청년남성': '힘 있고 빠른 20~30대 남성 목소리로 추진력을 줍니다',
-    '중년남성': '낮고 안정된 40~60대 남성 목소리로 신뢰를 줍니다',
-    '중년여성': '차분하고 정다운 40~60대 여성 목소리로 편안하게 합니다',
-    '아나운서': '또박또박한 아나운서 톤으로 정보를 정확히 전합니다'
-  };
-  var HOOK_NOTE = {
-    '질문·공감': '손님이 자기 일처럼 느끼는 질문으로 시작합니다',
-    '결론·혜택직구': '혜택을 첫 문장에 바로 꺼내 스크롤을 붙잡습니다',
-    '차분·검증': '숫자와 근거를 차분히 말해 믿음을 먼저 쌓습니다',
-    '반전·속삭임': '결과를 살짝만 보여 줘 끝까지 보게 만듭니다'
-  };
-  var TEMPO_NOTE = {
-    '1.00x_여유(0.3s)': '1.0배속으로 문장 사이 0.3초를 쉬어 또박또박 들립니다',
-    '1.10x_경쾌(0.15s)': '1.1배속에 0.15초 호흡으로 지루할 틈 없이 넘깁니다',
-    '1.20x_압축(0s)': '1.2배속으로 쉼 없이 몰아 5컷을 짧게 압축합니다'
-  };
-  var BGM_NOTE = {
-    '무BGM': '배경음 없이 목소리와 현장음만 남겨 발음과 신뢰를 지킵니다',
-    '경쾌·리듬(-22dB)': '경쾌한 리듬을 음성보다 22dB 낮게 깔아 발음을 가리지 않습니다',
-    '차분·감성(-22dB)': '차분한 감성을 22dB 낮게 깔아 정보에 집중하게 합니다'
-  };
-
-  function voiceReasons(c, pid, roles, mix, explore) {
-    var out = [];
-    if (explore) {
-      var names = (mix || []).map(function (k) {
-        if (k === 'voice_persona') return '화자';
-        if (k === 'voice_hook') return '첫 3초';
-        if (k === 'voice_tempo') return '속도';
-        return '배경음';
-      });
-      var nv = names.join('·') || '속성';
-      out.push('앞의 두 후보에 없던 ' + nv + eul(nv) + ' 섞어 본 새 시도입니다.');
-    }
-    out.push('첫 3초 ‘' + lbl(VOICE_SPEC, 'hook', c.voice_hook) + '’ — ' + HOOK_NOTE[c.voice_hook] + '.');
-    out.push('화자 ‘' + lbl(VOICE_SPEC, 'persona', c.voice_persona) + '’ — ' + PERSONA_NOTE[c.voice_persona] + '. ' + TEMPO_NOTE[c.voice_tempo] + '.');
-    out.push('배경음은 ' + BGM_NOTE[c.voice_bgm] + '.');
-    if (roles) {
-      var closeCount = 0;
-      for (var i = 0; i < 5; i++) if (roles[i].kind === 'close') closeCount++;
-      if (closeCount >= 2 && c.voice_hook === '결론·혜택직구') out.push('5컷에 가격·위치처럼 결정을 돕는 컷이 많아, 결론을 먼저 말하는 편이 이탈을 줄입니다.');
-      else if (roles[0].hook <= 3 && c.voice_hook === '결론·혜택직구') out.push('첫 컷이 조용한 편이라 말로 먼저 혜택을 잡아 주는 편이 좋습니다.');
-      else if (roles[0].hook >= 9 && c.voice_hook === '질문·공감') out.push('첫 컷의 장면이 강해 질문으로 한 번 더 붙잡아도 힘이 빠지지 않습니다.');
-    }
-    return out;
+  /* ---------- 축별 로딩 / 오류 ---------- */
+  function showAxisLoading(listEl, msg) {
+    listEl.innerHTML = '<div class="axis-note"><span class="spin" aria-hidden="true"></span><p>' + esc(msg) + '…</p></div>';
   }
-
-  /* ============================================================
-     11. 영상 채점 — 180조합 · 충돌 제외 · 음성 연동 · 3위 탐색
-     ============================================================ */
-  function visBlocked(c) {
-    if (c.vis_layout === '분할비교(전→후)' && c.vis_motion !== '정지·미세호흡') return '분할 비교는 비교 대상이 흔들리지 않게 정지·미세 호흡만 씁니다';
-    if (c.vis_subtitle === '순차리듬' && c.vis_rhythm === '빠른컷(1.5~2.5s+플래시/줌)') return '순차 자막은 컷이 2.5초 이상일 때만 읽힙니다';
-    return '';
+  function showAxisError(listEl, msg, retry) {
+    listEl.innerHTML = '<div class="axis-note err"><p>' + esc(msg) + '</p>' +
+      '<button type="button" class="btn ghost">다시 시도</button></div>';
+    var b = listEl.querySelector('button');
+    if (b) b.addEventListener('click', retry);
   }
-
-  function visCombos() {
-    var out = [], excluded = 0, total = 0;
-    VIS_SPEC.subtitle.opts.forEach(function (s) {
-      VIS_SPEC.layout.opts.forEach(function (l) {
-        VIS_SPEC.motion.opts.forEach(function (m) {
-          VIS_SPEC.rhythm.opts.forEach(function (r) {
-            total++;
-            var c = { vis_subtitle: s.v, vis_layout: l.v, vis_motion: m.v, vis_rhythm: r.v };
-            if (visBlocked(c)) { excluded++; return; }
-            out.push(c);
-          });
-        });
-      });
-    });
-    return { list: out, excluded: excluded, total: total };
-  }
-
-  function visPurposeScore(c, pid) {
-    var s = 0;
-    if (pid === 'visit') {
-      if (c.vis_layout === '풀스크린(9:16)') s += 1.6;
-      else if (c.vis_layout === '상단제목바+중앙실사') s += 0.8;
-      if (c.vis_subtitle === '상단고정+하단요약') s += 1.4;
-      if (c.vis_motion === '가로·세로팬') s += 1.2;
-      if (c.vis_rhythm === '중간컷(2.5~3.5s+깔끔컷)') s += 0.8;
-    } else if (pid === 'sell') {
-      if (c.vis_subtitle === '키워드강조') s += 3.0;
-      if (c.vis_motion === '점진줌인') s += 1.8;
-      if (c.vis_rhythm === '빠른컷(1.5~2.5s+플래시/줌)') s += 2.0;
-      if (c.vis_layout === '상단제목바+중앙실사') s += 0.8;
-    } else if (pid === 'proof') {
-      if (c.vis_layout === '분할비교(전→후)') s += 4.2;
-      if (c.vis_subtitle === '상단고정+하단요약') s += 1.4;
-      if (c.vis_rhythm === '중간컷(2.5~3.5s+깔끔컷)') s += 0.8;
-    } else if (pid === 'trust') {
-      if (c.vis_subtitle === '순차리듬') s += 2.4;
-      if (c.vis_layout === '상단제목바+중앙실사') s += 2.0;
-      if (c.vis_motion === '정지·미세호흡') s += 2.0;
-      if (c.vis_rhythm === '안정컷(3.5s++페이드)') s += 1.8;
-    }
-    return s;
-  }
-
-  function visVoiceScore(c, v) {
-    if (!v) return 0;
-    var b = 0;
-    var fast = (v.voice_tempo === '1.20x_압축(0s)' || v.voice_hook === '결론·혜택직구');
-    var calm = (v.voice_tempo === '1.00x_여유(0.3s)' || v.voice_hook === '차분·검증' || v.voice_hook === '반전·속삭임');
-    var bright = (v.voice_tempo === '1.10x_경쾌(0.15s)');
-    if (fast) {
-      if (c.vis_rhythm === '빠른컷(1.5~2.5s+플래시/줌)') b += 2.0;
-      if (c.vis_motion === '점진줌인') b += 1.4;
-      if (c.vis_subtitle === '키워드강조') b += 1.6;
-    }
-    if (calm) {
-      if (c.vis_rhythm === '안정컷(3.5s++페이드)') b += 2.0;
-      if (c.vis_motion === '정지·미세호흡' || c.vis_motion === '점진줌아웃') b += 1.2;
-    }
-    if (bright) {
-      if (c.vis_rhythm === '중간컷(2.5~3.5s+깔끔컷)') b += 1.4;
-      else if (c.vis_rhythm === '빠른컷(1.5~2.5s+플래시/줌)') b += 0.8;
-    }
-    return b;
-  }
-
-  function visArrayScore(c, roles) {
-    if (!roles) return 0;
-    var b = 0;
-    if (roles[0].hook >= 9 && c.vis_motion === '초반1.5초펀치') b += 1.2;
-    if (roles[0].kind === 'close' && c.vis_subtitle === '키워드강조') b += 1.4;
-    if (roles[4].kind === 'close' && c.vis_subtitle === '상단고정+하단요약') b += 0.6;
-    return b;
-  }
-
-  function buildVis(pid, voice, roles) {
-    var set = visCombos();
-    var bias = buildBias();
-    var scored = set.list.map(function (c) {
-      var s = 10 + visPurposeScore(c, pid) + visVoiceScore(c, voice) + visArrayScore(c, roles);
-      s += biasOf(bias.vis, 'vis_subtitle', c.vis_subtitle);
-      s += biasOf(bias.vis, 'vis_layout', c.vis_layout);
-      s += biasOf(bias.vis, 'vis_motion', c.vis_motion);
-      s += biasOf(bias.vis, 'vis_rhythm', c.vis_rhythm);
-      return { c: c, score: s };
-    });
-    scored.sort(function (a, b) { return b.score - a.score; });
-    fitIn(scored, scored[scored.length - 1].score, scored[0].score);
-
-    var r1 = scored[0], r2 = scored[1], r3 = null, i;
-    for (i = 2; i < scored.length; i++) {
-      if (newMixValues(scored[i].c, r1.c, r2.c, VIS_KEYS).length) { r3 = scored[i]; break; }
-    }
-    if (!r3) r3 = scored[2];
-
-    var cards = [r1, r2, r3].map(function (x, idx) {
-      var mix = idx === 2 ? newMixValues(x.c, r1.c, r2.c, VIS_KEYS) : null;
-      return {
-        rank: idx + 1,
-        attrs: x.c,
-        score: x.fit,
-        explore: idx === 2,
-        mix: mix,
-        reasons: visReasons(x.c, pid, voice, roles, mix, idx === 2)
-      };
-    });
-    return { cards: cards, excluded: set.excluded, total: set.total, valid: set.total - set.excluded };
-  }
-
-  var SUB_NOTE = {
-    '상단고정+하단요약': '상단에 무엇인지 고정하고 하단에 한 줄 요약을 붙여 정보를 놓치지 않게 합니다',
-    '키워드강조': '가격·혜택 키워드만 크게 튀게 해 눈이 먼저 걸리게 합니다',
-    '순차리듬': '말하는 순서대로 자막이 따라와 귀와 눈이 같이 움직입니다',
-    '미니멀단일줄': '한 줄만 남겨 화면과 제품이 가려지지 않게 합니다'
-  };
-  var LAYOUT_NOTE = {
-    '풀스크린(9:16)': '화면을 꽉 채워 현장감을 그대로 전합니다',
-    '상단제목바+중앙실사': '상단 20% 제목, 중앙 60% 실사, 하단 20% 자막으로 정보를 정리합니다',
-    '분할비교(전→후)': '바뀐 모습을 나란히 붙여 차이를 한눈에 보여 줍니다'
-  };
-  var MOTION_NOTE = {
-    '정지·미세호흡': '컷을 거의 멈춰 두고 아주 작은 움직임만 줍니다',
-    '점진줌인': '천천히 다가가듯 줌인해 시선을 핵심으로 모읍니다',
-    '점진줌아웃': '천천히 물러나며 전체 모습을 보여 줍니다',
-    '가로·세로팬': '화면을 훑듯 팬해 공간과 구성을 보여 줍니다',
-    '초반1.5초펀치': '첫 1.5초에 힘 있게 밀어 스크롤을 멈추게 합니다'
-  };
-  var RHYTHM_NOTE = {
-    '빠른컷(1.5~2.5s+플래시/줌)': '1.5~2.5초로 빠르게 넘겨 템포를 끌어올립니다',
-    '중간컷(2.5~3.5s+깔끔컷)': '2.5~3.5초로 끊어 자막과 장면을 함께 소화하게 합니다',
-    '안정컷(3.5s++페이드)': '3.5초 이상 길게 두고 부드럽게 넘겨 읽을 시간을 줍니다'
-  };
-
-  function visReasons(c, pid, voice, roles, mix, explore) {
-    var out = [];
-    if (explore) {
-      var names = (mix || []).map(function (k) {
-        if (k === 'vis_subtitle') return '자막';
-        if (k === 'vis_layout') return '배치';
-        if (k === 'vis_motion') return '움직임';
-        return '전환';
-      });
-      var nv = names.join('·') || '속성';
-      out.push('앞의 두 후보에 없던 ' + nv + eul(nv) + ' 섞어 본 새 시도입니다.');
-    }
-    out.push('‘' + lbl(VIS_SPEC, 'layout', c.vis_layout) + '’ 배치 — ' + LAYOUT_NOTE[c.vis_layout] + '.');
-    out.push('자막은 ‘' + lbl(VIS_SPEC, 'subtitle', c.vis_subtitle) + '’ — ' + SUB_NOTE[c.vis_subtitle] + '.');
-    out.push('컷 안에서는 ‘' + lbl(VIS_SPEC, 'motion', c.vis_motion) + '’ — ' + MOTION_NOTE[c.vis_motion] + '. 전환은 ' + RHYTHM_NOTE[c.vis_rhythm] + '.');
-    if (voice) {
-      var line = '';
-      if (voice.voice_tempo === '1.20x_압축(0s)' || voice.voice_hook === '결론·혜택직구') line = '빠른 음성과 맞물려 자막·전환도 빠르게 가져가 리듬을 맞춥니다.';
-      else if (voice.voice_tempo === '1.00x_여유(0.3s)' || voice.voice_hook === '차분·검증' || voice.voice_hook === '반전·속삭임') line = '차분한 음성과 맞물려 서두르지 않고 장면을 읽게 합니다.';
-      else line = '1.1배속 경쾌한 음성과 중간 컷 호흡을 맞춰 자연스럽게 이어집니다.';
-      out.push(line);
-    }
-    return out;
-  }
+  var ERR_MSG = '추천을 받지 못했습니다. 잠시 뒤 다시 시도해 주세요.';
 
   /* ============================================================
      12. 이미지 처리 (기기 안에서만)
@@ -1112,10 +700,7 @@
   }
 
   function startStep3() {
-    var p = purposeObj();
-    var bySlot = {};
-    for (var i = 0; i < 5; i++) bySlot[i] = roleSet()[state.cuts[i].role];
-    state.seqTop3 = buildSeq(bySlot, p.id);
+    state.seqTop3 = null;
     state.voiceTop3 = null;
     state.visTop3 = null;
     state.chosenSeq = null;
@@ -1129,12 +714,26 @@
     el.seqState.textContent = '고르는 중';
     el.voiceState.textContent = '대기';
     el.visState.textContent = '대기';
-    el.seqSub.textContent = '120가지 순서를 목적에 맞춰 채점했습니다. 1·2위는 안정된 추천, 3위는 첫 컷을 바꾼 새 시도입니다.';
-    renderSeq();
+    el.seqSub.textContent = '120가지 순서를 목적에 맞춰 살펴보고 있습니다. 1·2위는 안정된 추천, 3위는 첫 컷을 바꾼 새 시도입니다.';
     updateAxisBar();
     showStep(3);
-    state.step3At = performance.now();
     scrollTop();
+    loadSeq();
+  }
+
+  function loadSeq() {
+    var my = ++axisToken;
+    state.seqTop3 = null;
+    showAxisLoading(el.seqList, '배열 120가지를 목적에 맞춰 채점하고 있습니다');
+    askRecommend('seq').then(function (data) {
+      if (my !== axisToken) return;
+      state.seqTop3 = data.seq.cards;
+      state.step3At = performance.now();
+      renderSeq();
+    }).catch(function () {
+      if (my !== axisToken) return;
+      showAxisError(el.seqList, ERR_MSG, function () { loadSeq(); });
+    });
   }
 
   function renderSeq() {
@@ -1157,10 +756,11 @@
   }
 
   function chooseSeq(res) {
+    var my = ++axisToken;
     state.chosenSeq = res;
     state.chosenVoice = null;
     state.chosenVis = null;
-    state.voiceTop3 = buildVoice(purposeObj().id, res.roles);
+    state.voiceTop3 = null;
     state.visTop3 = null;
     renderSeq();
     el.seqState.textContent = '선택 완료';
@@ -1168,14 +768,23 @@
     el.axisVoice.hidden = false;
     el.axisVis.hidden = true;
     el.confirmCard.hidden = true;
-    el.voiceSub.textContent = '충돌 조합 ' + state.voiceTop3.excluded + '가지를 빼고 ' + state.voiceTop3.valid +
-      '가지 음성 조합을 이 배열·목적에 맞춰 채점했습니다. 3위는 안 써 본 속성을 섞은 새 시도입니다.';
     el.seqPicked.innerHTML = '<span class="recap-k">① 배열</span><b>' + res.perm.map(function (s) { return s + 1; }).join(' → ') + '</b>' +
       '<span class="recap-s">' + rankLabel(res.rank) + ' · ' + res.roles[0].short + ' → ' + res.roles[4].short + '</span>';
     el.seqPicked.hidden = false;
-    renderVoice();
+    el.voiceSub.textContent = '고른 배열에 맞춰 음성 조합을 살펴보고 있습니다.';
     updateAxisBar();
     scrollToEl(el.axisVoice);
+    showAxisLoading(el.voiceList, '음성 조합을 이 배열·목적에 맞춰 채점하고 있습니다');
+    askRecommend('voice', { seq_perm: res.perm }).then(function (data) {
+      if (my !== axisToken) return;
+      state.voiceTop3 = data.voice;
+      el.voiceSub.textContent = '충돌 조합 ' + data.voice.excluded + '가지를 빼고 ' + data.voice.valid +
+        '가지 음성 조합을 이 배열·목적에 맞춰 채점했습니다. 3위는 안 써 본 속성을 섞은 새 시도입니다.';
+      renderVoice();
+    }).catch(function () {
+      if (my !== axisToken) return;
+      showAxisError(el.voiceList, ERR_MSG, function () { chooseSeq(res); });
+    });
   }
 
   function renderVoice() {
@@ -1198,22 +807,32 @@
   }
 
   function chooseVoice(res) {
+    var my = ++axisToken;
     state.chosenVoice = res.attrs;
     state.chosenVis = null;
-    state.visTop3 = buildVis(purposeObj().id, res.attrs, state.chosenSeq.roles);
+    state.visTop3 = null;
     renderVoice();
     el.voiceState.textContent = '선택 완료';
     el.visState.textContent = '고르는 중';
     el.axisVis.hidden = false;
     el.confirmCard.hidden = true;
-    el.visSub.textContent = '충돌 조합 ' + state.visTop3.excluded + '가지를 빼고 ' + state.visTop3.valid +
-      '가지 영상 조합을 고른 음성·목적·배열에 맞춰 채점했습니다. 3위는 안 써 본 속성을 섞은 새 시도입니다.';
     el.voicePicked.innerHTML = '<span class="recap-k">② 음성</span><b>' + voiceShort(res.attrs) + '</b>' +
       '<span class="recap-s">' + rankLabel(res.rank) + '</span>';
     el.voicePicked.hidden = false;
-    renderVis();
+    el.visSub.textContent = '고른 음성·배열에 맞춰 영상 조합을 살펴보고 있습니다.';
     updateAxisBar();
     scrollToEl(el.axisVis);
+    showAxisLoading(el.visList, '영상 조합을 고른 음성·목적·배열에 맞춰 채점하고 있습니다');
+    askRecommend('vis', { seq_perm: state.chosenSeq.perm, voice: res.attrs }).then(function (data) {
+      if (my !== axisToken) return;
+      state.visTop3 = data.vis;
+      el.visSub.textContent = '충돌 조합 ' + data.vis.excluded + '가지를 빼고 ' + data.vis.valid +
+        '가지 영상 조합을 고른 음성·목적·배열에 맞춰 채점했습니다. 3위는 안 써 본 속성을 섞은 새 시도입니다.';
+      renderVis();
+    }).catch(function () {
+      if (my !== axisToken) return;
+      showAxisError(el.visList, ERR_MSG, function () { chooseVoice(res); });
+    });
   }
 
   function renderVis() {
@@ -1305,7 +924,7 @@
     var chosen = {
       id: newSessionId(),
       ts: Date.now(),
-      schema: 'v2.0',
+      schema: 'v2.1',
       purposeId: p.id,
       purposeName: p.name,
       industryId: ind ? ind.id : '',
@@ -1315,14 +934,13 @@
       roles: s.roles.map(function (r) { return r.name; }),
       shorts: s.roles.map(function (r) { return r.short; }),
       rank: s.rank,
-      score: s.score,
       elapsedSec: Math.round(elapsedMs / 100) / 10,
       thumbs: s.perm.map(function (x) { return state.cuts[x].thumb || state.cuts[x].src; }),
       voice: state.chosenVoice,
       visual: state.chosenVis,
-      seqTop3: state.seqTop3.map(function (t) { return { rank: t.rank, score: t.score, perm: t.perm, explore: !!t.explore }; }),
-      voiceTop3: state.voiceTop3.cards.map(function (t) { return { rank: t.rank, score: t.score, attrs: t.attrs, explore: !!t.explore }; }),
-      visTop3: state.visTop3.cards.map(function (t) { return { rank: t.rank, score: t.score, attrs: t.attrs, explore: !!t.explore }; })
+      seqTop3: state.seqTop3.map(function (t) { return { rank: t.rank, perm: t.perm, explore: !!t.explore }; }),
+      voiceTop3: state.voiceTop3.cards.map(function (t) { return { rank: t.rank, attrs: t.attrs, explore: !!t.explore }; }),
+      visTop3: state.visTop3.cards.map(function (t) { return { rank: t.rank, attrs: t.attrs, explore: !!t.explore }; })
     };
     state.chosen = chosen;
 
@@ -1350,18 +968,17 @@
 
   function buildRecipePayload(ch) {
     return {
-      schema_version: 'v2.0',
+      schema_version: 'v2.1',
       purpose: ch.purposeName,
       purpose_id: ch.purposeId,
       industry: ch.industryName,
       seq_selected: {
         rank: ch.rank,
-        score: ch.score,
         order: ch.perm.map(function (x) { return x + 1; }).join('>'),
         roles: ch.roles
       },
       seq_top3: ch.seqTop3.map(function (t) {
-        return { rank: t.rank, score: t.score, order: t.perm.map(function (x) { return x + 1; }).join('>'), explore: t.explore };
+        return { rank: t.rank, order: t.perm.map(function (x) { return x + 1; }).join('>'), explore: t.explore };
       }),
       voice_selected: ch.voice,
       visual_selected: ch.visual,
@@ -1811,10 +1428,10 @@
     });
   }
 
-  /* 검증용 훅 */
+  /* 검증용 훅 (채점 함수는 서버에만 있으므로 여기에 없습니다) */
   window.__oc = {
-    state: state, PURPOSES: PURPOSES, INDUSTRIES: INDUSTRIES,
-    scoreOf: scoreOf, buildSeq: buildSeq, buildVoice: buildVoice, buildVis: buildVis,
+    state: state, PURPOSES: PURPOSES, INDUSTRIES: INDUSTRIES, VOICE_SPEC: VOICE_SPEC, VIS_SPEC: VIS_SPEC,
+    askRecommend: askRecommend, apiBase: apiBase, biasPayload: biasPayload,
     fillSamples: fillSamples, confirmRecipe: confirmRecipe, buildRecipePayload: buildRecipePayload,
     showStep: showStep, formReady: formReady, copySummary: copySummary
   };
