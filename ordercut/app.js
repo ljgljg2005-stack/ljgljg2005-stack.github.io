@@ -1089,7 +1089,7 @@
      ============================================================ */
   function rankLabel(n) {
     if (n === 1) return '1위 추천';
-    if (n === 2) return '2위 안정';
+    if (n === 2) return '2위 대안';
     return '3위 새 시도';
   }
 
@@ -1147,7 +1147,6 @@
       card.innerHTML =
         '<div class="res-head">' +
           '<span class="rank">' + rankLabel(res.rank) + '</span>' +
-          '<span class="score">적합도 <b>' + res.score + '</b> / 100</span>' +
         '</div>' +
         stripHTML(res.perm, res.roles) +
         '<ul class="reasons">' + res.reasons.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' +
@@ -1189,7 +1188,6 @@
       card.innerHTML =
         '<div class="res-head">' +
           '<span class="rank">' + rankLabel(res.rank) + '</span>' +
-          '<span class="score">적합도 <b>' + res.score + '</b> / 100</span>' +
         '</div>' +
         attrsHTML(VOICE_SPEC, 'voice', res.attrs) +
         '<ul class="reasons">' + res.reasons.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' +
@@ -1228,7 +1226,6 @@
       card.innerHTML =
         '<div class="res-head">' +
           '<span class="rank">' + rankLabel(res.rank) + '</span>' +
-          '<span class="score">적합도 <b>' + res.score + '</b> / 100</span>' +
         '</div>' +
         attrsHTML(VIS_SPEC, 'vis', res.attrs) +
         '<ul class="reasons">' + res.reasons.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' +
