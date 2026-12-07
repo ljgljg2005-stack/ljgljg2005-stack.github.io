@@ -314,7 +314,7 @@
      8. 추천 API — 채점은 서버에서만 수행
         (브라우저에는 가중치·채점 공식·역할 속성 수치가 없습니다)
      ============================================================ */
-  var API_TIMEOUT_MS = 12000;
+  var API_TIMEOUT_MS = 20000;
   var axisToken = 0;
 
   function apiBase() {
@@ -322,9 +322,10 @@
     return (c && c.base) ? String(c.base) : '';
   }
 
-  function apiAsk(payload) {
+  function apiAsk(payload, attempt) {
     var base = apiBase();
     if (!base) return Promise.reject(new Error('no_api'));
+    attempt = attempt || 0;
     var ctrl = ('AbortController' in window) ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, API_TIMEOUT_MS);
     return fetch(base, {
@@ -337,10 +338,16 @@
       clearTimeout(timer);
       return res.json();
     }).then(function (data) {
-      if (!data || !data.ok) throw new Error((data && data.code) || 'api_fail');
+      if (!data || !data.ok) {
+        var e = new Error((data && data.code) || 'api_fail');
+        e.api = true;
+        throw e;
+      }
       return data;
     }).catch(function (err) {
       clearTimeout(timer);
+      /* 서버가 처음 한 번 깨는 데 시간이 걸릴 때(콜드 스타트) 한 번만 다시 시도합니다 */
+      if (!err.api && attempt < 1) return apiAsk(payload, attempt + 1);
       throw err;
     });
   }
