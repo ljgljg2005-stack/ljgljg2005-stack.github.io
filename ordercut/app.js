@@ -315,6 +315,7 @@
         (브라우저에는 가중치·채점 공식·역할 속성 수치가 없습니다)
      ============================================================ */
   var API_TIMEOUT_MS = 20000;
+  var API_TRIES = 3;
   var axisToken = 0;
 
   function apiBase() {
@@ -336,18 +337,24 @@
       signal: ctrl ? ctrl.signal : undefined
     }).then(function (res) {
       clearTimeout(timer);
-      return res.json();
-    }).then(function (data) {
+      if (!res.ok) throw new Error('http_' + res.status);
+      return res.text();
+    }).then(function (text) {
+      var data = null;
+      try { data = JSON.parse(text); } catch (e) { throw new Error('bad_response'); }
       if (!data || !data.ok) {
-        var e = new Error((data && data.code) || 'api_fail');
-        e.api = true;
-        throw e;
+        var e2 = new Error((data && data.code) || 'api_fail');
+        e2.api = true;
+        throw e2;
       }
       return data;
     }).catch(function (err) {
       clearTimeout(timer);
-      /* 서버가 처음 한 번 깨는 데 시간이 걸릴 때(콜드 스타트) 한 번만 다시 시도합니다 */
-      if (!err.api && attempt < 1) return apiAsk(payload, attempt + 1);
+      /* 서버가 깨어나는 데 시간이 걸릴 때(첫 호출) 잠시 뒤 다시 시도합니다 */
+      if (!err.api && attempt + 1 < API_TRIES) {
+        return new Promise(function (resolve) { setTimeout(resolve, 700 * (attempt + 1)); })
+          .then(function () { return apiAsk(payload, attempt + 1); });
+      }
       throw err;
     });
   }
