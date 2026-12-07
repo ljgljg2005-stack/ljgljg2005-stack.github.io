@@ -17,7 +17,7 @@
   var PURPOSES = [
     {
       id: 'visit', emoji: '🚪', name: '방문·유입형', short: '방문·유입',
-      desc: '가게에 사람을 부르는 영상', goal: '저장 · 방문 · 길찾기',
+      desc: '가게에 사람을 부르는 영상', goal: '저장·방문·길찾기',
       roles: [
         { name: '매장 첫인상', short: '첫인상', hook: 9, close: 3, beat: 3, kind: 'hook', tags: ['space'], closeWhy: '매장 인상을 남깁니다' },
         { name: '대표 메뉴·상품', short: '대표', hook: 7, close: 4, beat: 4, kind: 'body', tags: ['product'], closeWhy: '대표 메뉴를 다시 보여 줍니다' },
@@ -28,7 +28,7 @@
     },
     {
       id: 'sell', emoji: '🛒', name: '상품 판매형', short: '상품 판매',
-      desc: '상품을 바로 사게 하는 영상', goal: '구매 · 주문 · 문의',
+      desc: '상품을 바로 사게 하는 영상', goal: '구매·주문·문의',
       roles: [
         { name: '완성·사용 장면', short: '완성', hook: 10, close: 4, beat: 4, kind: 'hook', tags: ['finish', 'product'], closeWhy: '완성된 모습을 다시 남깁니다' },
         { name: '개봉·구성', short: '구성', hook: 7, close: 3, beat: 2, kind: 'body', tags: ['detail'], closeWhy: '구성을 남깁니다' },
@@ -39,7 +39,7 @@
     },
     {
       id: 'proof', emoji: '✨', name: '전후 입증형', short: '전후 입증',
-      desc: '전후 차이를 증명하는 영상', goal: '신뢰 · 예약',
+      desc: '전후 차이를 증명하는 영상', goal: '신뢰·예약',
       roles: [
         { name: '전후 비교', short: '전후', hook: 10, close: 4, beat: 4, kind: 'hook', tags: ['proof'], closeWhy: '달라진 모습을 다시 보여 줍니다' },
         { name: '고치기 전 문제', short: '문제', hook: 6, close: 3, beat: 2, kind: 'body', tags: ['problem'], closeWhy: '문제를 되짚어 줍니다' },
@@ -50,7 +50,7 @@
     },
     {
       id: 'trust', emoji: '📋', name: '정보·신뢰형', short: '정보·신뢰',
-      desc: '과정과 근거로 믿게 하는 영상', goal: '신뢰 · 상담',
+      desc: '과정과 근거로 믿게 하는 영상', goal: '신뢰·상담',
       roles: [
         { name: '신뢰 포인트', short: '신뢰', hook: 8, close: 5, beat: 3, kind: 'hook', tags: ['trust'], closeWhy: '믿을 이유를 남깁니다' },
         { name: '과정·원리 설명', short: '원리', hook: 6, close: 4, beat: 4, kind: 'body', tags: ['process'], closeWhy: '어떻게 하는지 남깁니다' },
@@ -1165,6 +1165,7 @@
     state.visTop3 = null;
     renderSeq();
     el.seqState.textContent = '선택 완료';
+    el.voiceState.textContent = '고르는 중';
     el.axisVoice.hidden = false;
     el.axisVis.hidden = true;
     el.confirmCard.hidden = true;
@@ -1204,6 +1205,7 @@
     state.visTop3 = buildVis(purposeObj().id, res.attrs, state.chosenSeq.roles);
     renderVoice();
     el.voiceState.textContent = '선택 완료';
+    el.visState.textContent = '고르는 중';
     el.axisVis.hidden = false;
     el.confirmCard.hidden = true;
     el.visSub.textContent = '충돌 조합 ' + state.visTop3.excluded + '가지를 빼고 ' + state.visTop3.valid +
