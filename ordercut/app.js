@@ -390,6 +390,15 @@
     return out;
   }
 
+  /* 서버를 미리 깨워 둡니다(첫 호출 지연 방지). 결과는 쓰지 않습니다. */
+  function warmApi() {
+    var base = apiBase();
+    if (!base) return;
+    try {
+      fetch(base, { method: 'GET', mode: 'cors', cache: 'no-store' }).catch(function () {});
+    } catch (e) {}
+  }
+
   function askRecommend(stage, extra) {
     var payload = {
       stage: stage,
@@ -1435,6 +1444,7 @@
   sessionOptions();
   renderPerfList();
   flushOutbox();
+  warmApi();
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
