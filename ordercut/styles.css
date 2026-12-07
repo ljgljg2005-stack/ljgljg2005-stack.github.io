@@ -375,8 +375,11 @@ select{
   color:#9a958a;padding:7px 4px;border-radius:999px;background:#fff;border:1px solid var(--line);
 }
 .ab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.ab.done{background:var(--good-soft);color:var(--good);border-color:#cfe8da}
-.ab.done::after{content:" ✓"}
+.ab.done{
+  background-color:var(--good-soft);color:var(--good);border-color:#cfe8da;padding-right:20px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.4l2.6 2.6L10 3.6' fill='none' stroke='%231c8f52' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 9px center;background-size:10px 10px;
+}
 
 .axis{margin:0 0 20px}
 .axis-h{display:flex;align-items:center;gap:9px;padding:0 3px;margin-bottom:6px}
