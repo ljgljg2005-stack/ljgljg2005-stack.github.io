@@ -1,4 +1,4 @@
-/* OrderCut app v3.2.2 — 배열오더컷
+/* OrderCut app v3.2.3 — 배열오더컷
    · 가변 N컷(4~12) · 사진/동영상 업로드
    · 숏폼 주역 4블록 × 3슬롯 = 12슬롯(S01~S12)에 배치한 배열 3가지 중 1개 선택
    · 채점·가중치·수식은 이 파일에 없습니다. 5컷일 때는 비공개 백엔드(Apps Script)
@@ -21,7 +21,7 @@
     try { window.__ocErrors.push('promise: ' + String(e.reason)); } catch (_) {}
   });
 
-  var APP_VER = 'v3.2.2';
+  var APP_VER = 'v3.2.3';
   var SITE_URL = 'https://ljgljg2005-stack.github.io/ordercut/';
   var D3_MS = 72 * 60 * 60 * 1000;   /* 게시 3일(72시간) 뒤 성과 기록 */
 
@@ -1123,8 +1123,8 @@
       '<label class="consent-lb">' +
         '<input type="checkbox" id="consentD3"' + (c === false ? '' : ' checked') + '>' +
         '<span class="consent-txt">' +
-          '<b>게시 3일 뒤 영상 성과를 반영해 다음 추천 3가지를 더 정확하게 맞춰 드려요</b>' +
-          '<i>동의하시면 3일 뒤 성과를 바탕으로 내 채널에 맞게 배열을 개선해 드립니다. (미동의 시 기본 추천 · 한 번만 여쭙습니다)</i>' +
+          '<strong>3일 뒤 성과로 다음 추천을 더 정확히 맞춰 드려요</strong>' +
+          '<small>미동의 시 기본 추천 · 딱 1번만 여쭙습니다</small>' +
         '</span>' +
       '</label>' +
       (state.consentEditing ? '<button type="button" class="consent-close" data-act="consent-close">닫기</button>' : '') +
@@ -1201,7 +1201,7 @@
     var chosen = {
       id: newSessionId(),
       ts: Date.now(),
-      schema: 'v3.2.2',
+      schema: 'v3.2.3',
       appVersion: APP_VER,
       memo: state.memo || '',
       consentD3: state.consent === true,
@@ -1287,7 +1287,7 @@
       });
     }
     return {
-      schema_version: 'v3.2.2',
+      schema_version: 'v3.2.3',
       app_version: APP_VER,
       session_id: ch.id,
       memo: ch.memo || '',
@@ -1652,7 +1652,7 @@
   function exportJson() {
     var data = {
       app: 'OrderCut',
-      schema_version: 'v3.2.2',
+      schema_version: 'v3.2.3',
       exported_at: new Date().toISOString(),
       sessions: lsGet(K_SESSIONS, []),
       performances: lsGet(K_PERF, []),
