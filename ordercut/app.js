@@ -1,11 +1,13 @@
-/* OrderCut app v3.1 — 배열오더컷
+/* OrderCut app v3.2 — 배열오더컷
    · 가변 N컷(4~12) · 사진/동영상 업로드
    · 숏폼 주역 4블록 × 3슬롯 = 12슬롯(S01~S12)에 배치한 배열 3가지 중 1개 선택
    · 채점·가중치·수식은 이 파일에 없습니다. 5컷일 때는 비공개 백엔드(Apps Script)
      의 TOP 3 순서만 받아 쓰고, 그 밖의 컷 수는 같은 규칙의 배열 3가지를
      브라우저에서 구성합니다(점수 없음).
-   · v3.1: 영상 구분 메모, D+3(72시간) 도래 배지·배너, 3일 뒤 캘린더 알림 링크,
-     ?tab=d3&sid=… 로 열면 성과 기록 탭에서 그 세션이 선택됩니다(피클 자동 수집용).
+   · v3.2: ‘배열 잡기’ 한 화면에 집중 — 탭 바·도래 배너·숙제 박스를 걷어냈습니다.
+     ‘개선 추천 동의’는 최초 1회만 묻고 localStorage(ordercut_d3_consent)에
+     기억합니다. 성과 기록 화면은 최하단 보조 링크와 ?tab=d3&sid=… 로만 엽니다
+     (피클 자동 수집용).
 */
 (function () {
   'use strict';
@@ -19,7 +21,7 @@
     try { window.__ocErrors.push('promise: ' + String(e.reason)); } catch (_) {}
   });
 
-  var APP_VER = 'v3.1.0';
+  var APP_VER = 'v3.2.0';
   var SITE_URL = 'https://ljgljg2005-stack.github.io/ordercut/';
   var D3_MS = 72 * 60 * 60 * 1000;   /* 게시 3일(72시간) 뒤 성과 기록 */
 
@@ -286,7 +288,7 @@
   var K_SESSIONS = 'ordercut.sessions.v1';
   var K_PERF = 'ordercut.perf.v1';
   var K_OUTBOX = 'ordercut.outbox.v1';
-  var K_BANNER = 'ordercut.banner.v1';   /* 안내 배너 닫음 표시(탭 단위) */
+  var K_CONSENT = 'ordercut_d3_consent'; /* 'granted' | 'declined' | (미설정) */
   var MAX_SESSIONS = 15;
   var MAX_OUTBOX = 100;
 
@@ -300,11 +302,17 @@
     try { localStorage.setItem(key, JSON.stringify(value)); return true; }
     catch (e) { return false; }
   }
-  function ssGet(key) {
-    try { return sessionStorage.getItem(key); } catch (e) { return null; }
+  /* 개선 추천 동의 — 최초 1회만 묻고 이 기기에 기억합니다 */
+  function readConsent() {
+    try {
+      var v = localStorage.getItem(K_CONSENT);
+      if (v === 'granted') return true;
+      if (v === 'declined') return false;
+      return null;
+    } catch (e) { return null; }
   }
-  function ssSet(key, value) {
-    try { sessionStorage.setItem(key, value); } catch (e) {}
+  function saveConsent(v) {
+    try { localStorage.setItem(K_CONSENT, v ? 'granted' : 'declined'); } catch (e) {}
   }
 
   /* ============================================================
@@ -321,17 +329,15 @@
     resSub: $('#resSub'), flowLegend: $('#flowLegend'), seqList: $('#seqList'),
     doneSub: $('#doneSub'), finalBoard: $('#finalBoard'), orderNums: $('#orderNums'),
     finalRoles: $('#finalRoles'), voiceTable: $('#voiceTable'), visTable: $('#visTable'), prodBox: $('#prodBox'),
-    copyText: $('#copyText'), copyBtn: $('#copyBtn'), newVideo: $('#newVideo'), goPerf: $('#goPerf'),
+    copyText: $('#copyText'), copyBtn: $('#copyBtn'), newVideo: $('#newVideo'),
     viewOrder: $('#view-order'), viewPerf: $('#view-perf'),
     perfForm: $('#perfForm'), sessionPick: $('#sessionPick'), sessionManual: $('#sessionManual'),
     channel: $('#channel'), yt: $('#yt'), tt: $('#tt'), ytErr: $('#ytErr'), reactErr: $('#reactErr'),
     reactionChips: $('#reactionChips'), perfSubmit: $('#perfSubmit'), perfMsg: $('#perfMsg'),
     perfList: $('#perfList'), exportCsv: $('#exportCsv'), exportJson: $('#exportJson'),
     installBtn: $('#installBtn'), toast: $('#toast'),
-    dueBanner: $('#dueBanner'), dueGo: $('#dueGo'), dueNum: $('#dueNum'), dueClose: $('#dueClose'),
-    perfBadge: $('#perfBadge'), memoInput: $('#memoInput'), memoDone: $('#memoDone'),
-    d3Sid: $('#d3Sid'), d3Memo: $('#d3Memo'), d3Link: $('#d3Link'), calBtn: $('#calBtn'),
-    copyD3: $('#copyD3'), copyPickle: $('#copyPickle')
+    memoInput: $('#memoInput'), memoDone: $('#memoDone'),
+    foot: $('#foot'), toPerf: $('#toPerf'), backToOrder: $('#backToOrder')
   };
 
   /* ============================================================
@@ -354,7 +360,9 @@
     chosen: null,
     memo: '',
     reaction: null,
-    perfSessionId: ''
+    perfSessionId: '',
+    consent: readConsent(),      /* true | false | null(아직 안 물음) */
+    consentEditing: false        /* ‘변경’을 눌러 동의 줄을 다시 연 상태 */
   };
 
   function purposeObj() {
@@ -408,43 +416,10 @@
   }
 
   /* ============================================================
-     7-1. D+3 시차 해결 — 메모 · 도래 알림 · 캘린더 · 피클 자동 수집
+     7-1. 성과 기록 링크 · 도래 세션 (보조 경로)
      ============================================================ */
   function d3Link(sid) {
     return SITE_URL + '?tab=d3&sid=' + encodeURIComponent(sid);
-  }
-  function stampUTC(ms) {
-    var d = new Date(ms);
-    return '' + d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate()) +
-      'T' + pad2(d.getUTCHours()) + pad2(d.getUTCMinutes()) + '00Z';
-  }
-  /* 확정한 날로부터 3일 뒤 오전 9시(한국시간) · 30분 일정 → UTC 00:00Z */
-  function d3Slot(ch) {
-    var base = new Date(ch && ch.ts ? ch.ts : Date.now());
-    var kst = new Date(base.getTime() + 9 * 3600 * 1000);
-    var start = Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate() + 3, 0, 0, 0);
-    return { start: start, end: start + 30 * 60000 };
-  }
-  function d3WhenText(ch) {
-    var d = new Date(d3Slot(ch).start);
-    return (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일';
-  }
-  function calUrl(ch) {
-    var slot = d3Slot(ch);
-    var details = [
-      '[OrderCut] 3일 뒤 영상 성과를 기록하세요.',
-      '세션 ID: ' + ch.id,
-      (ch.memo ? '메모: ' + ch.memo : ''),
-      '목적: ' + ch.purposeName + (ch.industryName ? ' · ' + ch.industryName : ''),
-      '배열: ' + ch.arrayLabel + ' · 리듬 ' + ch.rhythm,
-      '',
-      '자동 기록 링크: ' + d3Link(ch.id),
-      '(이 링크를 열면 ‘3일 뒤 성과 기록’ 탭이 열리고 이 세션이 선택됩니다.)'
-    ].filter(function (v) { return v !== ''; }).join('\n');
-    return 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
-      '&text=' + encodeURIComponent('[OrderCut D+3] 영상 성과 확인') +
-      '&dates=' + stampUTC(slot.start) + '/' + stampUTC(slot.end) +
-      '&details=' + encodeURIComponent(details);
   }
   function recordedIds() {
     var list = lsGet(K_PERF, []);
@@ -465,36 +440,7 @@
     }
     return out;
   }
-  function updateDue() {
-    var due = dueSessions();
-    var n = due.length;
-    if (el.perfBadge) {
-      el.perfBadge.textContent = n > 9 ? '9+' : String(n);
-      el.perfBadge.hidden = n === 0;
-    }
-    if (!el.dueBanner) return;
-    if (el.dueNum) el.dueNum.textContent = String(n);
-    var sig = due.map(function (s) { return s.id; }).join(',');
-    var dismissed = n > 0 && ssGet(K_BANNER) === sig;
-    var onOrder = !el.viewOrder.hidden;
-    el.dueBanner.hidden = !(n > 0 && !dismissed && onOrder);
-  }
-  function sessionTitle(s) {
-    var name = String(s.purposeName || s.catName || '').split(' ')[0];
-    return (s.memo ? s.memo + ' · ' : '') + (name || '영상') + ' ' + fmtDay(s.ts);
-  }
-  /* 피클에게 그대로 넘길 전달 문구 */
-  function pickleMsg(ch) {
-    return [
-      '[OrderCut] 3일 뒤 영상 성과 기록 부탁드립니다.',
-      '영상: ' + sessionTitle(ch) + ' (세션 ' + ch.id + ')',
-      '기록 날짜: ' + d3WhenText(ch) + ' 이후',
-      '링크: ' + d3Link(ch.id),
-      '→ 링크를 열면 ‘3일 뒤 성과 기록’ 탭이 열리고 이 세션이 선택됩니다.',
-      '   유튜브 쇼츠 주소와 반응(좋음/보통/아쉬움)을 확인해 기록해 주세요.'
-    ].join('\n');
-  }
-  /* 확정 세션의 메모 — 기록·지시서·D+3 목록에 함께 반영 */
+  /* 확정 세션의 메모 — 기록·지시서에 함께 반영 */
   function setMemo(v, from) {
     var m = String(v == null ? '' : v).replace(/\s+/g, ' ').slice(0, 40);
     state.memo = m.trim();
@@ -508,7 +454,6 @@
       if (sessions[i] && sessions[i].id === ch.id) sessions[i].memo = ch.memo;
     }
     lsSet(K_SESSIONS, sessions);
-    if (el.d3Memo) { el.d3Memo.textContent = ch.memo; el.d3Memo.hidden = !ch.memo; }
     if (el.copyText) el.copyText.textContent = copySummary(ch);
     sessionOptions();
   }
@@ -1163,6 +1108,29 @@
     });
   }
 
+  /* ---------- 개선 추천 동의 — 최초 1회만 묻고, 이후엔 상태 한 줄 ---------- */
+  function consentRowHTML() {
+    var c = state.consent;
+    if (!state.consentEditing && c !== null) {
+      return '<div class="consent-state">' +
+        (c
+          ? '<b class="on">✓ 3일 뒤 성과 기반 맞춤 추천 적용 중</b>'
+          : '<b>기본 추천 적용 중</b>') +
+        ' <button type="button" class="consent-edit" data-act="consent-edit">변경</button>' +
+      '</div>';
+    }
+    return '<div class="consent">' +
+      '<label class="consent-lb">' +
+        '<input type="checkbox" id="consentD3"' + (c === false ? '' : ' checked') + '>' +
+        '<span class="consent-txt">' +
+          '<b>게시 3일 뒤 영상 성과를 반영해 다음 추천 3가지를 더 정확하게 맞춰 드려요</b>' +
+          '<i>동의하시면 3일 뒤 성과를 바탕으로 내 채널에 맞게 배열을 개선해 드립니다. (미동의 시 기본 추천 · 한 번만 여쭙습니다)</i>' +
+        '</span>' +
+      '</label>' +
+      (state.consentEditing ? '<button type="button" class="consent-close" data-act="consent-close">닫기</button>' : '') +
+    '</div>';
+  }
+
   function renderCards() {
     el.seqList.innerHTML = '';
     state.cards.forEach(function (card, i) {
@@ -1185,12 +1153,13 @@
         '<div class="order-line small"><span class="ol-label">컷 번호 순서</span><b>' + orderText(card) + '</b></div>' +
         '<p class="arr-note">여백 ' + emptyCount(card) + '칸 · ' + card.order.length + '컷을 4블록에 나눠 배치</p>' +
         '<ul class="reasons">' + reasons.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+        (on ? consentRowHTML() : '') +
         '<button class="btn ' + (on ? 'primary' : 'ghost') + '" type="button">' +
           (on ? '이 배열로 확정' : '이 배열 선택') + '</button>';
 
       function pick() { pickCard(i); }
       article.addEventListener('click', function (e) {
-        if (e.target.closest('button')) return;
+        if (e.target.closest('button, .consent, .consent-state')) return;
         pick();
       });
       article.addEventListener('keydown', function (e) {
@@ -1218,15 +1187,24 @@
   function confirmArray() {
     var card = state.cards[state.pickIdx];
     if (!card) return;
+
+    /* 동의는 최초 1회만 묻고 기억합니다. 확정 시점의 체크 상태를 그대로 저장합니다. */
+    var cb = el.seqList.querySelector('#consentD3');
+    if (cb) state.consent = !!cb.checked;
+    if (state.consent === null) state.consent = false;
+    saveConsent(state.consent);
+    state.consentEditing = false;
+
     var elapsedMs = Math.max(0, Math.round(performance.now() - state.step3At));
     var p = purposeObj(), ind = industryObj();
 
     var chosen = {
       id: newSessionId(),
       ts: Date.now(),
-      schema: 'v3.1',
+      schema: 'v3.2',
       appVersion: APP_VER,
       memo: state.memo || '',
+      consentD3: state.consent === true,
       purposeId: p.id,
       purposeName: p.name,
       industryId: ind ? ind.id : '',
@@ -1269,7 +1247,6 @@
     sendLog(buildConfirmLog(chosen));
     renderDone();
     showStep(4);
-    updateDue();
     scrollTop();
   }
 
@@ -1310,11 +1287,12 @@
       });
     }
     return {
-      schema_version: 'v3.0',
+      schema_version: 'v3.2',
       app_version: APP_VER,
       session_id: ch.id,
       memo: ch.memo || '',
-      d3_link: d3Link(ch.id),
+      consent_d3: ch.consentD3 === true,
+      d3_link: ch.consentD3 ? d3Link(ch.id) : '',
       cut_count: ch.cutCount,
       purpose: ch.purposeName,
       purpose_id: ch.purposeId,
@@ -1382,13 +1360,10 @@
       lbl(VIS_SPEC, 'motion', ch.visual.vis_motion) + ' · ' + lbl(VIS_SPEC, 'rhythm', ch.visual.vis_rhythm));
     lines.push('규격: 1080×1920 · 30fps · 음량 -14 LUFS / True Peak -1.0 dBTP');
     if (ch.memo) lines.push('메모: ' + ch.memo);
-    lines.push('세션: ' + ch.id);
     lines.push('');
-    lines.push('[3일 뒤 성과 기록]');
-    lines.push('세션 ID: ' + ch.id);
-    lines.push('자동 기록 링크: ' + d3Link(ch.id));
-    lines.push('3일 뒤(' + d3WhenText(ch) + ') 이 링크를 열면 ‘3일 뒤 성과 기록’ 탭이 열리고 이 세션이 선택됩니다.');
-    lines.push('피클에게 이 링크와 세션 ID를 그대로 전달하면, 조회수를 확인해 바로 기록할 수 있습니다.');
+    lines.push(ch.consentD3
+      ? '[세션 ID: ' + ch.id + ' | 성과 자동 기록: ' + d3Link(ch.id) + ']'
+      : '[세션 ID: ' + ch.id + ' | 성과 기록 미동의 · 기본 추천]');
     return lines.join('\n');
   }
 
@@ -1426,17 +1401,10 @@
     el.copyText.textContent = copySummary(ch);
     el.prodBox.open = false;
 
-    /* v3.1 — 메모 · 3일 뒤 알림 · 피클 자동 수집 링크 */
+    /* 확정 화면에서도 메모를 고칠 수 있습니다 */
     if (el.memoInput) el.memoInput.value = ch.memo || '';
     if (el.memoDone) el.memoDone.value = ch.memo || '';
     state.memo = ch.memo || '';
-    if (el.d3Sid) el.d3Sid.textContent = ch.id;
-    if (el.d3Memo) { el.d3Memo.textContent = ch.memo || ''; el.d3Memo.hidden = !ch.memo; }
-    if (el.d3Link) el.d3Link.value = d3Link(ch.id);
-    if (el.calBtn) {
-      el.calBtn.href = calUrl(ch);
-      el.calBtn.textContent = '📅 ' + d3WhenText(ch) + ' 캘린더 알림 등록';
-    }
   }
 
   function showStep(n) {
@@ -1607,7 +1575,6 @@
     list.unshift(record);
     if (list.length > 50) list = list.slice(0, 50);
     lsSet(K_PERF, list);
-    updateDue();
     sessionOptions();
 
     sendLog({
@@ -1685,7 +1652,7 @@
   function exportJson() {
     var data = {
       app: 'OrderCut',
-      schema_version: 'v3.0',
+      schema_version: 'v3.2',
       exported_at: new Date().toISOString(),
       sessions: lsGet(K_SESSIONS, []),
       performances: lsGet(K_PERF, []),
@@ -1703,14 +1670,8 @@
     var isOrder = name === 'order';
     el.viewOrder.hidden = !isOrder;
     el.viewPerf.hidden = isOrder;
-    var tabs = document.querySelectorAll('.tab');
-    for (var i = 0; i < tabs.length; i++) {
-      var on = tabs[i].dataset.tab === name;
-      tabs[i].classList.toggle('active', on);
-      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
-    }
+    if (el.foot) el.foot.hidden = !isOrder;
     if (!isOrder) { sessionOptions(); renderPerfList(); }
-    updateDue();
     scrollTop();
   }
 
@@ -1789,13 +1750,16 @@
     state.chosen = null;
     state.memo = '';
     state.cardsFrom = '';
+    state.consentEditing = false;
     if (el.memoInput) el.memoInput.value = '';
     if (el.memoDone) el.memoDone.value = '';
     renderCutGrid(false);
     showStep(1);
     scrollTop();
   });
-  el.goPerf.addEventListener('click', function () {
+
+  /* 숨김 보조 경로 — 최하단 링크로 성과 기록 화면 열기/되돌아오기 */
+  el.toPerf.addEventListener('click', function () {
     switchTab('perf');
     if (state.chosen) {
       sessionOptions();
@@ -1803,36 +1767,34 @@
       state.perfSessionId = state.chosen.id;
     }
   });
+  el.backToOrder.addEventListener('click', function () { switchTab('order'); });
 
-  document.querySelectorAll('.tab').forEach(function (t) {
-    t.addEventListener('click', function () { switchTab(t.dataset.tab); });
-  });
-
-  /* ---------- v3.1: 메모 · D+3 도래 알림 · 피클 자동 수집 ---------- */
+  /* ---------- v3.2: 영상 구분 메모 · 개선 추천 동의(최초 1회) ---------- */
   el.memoInput.addEventListener('input', function () { setMemo(el.memoInput.value, 'step3'); });
   el.memoDone.addEventListener('input', function () { setMemo(el.memoDone.value, 'done'); });
-  el.copyD3.addEventListener('click', function () {
-    if (!state.chosen) return;
-    copyPlain(d3Link(state.chosen.id), '3일 뒤 자동 기록 링크를 복사했습니다');
+
+  el.seqList.addEventListener('change', function (e) {
+    var cb = e.target.closest ? e.target.closest('#consentD3') : null;
+    if (!cb) return;
+    state.consent = !!cb.checked;
+    state.consentEditing = false;
+    saveConsent(state.consent);
+    renderCards();
+    toast(state.consent
+      ? '3일 뒤 성과 기반 맞춤 추천을 적용합니다'
+      : '기본 추천으로 진행합니다. 언제든 변경할 수 있어요', 2800);
   });
-  el.copyPickle.addEventListener('click', function () {
-    if (!state.chosen) return;
-    copyPlain(pickleMsg(state.chosen), '피클에게 전달할 문구를 복사했습니다');
-  });
-  el.calBtn.addEventListener('click', function (e) {
-    if (!state.chosen || !el.calBtn.getAttribute('href') || el.calBtn.getAttribute('href') === '#') {
-      e.preventDefault();
-      toast('확정한 배열이 없습니다');
+  el.seqList.addEventListener('click', function (e) {
+    var act = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!act) return;
+    if (act.getAttribute('data-act') === 'consent-edit') {
+      state.consentEditing = true;
+      renderCards();
+      scrollToEl(el.seqList.querySelector('.consent'));
+    } else if (act.getAttribute('data-act') === 'consent-close') {
+      state.consentEditing = false;
+      renderCards();
     }
-  });
-  el.dueGo.addEventListener('click', function () {
-    switchTab('perf');
-    var due = dueSessions();
-    if (due.length) prefSession(due[due.length - 1].id);
-  });
-  el.dueClose.addEventListener('click', function () {
-    ssSet(K_BANNER, dueSessions().map(function (s) { return s.id; }).join(','));
-    updateDue();
   });
 
   el.sessionPick.addEventListener('change', function () {
@@ -1889,16 +1851,11 @@
     if (due.length) prefSession(due[due.length - 1].id);
   }
 
-  document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) updateDue();
-  });
-
   renderPurposes();
   renderIndustries();
   renderCutGrid(false);
   sessionOptions();
   renderPerfList();
-  updateDue();
   applyQuery();
   flushOutbox();
   warmApi();
@@ -1919,8 +1876,9 @@
     buildLocalCards: buildLocalCards, buildRecipePayload: buildRecipePayload,
     buildConfirmLog: buildConfirmLog, copySummary: copySummary,
     showStep: showStep, formReady: formReady, apiBase: apiBase, askSeq: askSeq,
-    APP_VER: APP_VER, dueSessions: dueSessions, updateDue: updateDue,
-    d3Link: d3Link, calUrl: calUrl, d3Slot: d3Slot, prefSession: prefSession,
-    pickleMsg: pickleMsg, setMemo: setMemo, copySummaryOf: copySummary
+    APP_VER: APP_VER, dueSessions: dueSessions,
+    d3Link: d3Link, prefSession: prefSession,
+    setMemo: setMemo, copySummaryOf: copySummary,
+    readConsent: readConsent, saveConsent: saveConsent, renderCards: renderCards
   };
 })();

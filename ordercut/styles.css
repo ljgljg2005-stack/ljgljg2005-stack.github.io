@@ -17,7 +17,6 @@
   --radius:18px;
   --shadow:0 1px 2px rgba(18,21,26,.045), 0 10px 28px rgba(18,21,26,.06);
   --max:520px;
-  --tab-h:64px;
 }
 *{box-sizing:border-box}
 [hidden]{display:none !important}
@@ -27,7 +26,7 @@ body{
   font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
   font-size:15.5px;line-height:1.62;letter-spacing:-.012em;
   word-break:keep-all;-webkit-font-smoothing:antialiased;
-  padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom) + 18px);
+  padding-bottom:calc(env(safe-area-inset-bottom) + 26px);
 }
 h1,h2,h3,p{margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -269,26 +268,19 @@ select{
 .perf-main{font-size:12.5px;color:var(--ink-2);margin-top:5px;word-break:break-all;line-height:1.5}
 .perf-main a{color:#1a5fd0;text-decoration:underline;text-underline-offset:2px}
 
-/* ---------- tabbar ---------- */
-.tabbar{
-  position:fixed;left:0;right:0;bottom:0;z-index:50;
-  display:flex;max-width:var(--max);margin:0 auto;
-  background:#fff;
-  border-top:1px solid var(--line);
-  padding-bottom:env(safe-area-inset-bottom);
-  box-shadow:0 -6px 22px rgba(18,21,26,.05);
+/* ---------- footer — 숨김 보조 경로(성과 직접 남기기) ---------- */
+.foot{padding:20px 16px calc(env(safe-area-inset-bottom) + 26px);text-align:center}
+.foot-link{
+  background:none;border:none;padding:6px 10px;
+  font-size:11px;font-weight:700;color:#aaa496;letter-spacing:0;
+  text-decoration:underline;text-underline-offset:2px;text-decoration-color:#dcd8cc;
 }
-.tab{
-  flex:1;height:var(--tab-h);border:none;background:none;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:3px;color:#9d9a90;font-size:10.5px;font-weight:800;letter-spacing:-.01em;
-}
-.tab svg{width:21px;height:21px;fill:currentColor;opacity:.9}
-.tab.active{color:var(--ink)}
-.tab.active svg{color:var(--accent)}
+.foot-link:active{color:var(--ink-2)}
+.back-order{text-align:left;padding-left:2px;margin-top:12px}
 
 /* ---------- toast ---------- */
 .toast{
-  position:fixed;left:50%;bottom:calc(var(--tab-h) + env(safe-area-inset-bottom) + 16px);
+  position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);
   transform:translate(-50%,12px);opacity:0;pointer-events:none;z-index:80;
   background:rgba(18,21,26,.94);color:#fff;font-size:13px;font-weight:700;
   padding:10px 16px;border-radius:12px;max-width:calc(100% - 40px);text-align:center;
@@ -299,7 +291,6 @@ select{
 /* ---------- desktop ---------- */
 @media (min-width:640px){
   body{font-size:16px}
-  :root{--tab-h:62px}
   .hero{padding-top:24px}
   .hero h1{font-size:29px}
   .card{padding:22px 20px}
@@ -582,37 +573,8 @@ select{
 }
 
 /* ============================================================
-   v3.1 — 시차 알림(메모·D+3 배지·캘린더) · 피클 자동 수집
+   v3.2 — 개선 추천 동의(최초 1회) · 숙제 UI 제거
    ============================================================ */
-
-/* ---------- 상단 D+3 도래 배너 ---------- */
-.due-banner{
-  display:flex;align-items:stretch;gap:4px;margin:10px 0 0;
-  background:#fff5f0;border:1px solid #ffd6c4;border-radius:14px;
-  box-shadow:0 2px 8px rgba(232,64,42,.06);
-}
-.due-go{
-  flex:1;display:flex;align-items:center;gap:9px;min-width:0;
-  background:none;border:none;padding:10px 4px 10px 12px;text-align:left;
-}
-.due-ico{font-size:16px;line-height:1;flex:none}
-.due-txt{font-size:12.5px;font-weight:700;color:var(--ink-2);line-height:1.4}
-.due-txt b{color:var(--accent);font-size:14px;font-weight:800}
-.due-txt i{font-style:normal;font-weight:800;color:var(--accent);white-space:nowrap}
-.due-x{
-  flex:none;width:36px;border:none;background:none;color:#b3a89b;
-  font-size:13px;font-weight:800;line-height:1;
-}
-
-/* ---------- 탭 배지 ---------- */
-.tab{position:relative}
-.tab-badge{
-  position:absolute;top:6px;left:50%;margin-left:5px;
-  min-width:16px;height:16px;padding:0 4px;border-radius:8px;
-  background:var(--accent);color:#fff;font-size:9.5px;font-weight:800;
-  display:flex;align-items:center;justify-content:center;line-height:1;letter-spacing:0;
-  box-shadow:0 1px 4px rgba(232,64,42,.35);
-}
 
 /* ---------- 영상 구분 메모 ---------- */
 .memo-box,.memo-done{
@@ -631,30 +593,49 @@ select{
 .memo-box input::placeholder,.memo-done input::placeholder{color:#b3ae9d;font-size:12.5px}
 .memo-hint{font-size:11px;color:var(--muted);line-height:1.55;margin-top:7px}
 
-/* ---------- 3일 뒤 성과 기록 박스 ---------- */
-.d3-box{
-  margin-top:14px;background:#fff;border:1px solid var(--line);
-  border-radius:13px;padding:12px;text-align:left;
-}
-.d3-h{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:6px}
-.d3-h b{font-size:12.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
-.d3-sid{
-  margin-left:auto;font-size:10.5px;font-weight:800;color:var(--ink-2);
-  background:var(--bg-2);border-radius:6px;padding:2px 7px;letter-spacing:0;
-}
-.d3-memo{font-size:12px;font-weight:800;color:var(--accent);margin:0 0 7px}
-.d3-box .btn.ghost.wide{height:42px;font-size:13px;margin-top:6px}
-.d3-box .btn.pm{height:38px;font-size:12px;margin-top:7px;color:var(--muted)}
-.d3-link{display:flex;gap:6px;margin-top:8px}
-.d3-link input{
-  flex:1;min-width:0;height:40px;border:1px solid var(--line-2);border-radius:9px;background:var(--bg);
-  padding:0 10px;font-size:11.5px;color:var(--ink-2);letter-spacing:-.01em;
-}
-.btn.sm{flex:none;height:40px;padding:0 13px;font-size:12px;border-radius:9px}
+/* ---------- 3일 뒤 성과 기록 박스 (v3.2에서 화면에서만 제거) ---------- */
 
 @media (min-width:640px){
-  .due-txt{font-size:13px}
   .memo-box input,.memo-done input{font-size:14px}
+}
+
+/* ---------- 개선 추천 동의 (최초 1회 체크박스 / 이후 상태 한 줄) ---------- */
+.consent{
+  margin-top:12px;padding:10px 12px;background:#fff8f3;
+  border:1px solid #f3d9c8;border-radius:12px;text-align:left;
+}
+.consent-lb{display:flex;align-items:flex-start;gap:9px;cursor:pointer}
+.consent-lb input[type=checkbox]{
+  flex:none;width:18px;height:18px;margin:2px 0 0;cursor:pointer;accent-color:#121519;
+}
+.consent-txt{min-width:0}
+.consent-txt b{
+  display:block;font-size:12px;font-weight:800;color:var(--ink);
+  letter-spacing:-.02em;line-height:1.45;
+}
+.consent-txt i{
+  display:block;font-style:normal;font-size:10.5px;color:#8b8375;
+  line-height:1.5;margin-top:3px;letter-spacing:-.01em;
+}
+.consent-close{
+  display:block;margin:6px 0 0 auto;padding:2px 4px;
+  background:none;border:none;font-size:11px;font-weight:700;color:var(--muted);
+}
+.consent-state{
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px;
+  margin-top:11px;padding:0 2px;text-align:left;
+}
+.consent-state b{font-size:11.5px;font-weight:800;color:var(--ink-2);letter-spacing:-.01em}
+.consent-state b.on{color:var(--good)}
+.consent-edit{
+  padding:0;background:none;border:none;
+  font-size:11px;font-weight:800;color:var(--muted);
+  text-decoration:underline;text-underline-offset:2px;
+}
+
+@media (min-width:640px){
+  .consent-txt b{font-size:12.5px}
+  .consent-txt i{font-size:11px}
 }
 
 /* 성과 기록 탭 내보내기 버튼 두 개가 한 줄에 서도록 */
