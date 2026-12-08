@@ -609,13 +609,9 @@ select{
   flex:none;width:18px;height:18px;margin:2px 0 0;cursor:pointer;accent-color:#121519;
 }
 .consent-txt{min-width:0}
-.consent-txt strong{
-  display:block;font-size:12px;font-weight:800;color:var(--ink);
-  letter-spacing:-.02em;line-height:1.45;
-}
-.consent-txt small{
-  display:block;font-size:10.5px;color:#8b8375;
-  line-height:1.5;margin-top:3px;letter-spacing:-.01em;
+.consent-txt .consent-one{
+  display:block;font-size:12px;font-weight:600;color:var(--ink);
+  letter-spacing:-.015em;line-height:1.6;
 }
 .consent-close{
   display:block;margin:6px 0 0 auto;padding:2px 4px;
@@ -634,8 +630,7 @@ select{
 }
 
 @media (min-width:640px){
-  .consent-txt strong{font-size:12.5px}
-  .consent-txt small{font-size:11px}
+  .consent-txt .consent-one{font-size:12.5px}
 }
 
 /* 성과 기록 탭 내보내기 버튼 두 개가 한 줄에 서도록 */
