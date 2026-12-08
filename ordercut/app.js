@@ -1,4 +1,4 @@
-/* OrderCut app v3.2 — 배열오더컷
+/* OrderCut app v3.2.1 — 배열오더컷
    · 가변 N컷(4~12) · 사진/동영상 업로드
    · 숏폼 주역 4블록 × 3슬롯 = 12슬롯(S01~S12)에 배치한 배열 3가지 중 1개 선택
    · 채점·가중치·수식은 이 파일에 없습니다. 5컷일 때는 비공개 백엔드(Apps Script)
@@ -21,7 +21,7 @@
     try { window.__ocErrors.push('promise: ' + String(e.reason)); } catch (_) {}
   });
 
-  var APP_VER = 'v3.2.0';
+  var APP_VER = 'v3.2.1';
   var SITE_URL = 'https://ljgljg2005-stack.github.io/ordercut/';
   var D3_MS = 72 * 60 * 60 * 1000;   /* 게시 3일(72시간) 뒤 성과 기록 */
 
@@ -1154,7 +1154,7 @@
         '<p class="arr-note">여백 ' + emptyCount(card) + '칸 · ' + card.order.length + '컷을 4블록에 나눠 배치</p>' +
         '<ul class="reasons">' + reasons.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
         (on ? consentRowHTML() : '') +
-        '<button class="btn ' + (on ? 'primary' : 'ghost') + '" type="button">' +
+        '<button class="btn card-go ' + (on ? 'primary' : 'ghost') + '" type="button">' +
           (on ? '이 배열로 확정' : '이 배열 선택') + '</button>';
 
       function pick() { pickCard(i); }
@@ -1165,7 +1165,7 @@
       article.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
       });
-      var btn = article.querySelector('button');
+      var btn = article.querySelector('.card-go');
       btn.addEventListener('click', function () {
         if (state.pickIdx === i) { confirmArray(); return; }
         pick();
@@ -1201,7 +1201,7 @@
     var chosen = {
       id: newSessionId(),
       ts: Date.now(),
-      schema: 'v3.2',
+      schema: 'v3.2.1',
       appVersion: APP_VER,
       memo: state.memo || '',
       consentD3: state.consent === true,
@@ -1287,7 +1287,7 @@
       });
     }
     return {
-      schema_version: 'v3.2',
+      schema_version: 'v3.2.1',
       app_version: APP_VER,
       session_id: ch.id,
       memo: ch.memo || '',
@@ -1652,7 +1652,7 @@
   function exportJson() {
     var data = {
       app: 'OrderCut',
-      schema_version: 'v3.2',
+      schema_version: 'v3.2.1',
       exported_at: new Date().toISOString(),
       sessions: lsGet(K_SESSIONS, []),
       performances: lsGet(K_PERF, []),

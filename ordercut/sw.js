@@ -1,12 +1,12 @@
 /* OrderCut 서비스워커 — 범위: /ordercut/ */
-const VERSION = 'ordercut-v3.2.0-2026-12-09';
+const VERSION = 'ordercut-v3.2.1-2026-12-09';
 const SCOPE = '/ordercut/';
 const SHELL = [
   SCOPE,
   SCOPE + 'index.html',
-  SCOPE + 'styles.css?v=3.2.0',
-  SCOPE + 'app.js?v=3.2.0',
-  SCOPE + 'config.js?v=3.2.0',
+  SCOPE + 'styles.css?v=3.2.1',
+  SCOPE + 'app.js?v=3.2.1',
+  SCOPE + 'config.js?v=3.2.1',
   SCOPE + 'manifest.webmanifest',
   SCOPE + 'icons/icon-192.png',
   SCOPE + 'icons/icon-512.png',
