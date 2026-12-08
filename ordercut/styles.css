@@ -635,3 +635,26 @@ select{
 
 /* 성과 기록 탭 내보내기 버튼 두 개가 한 줄에 서도록 */
 #view-perf .row-btns .btn{font-size:13.5px;white-space:nowrap;padding:0 10px}
+
+/* ---------- 제작 방식 선택 (찍어 둔 파일 / 촬영 전) ---------- */
+.mode-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.mode-btn{
+  display:flex;align-items:center;gap:7px;text-align:left;
+  padding:10px 9px;border:1.5px solid var(--line-2);border-radius:13px;
+  background:#fff;font:inherit;color:var(--ink-2);
+  -webkit-tap-highlight-color:transparent;
+}
+.mode-btn .mb-emoji{font-size:16px;line-height:1;flex:none}
+.mode-btn .mb-txt{min-width:0}
+.mode-btn .mb-txt b{display:block;font-size:11.5px;font-weight:800;letter-spacing:-.03em;line-height:1.3}
+.mode-btn .mb-txt i{display:block;font-style:normal;font-size:9.5px;font-weight:700;color:var(--muted);margin-top:2px;line-height:1.3}
+.mode-btn[aria-checked="true"]{border-color:var(--ink);background:#fbfaf7;box-shadow:inset 0 0 0 1px var(--ink)}
+.mode-btn[aria-checked="true"] .mb-txt i{color:var(--ink-2)}
+
+/* 촬영 전 모드 — 파일 칸 없이 장면만 고르는 카드 */
+.slot.plan{padding:12px 10px 10px}
+.slot.plan .role-wrap{margin-top:8px}
+.cell.cell-plan{background:#faf8f2;border-style:dashed;border-color:#ded8c8}
+.cell.cell-plan .c-sid{background:rgba(18,21,26,.3)}
+.cell.cell-plan .c-num{background:#fff;color:var(--ink-2)}
+.cell.cell-plan .c-role{color:#3d424a;background:none;padding:0 2px 4px}

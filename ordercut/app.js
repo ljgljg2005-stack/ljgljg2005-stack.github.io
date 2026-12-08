@@ -1,4 +1,4 @@
-/* OrderCut app v3.2.5 — 배열오더컷
+/* OrderCut app v3.3.0 — 배열오더컷
    · 가변 N컷(4~12) · 사진/동영상 업로드
    · 숏폼 주역 4블록 × 3슬롯 = 12슬롯(S01~S12)에 배치한 배열 3가지 중 1개 선택
    · 채점·가중치·수식은 이 파일에 없습니다. 5컷일 때는 비공개 백엔드(Apps Script)
@@ -21,7 +21,7 @@
     try { window.__ocErrors.push('promise: ' + String(e.reason)); } catch (_) {}
   });
 
-  var APP_VER = 'v3.2.5';
+  var APP_VER = 'v3.3.0';
   var SITE_URL = 'https://ljgljg2005-stack.github.io/ordercut/';
   var D3_MS = 72 * 60 * 60 * 1000;   /* 게시 3일(72시간) 뒤 성과 기록 */
 
@@ -325,6 +325,8 @@
     purposeList: $('#purposeList'), indChips: $('#indChips'), pickSummary: $('#pickSummary'), toStep2: $('#toStep2'),
     cutGrid: $('#cutGrid'), cutCount: $('#cutCount'), addCut: $('#addCut'),
     roleHint: $('#roleHint'), sampleBtn: $('#sampleBtn'),
+    modeSeg: $('#modeSeg'), step2Title: $('#step2Title'), step2Sub: $('#step2Sub'),
+    step3Title: $('#step3Title'), doneTitle: $('#doneTitle'), copyLabel: $('#copyLabel'),
     toResult: $('#toResult'), backTo1: $('#backTo1'), backTo2: $('#backTo2'),
     resSub: $('#resSub'), flowLegend: $('#flowLegend'), seqList: $('#seqList'),
     doneSub: $('#doneSub'), finalBoard: $('#finalBoard'), orderNums: $('#orderNums'),
@@ -352,6 +354,7 @@
   var state = {
     purposeId: null,
     industryId: '',
+    mode: 'real',                /* 'real' = 찍어 둔 파일 있음(실사) · 'plan' = 아직 촬영 전(촬영표) */
     cuts: emptyCuts(DEFAULT_CUTS),
     cards: [],
     cardsFrom: '',
@@ -385,6 +388,48 @@
     var r = c && typeof c.role === 'number' ? c.role : cutIdx;
     if (r < 0 || r >= roles.length) r = 0;
     return roles[r] || { name: (cutIdx + 1) + '번 장면', short: (cutIdx + 1) + '번' };
+  }
+
+  /* 제작 방식 — 'real' = 찍어 둔 파일 있음(실사 · 편집 순서) / 'plan' = 아직 촬영 전(촬영표) */
+  function isPlan() { return state.mode === 'plan'; }
+  function modeWordsReal() {
+    return {
+      title: '[OrderCut] 편집 순서표', label: '편집할 때 이 순서대로 이어 붙이세요', btn: '편집 순서 복사하기',
+      copied: '편집 순서를 복사했습니다. 편집할 때 붙여넣으세요', name: '실사 · 편집 순서표'
+    };
+  }
+  function modeWordsPlan() {
+    return {
+      title: '[OrderCut] 촬영표', label: '촬영할 때 이 순서대로 찍으세요', btn: '촬영표 복사하기',
+      copied: '촬영표를 복사했습니다. 촬영할 때 붙여넣으세요', name: '촬영 전 · 촬영표'
+    };
+  }
+  function modeWords() { return isPlan() ? modeWordsPlan() : modeWordsReal(); }
+
+  function renderModeUI() {
+    var plan = isPlan();
+    var nodes = el.modeSeg ? el.modeSeg.querySelectorAll('.mode-btn') : [];
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].setAttribute('aria-checked', nodes[i].getAttribute('data-mode') === state.mode ? 'true' : 'false');
+    }
+    if (el.step2Title) el.step2Title.textContent = plan ? '찍을 장면을 먼저 짜 두세요' : '컷을 올려 주세요';
+    if (el.step2Sub) {
+      el.step2Sub.textContent = plan
+        ? '파일 없이 컷 개수와 장면만 정하면 됩니다. 촬영표로 바로 씁니다.'
+        : '사진도 동영상도 됩니다. 동영상은 첫 장면을 이 기기에서 꺼내 씁니다.';
+    }
+    if (el.sampleBtn) el.sampleBtn.hidden = plan;
+    if (el.step3Title) el.step3Title.textContent = plan ? '촬영표 3가지 중 하나를 고르세요' : '배열 3가지 중 하나를 고르세요';
+  }
+
+  function setMode(m) {
+    state.mode = (m === 'plan') ? 'plan' : 'real';
+    state.cards = [];
+    state.pickIdx = -1;
+    axisToken++;
+    renderModeUI();
+    renderCutGrid(true);
+    toast(isPlan() ? '촬영표 모드 — 촬영할 장면 순서를 짜 드립니다' : '실사 모드 — 찍어 둔 파일로 편집 순서를 짜 드립니다', 2600);
   }
 
   /* ============================================================
@@ -440,7 +485,7 @@
     }
     return out;
   }
-  /* 확정 세션의 메모 — 기록·지시서에 함께 반영 */
+  /* 확정 세션의 메모 — 기록·순서표에 함께 반영 */
   function setMemo(v, from) {
     var m = String(v == null ? '' : v).replace(/\s+/g, ' ').slice(0, 40);
     state.memo = m.trim();
@@ -692,29 +737,36 @@
     if (!roleSet()) return;
     var roles = roleSet();
     var n = state.cuts.length;
+    var plan = isPlan();
     el.cutGrid.innerHTML = '';
     el.cutCount.textContent = String(n);
 
     for (var i = 0; i < n; i++) {
       (function (idx) {
         var slot = document.createElement('div');
-        slot.className = 'slot';
+        slot.className = 'slot' + (plan ? ' plan' : '');
         slot.dataset.idx = String(idx);
 
         var opts = roles.map(function (r, j) {
           return '<option value="' + j + '">' + esc(r.name) + '</option>';
         }).join('');
 
+        /* 촬영 전 모드에서는 역할만 고르면 되므로 빈 컷도 바로 기록해 둡니다 */
+        if (plan && !state.cuts[idx]) {
+          state.cuts[idx] = { src: '', thumb: '', kind: 'plan', role: Math.min(idx, roles.length - 1) };
+        }
+
         slot.innerHTML =
           '<span class="slot-n">' + (idx + 1) + '번 컷</span>' +
           '<button class="slot-del" type="button" aria-label="' + (idx + 1) + '번 컷 지우기" title="이 컷 지우기">' +
             '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>' +
           '</button>' +
-          '<label class="drop"><span class="ph">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>' +
-            '<span>사진·영상 추가</span>' +
-          '</span><input type="file" accept="image/*,video/*" aria-label="' + (idx + 1) + '번 컷 사진 또는 동영상"></label>' +
-          '<div class="role-wrap"><label>이 컷의 역할</label><select aria-label="' + (idx + 1) + '번 컷 역할">' + opts + '</select></div>';
+          (plan ? '' :
+            '<label class="drop"><span class="ph">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>' +
+              '<span>사진·영상 추가</span>' +
+            '</span><input type="file" accept="image/*,video/*" aria-label="' + (idx + 1) + '번 컷 사진 또는 동영상"></label>') +
+          '<div class="role-wrap"><label>' + (plan ? '이 컷에 찍을 장면' : '이 컷의 역할') + '</label><select aria-label="' + (idx + 1) + '번 컷 역할">' + opts + '</select></div>';
 
         var input = slot.querySelector('input[type=file]');
         var select = slot.querySelector('select');
@@ -723,31 +775,34 @@
         var cur = state.cuts[idx];
         select.value = String(cur && typeof cur.role === 'number' ? cur.role : Math.min(idx, roles.length - 1));
 
-        input.addEventListener('change', function () {
-          var file = input.files && input.files[0];
-          if (!file) return;
-          slot.classList.add('loading');
-          readCut(file).then(function (media) {
-            state.cuts[idx] = {
-              src: media.src,
-              thumb: media.thumb,
-              kind: media.kind,
-              role: select.value ? Number(select.value) : Math.min(idx, roles.length - 1),
-              name: file.name || ''
-            };
-            slot.classList.remove('loading');
-            paintSlot(slot, idx);
-            updateReady();
-          }).catch(function (err) {
-            slot.classList.remove('loading');
-            toast(err && err.message ? err.message : '파일을 읽지 못했습니다');
-            input.value = '';
+        if (input) {
+          input.addEventListener('change', function () {
+            var file = input.files && input.files[0];
+            if (!file) return;
+            slot.classList.add('loading');
+            readCut(file).then(function (media) {
+              state.cuts[idx] = {
+                src: media.src,
+                thumb: media.thumb,
+                kind: media.kind,
+                role: select.value ? Number(select.value) : Math.min(idx, roles.length - 1),
+                name: file.name || ''
+              };
+              slot.classList.remove('loading');
+              paintSlot(slot, idx);
+              updateReady();
+            }).catch(function (err) {
+              slot.classList.remove('loading');
+              toast(err && err.message ? err.message : '파일을 읽지 못했습니다');
+              input.value = '';
+            });
           });
-        });
+        }
 
         select.addEventListener('change', function () {
           if (!state.cuts[idx]) state.cuts[idx] = { src: '', thumb: '', kind: 'image', role: Number(select.value) };
           state.cuts[idx].role = Number(select.value);
+          updateReady();
         });
 
         delBtn.addEventListener('click', function (e) {
@@ -764,14 +819,16 @@
     el.addCut.textContent = n >= MAX_CUTS ? '컷은 최대 12개까지입니다' : '+ 컷 추가 (최대 12컷)';
 
     var set = industryObj() ? industryObj().name : (purposeObj() ? purposeObj().name : '');
-    el.roleHint.textContent = set + ' 기준으로 컷 역할을 붙여 두었습니다. 다르면 각 칸에서 바꾸세요. ' +
-      '컷을 추가하면 마지막 칸에 이어 붙습니다.';
+    el.roleHint.textContent = plan
+      ? set + ' 기준으로 장면 이름을 붙여 두었습니다. 순서대로 찍을 장면으로 바꾸세요. 컷을 추가하면 마지막 칸에 이어 붙습니다.'
+      : set + ' 기준으로 컷 역할을 붙여 두었습니다. 다르면 각 칸에서 바꾸세요. 컷을 추가하면 마지막 칸에 이어 붙습니다.';
     updateReady();
   }
 
   function paintSlot(slot, idx) {
     var cut = state.cuts[idx];
     var drop = slot.querySelector('.drop');
+    if (!drop) return;   /* 촬영 전 모드에는 업로드 칸이 없습니다 */
     if (!cut || !cut.src) {
       drop.classList.remove('filled');
       var img = drop.querySelector('img');
@@ -806,6 +863,12 @@
   }
 
   function updateReady() {
+    if (isPlan()) {
+      /* 촬영 전 모드 — 역할만 고르면 바로 배열을 볼 수 있습니다 */
+      el.toResult.disabled = state.cuts.length < MIN_CUTS;
+      el.toResult.textContent = '촬영표 3가지 보기';
+      return;
+    }
     var filled = 0;
     for (var i = 0; i < state.cuts.length; i++) if (state.cuts[i] && state.cuts[i].src) filled++;
     var need = state.cuts.length;
@@ -875,6 +938,7 @@
   function fillSamples() {
     var roles = roleSet();
     if (!roles) return;
+    if (isPlan()) { toast('촬영 전 모드에서는 예시 컷 없이 장면만 정하면 됩니다'); return; }
     var n = state.cuts.length;
     for (var i = 0; i < n; i++) {
       var s = sampleCut(i, roles[Math.min(i, roles.length - 1)]);
@@ -1028,8 +1092,9 @@
         } else {
           var c = state.cuts[cut];
           var role = roleOf(cut);
-          html += '<div class="cell">' +
-            '<img src="' + (c.thumb || c.src) + '" alt="' + (cut + 1) + '번 컷" loading="lazy">' +
+          var img = c.thumb || c.src;
+          html += '<div class="cell' + (img ? '' : ' cell-plan') + '">' +
+            (img ? '<img src="' + img + '" alt="' + (cut + 1) + '번 컷" loading="lazy">' : '') +
             '<span class="c-sid">' + sid + '</span>' +
             '<span class="c-num">' + (cut + 1) + '</span>' +
             '<span class="c-role">' + esc(role.short) + '</span>' +
@@ -1072,10 +1137,16 @@
     state.cardsFrom = '';
     updateReady();
     renderLegend();
+    el.step3Title.textContent = isPlan() ? '촬영표 3가지 중 하나를 고르세요' : '배열 3가지 중 하나를 고르세요';
     el.seqList.innerHTML = '<div class="axis-note"><span class="spin" aria-hidden="true"></span><p>' +
-      (state.cuts.length === 5 ? '목적에 맞는 배열 3가지를 채점하고 있습니다' : '12슬롯에 컷을 배치한 배열 3가지를 만들고 있습니다') + '…</p></div>';
-    el.resSub.textContent = '4블록 × 3슬롯(' + slotId(0) + '~' + slotId(11) + ')에 컷을 배치한 3가지 안입니다. 컷 ' +
-      state.cuts.length + '개 · 여백은 ‘여백’으로 표시됩니다.';
+      (isPlan()
+        ? '찍을 순서를 4블록으로 나눈 촬영표 3가지를 만들고 있습니다'
+        : (state.cuts.length === 5 ? '목적에 맞는 배열 3가지를 채점하고 있습니다' : '12슬롯에 컷을 배치한 배열 3가지를 만들고 있습니다')) + '…</p></div>';
+    el.resSub.textContent = isPlan()
+      ? '4블록 × 3슬롯(' + slotId(0) + '~' + slotId(11) + ')에 촬영 순서를 배치한 3가지 안입니다. 컷 ' +
+        state.cuts.length + '개 · 여백은 ‘여백’으로 표시됩니다.'
+      : '4블록 × 3슬롯(' + slotId(0) + '~' + slotId(11) + ')에 컷을 배치한 3가지 안입니다. 컷 ' +
+        state.cuts.length + '개 · 여백은 ‘여백’으로 표시됩니다.';
     showStep(3);
     scrollTop();
     state.step3At = performance.now();
@@ -1200,8 +1271,9 @@
     var chosen = {
       id: newSessionId(),
       ts: Date.now(),
-      schema: 'v3.2.5',
+      schema: 'v3.3.0',
       appVersion: APP_VER,
+      shootMode: state.mode,
       memo: state.memo || '',
       consentD3: state.consent === true,
       purposeId: p.id,
@@ -1262,6 +1334,7 @@
     return {
       event: 'array_confirmed',
       session_id: ch.id,
+      shoot_mode: ch.shootMode === 'plan' ? 'plan' : 'real',
       category: ch.purposeName + ' (' + (ch.industryName || '업종 미선택') + ')',
       cut_tags: ch.roles.join(' > ') + ' | ' + ch.cutCount + '컷 · 리듬 ' + ch.rhythm,
       top3: JSON.stringify(buildRecipePayload(ch)),
@@ -1286,8 +1359,9 @@
       });
     }
     return {
-      schema_version: 'v3.2.5',
+      schema_version: 'v3.3.0',
       app_version: APP_VER,
+      shoot_mode: ch.shootMode === 'plan' ? 'plan' : 'real',
       session_id: ch.id,
       memo: ch.memo || '',
       consent_d3: ch.consentD3 === true,
@@ -1329,8 +1403,10 @@
      14. 4단계 — 확정 화면 · 복사
      ============================================================ */
   function copySummary(ch) {
+    var w = ch.shootMode === 'plan' ? modeWordsPlan() : modeWordsReal();
     var lines = [];
-    lines.push('[OrderCut] 배열 확정 — ' + ch.arrayLabel);
+    lines.push(w.title + ' — ' + ch.arrayLabel);
+    lines.push('제작 방식: ' + w.name);
     lines.push('목적: ' + ch.purposeName + (ch.industryName ? ' · 업종: ' + ch.industryName : ' · 업종 미선택'));
     lines.push('컷 ' + ch.cutCount + '개 · 리듬 ' + ch.rhythm + ' · 여백 ' +
       ch.slots.filter(function (v) { return v == null; }).length + '칸');
@@ -1368,6 +1444,10 @@
 
   function renderDone() {
     var ch = state.chosen;
+    var w = ch.shootMode === 'plan' ? modeWordsPlan() : modeWordsReal();
+    if (el.doneTitle) el.doneTitle.textContent = ch.shootMode === 'plan' ? '촬영표를 확정했습니다' : '편집 순서를 확정했습니다';
+    if (el.copyLabel) el.copyLabel.textContent = w.label;
+    if (el.copyBtn) el.copyBtn.textContent = w.btn;
     el.doneSub.textContent = ch.purposeName + (ch.industryName ? ' · ' + ch.industryName : '') +
       ' · ' + ch.cutCount + '컷 · ' + ch.arrayLabel;
     el.orderNums.textContent = orderText({ slots: ch.slots });
@@ -1651,7 +1731,7 @@
   function exportJson() {
     var data = {
       app: 'OrderCut',
-      schema_version: 'v3.2.5',
+      schema_version: 'v3.3.0',
       exported_at: new Date().toISOString(),
       sessions: lsGet(K_SESSIONS, []),
       performances: lsGet(K_PERF, []),
@@ -1713,6 +1793,15 @@
   });
   el.sampleBtn.addEventListener('click', fillSamples);
   el.addCut.addEventListener('click', addCut);
+  if (el.modeSeg) {
+    el.modeSeg.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.mode-btn') : null;
+      if (!btn) return;
+      var m = btn.getAttribute('data-mode');
+      if (m === state.mode) return;
+      setMode(m);
+    });
+  }
   el.toResult.addEventListener('click', function () {
     if (el.toResult.disabled) return;
     startStep3();
@@ -1720,7 +1809,8 @@
 
   el.copyBtn.addEventListener('click', function () {
     var text = el.copyText.textContent;
-    function done() { toast('복사했습니다. 편집할 때 붙여넣으세요'); }
+    var w = modeWords();
+    function done() { toast(w.copied, 2800); }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); });
     } else { fallbackCopy(text); }
@@ -1852,6 +1942,7 @@
 
   renderPurposes();
   renderIndustries();
+  renderModeUI();
   renderCutGrid(false);
   sessionOptions();
   renderPerfList();

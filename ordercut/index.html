@@ -15,13 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="application-name" content="OrderCut">
 <meta property="og:title" content="OrderCut · 배열오더컷 (12슬롯)">
-<meta property="og:description" content="컷 4~12개를 4블록 × 3슬롯 12칸에 배치한 배열 3가지. 목적에 맞는 안을 골라 확정하면 촬영·편집 지시서로 바로 씁니다.">
+<meta property="og:description" content="컷 4~12개를 4블록 × 3슬롯 12칸에 배치한 배열 3가지. 찍어 둔 파일이면 편집 순서표로, 촬영 전이면 촬영표로 바로 씁니다.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ljgljg2005-stack.github.io/ordercut/">
 <meta property="og:locale" content="ko_KR">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23121519'/%3E%3Cg fill='%23FF6A2B'%3E%3Crect x='7' y='13' width='3' height='11' rx='1.5'/%3E%3Crect x='12' y='10' width='3' height='14' rx='1.5'/%3E%3Crect x='17' y='12' width='3' height='12' rx='1.5'/%3E%3Crect x='22' y='15' width='3' height='9' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="stylesheet" href="/ordercut/styles.css?v=3.2.5">
-<script src="/ordercut/config.js?v=3.2.5"></script>
+<link rel="stylesheet" href="/ordercut/styles.css?v=3.3.0">
+<script src="/ordercut/config.js?v=3.3.0"></script>
 </head>
 <body>
 
@@ -49,7 +49,7 @@
     <div class="hero" id="hero">
       <p class="eyebrow">배열오더컷 · 12슬롯</p>
       <h1>내 가게 영상,<br><em>어떤 순서로</em> 붙일까</h1>
-      <p class="lede">컷 <b>4~12개</b>를 올리면 <b>4블록 × 3슬롯 = 12슬롯</b>에 배치한 <b>배열 3가지</b>를 보여 드립니다. 마음에 드는 안 하나를 고르면 촬영·편집 지시서가 됩니다. 게시 3일 뒤 성과가 쌓이면 다음 배열이 더 정확해집니다.</p>
+      <p class="lede">컷 <b>4~12개</b>로 <b>4블록 × 3슬롯 = 12슬롯</b>에 배치한 <b>배열 3가지</b>를 보여 드립니다. 찍어 둔 파일이 있으면 편집 순서표로, 아직 촬영 전이면 촬영표로 바로 씁니다. 게시 3일 뒤 성과가 쌓이면 다음 배열이 더 정확해집니다.</p>
     </div>
 
     <!-- step 1 -->
@@ -77,9 +77,20 @@
       <div class="step-h">
         <span class="step-n">2</span>
         <div>
-          <h2>컷을 올려 주세요</h2>
-          <p>사진도 동영상도 됩니다. 동영상은 첫 장면을 이 기기에서 꺼내 씁니다.</p>
+          <h2 id="step2Title">컷을 올려 주세요</h2>
+          <p id="step2Sub">사진도 동영상도 됩니다. 동영상은 첫 장면을 이 기기에서 꺼내 씁니다.</p>
         </div>
+      </div>
+
+      <div class="mode-seg" id="modeSeg" role="radiogroup" aria-label="제작 방식">
+        <button type="button" class="mode-btn" data-mode="real" role="radio" aria-checked="true">
+          <span class="mb-emoji" aria-hidden="true">📸</span>
+          <span class="mb-txt"><b>찍어 둔 파일 있음</b><i>실사 · 편집 순서 짜기</i></span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="plan" role="radio" aria-checked="false">
+          <span class="mb-emoji" aria-hidden="true">🎬</span>
+          <span class="mb-txt"><b>아직 촬영 전</b><i>촬영표 먼저 짜기</i></span>
+        </button>
       </div>
 
       <div class="cut-tools">
@@ -105,7 +116,7 @@
       <div class="step-h bare">
         <span class="step-n">3</span>
         <div>
-          <h2>배열 3가지 중 하나를 고르세요</h2>
+          <h2 id="step3Title">배열 3가지 중 하나를 고르세요</h2>
           <p id="resSub">4블록 × 3슬롯(S01~S12)에 컷을 배치한 3가지 안입니다.</p>
         </div>
       </div>
@@ -117,7 +128,7 @@
       <div class="memo-box">
         <label for="memoInput">영상 구분용 메모 <span class="opt">선택</span></label>
         <input type="text" id="memoInput" maxlength="40" placeholder="예: 감자탕 훅테스트 · ○○식당 신메뉴">
-        <p class="memo-hint">나중에 영상이 헷갈리지 않게 한 줄 적어 두세요. 확정 기록과 지시서에 함께 남습니다.</p>
+        <p class="memo-hint">나중에 영상이 헷갈리지 않게 한 줄 적어 두세요. 확정 기록과 복사한 순서표에 함께 남습니다.</p>
       </div>
 
       <button class="btn link" id="backTo2" type="button">← 컷 다시 고르기</button>
@@ -128,7 +139,7 @@
       <div class="done-mark" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
-      <h2>배열을 확정했습니다</h2>
+      <h2 id="doneTitle">배열을 확정했습니다</h2>
       <p class="done-sub" id="doneSub"></p>
 
       <div class="memo-done">
@@ -163,9 +174,9 @@
       <p class="spec-line">규격 1080×1920 · 30fps · 음량 -14 LUFS / True Peak -1.0 dBTP</p>
 
       <div class="copy-box">
-        <p class="copy-label">촬영·편집할 때 그대로 쓰세요</p>
+        <p class="copy-label" id="copyLabel">편집할 때 이 순서대로 이어 붙이세요</p>
         <pre id="copyText"></pre>
-        <button class="btn primary wide" id="copyBtn" type="button">배열 지시서 복사하기</button>
+        <button class="btn primary wide" id="copyBtn" type="button">편집 순서 복사하기</button>
       </div>
 
       <div class="row-btns">
@@ -246,6 +257,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/ordercut/app.js?v=3.2.5"></script>
+<script src="/ordercut/app.js?v=3.3.0"></script>
 </body>
 </html>
