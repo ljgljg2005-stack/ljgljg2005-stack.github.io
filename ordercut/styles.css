@@ -656,3 +656,6 @@ select{
   .due-txt{font-size:13px}
   .memo-box input,.memo-done input{font-size:14px}
 }
+
+/* 성과 기록 탭 내보내기 버튼 두 개가 한 줄에 서도록 */
+#view-perf .row-btns .btn{font-size:13.5px;white-space:nowrap;padding:0 10px}
