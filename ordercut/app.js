@@ -1,4 +1,4 @@
-/* OrderCut app v3.3.0 — 배열오더컷
+/* OrderCut app v3.3.1 — 배열오더컷
    · 가변 N컷(4~12) · 사진/동영상 업로드
    · 숏폼 주역 4블록 × 3슬롯 = 12슬롯(S01~S12)에 배치한 배열 3가지 중 1개 선택
    · 채점·가중치·수식은 이 파일에 없습니다. 5컷일 때는 비공개 백엔드(Apps Script)
@@ -21,7 +21,7 @@
     try { window.__ocErrors.push('promise: ' + String(e.reason)); } catch (_) {}
   });
 
-  var APP_VER = 'v3.3.0';
+  var APP_VER = 'v3.3.1';
   var SITE_URL = 'https://ljgljg2005-stack.github.io/ordercut/';
   var D3_MS = 72 * 60 * 60 * 1000;   /* 게시 3일(72시간) 뒤 성과 기록 */
 
@@ -338,7 +338,8 @@
     reactionChips: $('#reactionChips'), perfSubmit: $('#perfSubmit'), perfMsg: $('#perfMsg'),
     perfList: $('#perfList'), exportCsv: $('#exportCsv'), exportJson: $('#exportJson'),
     installBtn: $('#installBtn'), toast: $('#toast'),
-    memoInput: $('#memoInput'), memoDone: $('#memoDone'),
+    memoInput: $('#memoInput'), memoDone: $('#memoDone'),   /* v3.3.1에서 입력칸 제거 — 남는 참조는 null */
+    videoName: $('#videoName'),
     foot: $('#foot'), toPerf: $('#toPerf'), backToOrder: $('#backToOrder')
   };
 
@@ -485,12 +486,10 @@
     }
     return out;
   }
-  /* 확정 세션의 메모 — 기록·순서표에 함께 반영 */
-  function setMemo(v, from) {
+  /* 이번 영상 이름 — Step 1에서 받아 기록·복사본·top3에 그대로 넣습니다 */
+  function setMemo(v) {
     var m = String(v == null ? '' : v).replace(/\s+/g, ' ').slice(0, 40);
     state.memo = m.trim();
-    var other = from === 'done' ? el.memoInput : el.memoDone;
-    if (other && other.value !== m) other.value = m;
     var ch = state.chosen;
     if (!ch || (ch.memo || '') === state.memo) return;
     ch.memo = state.memo;
@@ -501,6 +500,15 @@
     lsSet(K_SESSIONS, sessions);
     if (el.copyText) el.copyText.textContent = copySummary(ch);
     sessionOptions();
+  }
+
+  function videoNameOk() {
+    return String(state.memo || '').trim().length >= 2;
+  }
+
+  /* 다음 버튼 — 목적 선택 + 이번 영상 이름(2글자 이상)이 모두 되어야 열립니다 */
+  function refreshNextState() {
+    if (el.toStep2) el.toStep2.disabled = !(state.purposeId && videoNameOk());
   }
   function scrollTop() {
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
@@ -686,7 +694,7 @@
         state.purposeId = p.id;
         var nodes = el.purposeList.querySelectorAll('.purpose');
         for (var i = 0; i < nodes.length; i++) nodes[i].setAttribute('aria-checked', nodes[i] === b ? 'true' : 'false');
-        el.toStep2.disabled = false;
+        refreshNextState();
         refreshPickSummary();
         renderCutGrid(true);
       });
@@ -1266,12 +1274,13 @@
     state.consentEditing = false;
 
     var elapsedMs = Math.max(0, Math.round(performance.now() - state.step3At));
+    if (el.videoName) state.memo = String(el.videoName.value || '').replace(/\s+/g, ' ').trim().slice(0, 40);
     var p = purposeObj(), ind = industryObj();
 
     var chosen = {
       id: newSessionId(),
       ts: Date.now(),
-      schema: 'v3.3.0',
+      schema: 'v3.3.1',
       appVersion: APP_VER,
       shootMode: state.mode,
       memo: state.memo || '',
@@ -1359,7 +1368,7 @@
       });
     }
     return {
-      schema_version: 'v3.3.0',
+      schema_version: 'v3.3.1',
       app_version: APP_VER,
       shoot_mode: ch.shootMode === 'plan' ? 'plan' : 'real',
       session_id: ch.id,
@@ -1434,7 +1443,7 @@
     lines.push('화면: ' + lbl(VIS_SPEC, 'layout', ch.visual.vis_layout) + ' · ' +
       lbl(VIS_SPEC, 'motion', ch.visual.vis_motion) + ' · ' + lbl(VIS_SPEC, 'rhythm', ch.visual.vis_rhythm));
     lines.push('규격: 1080×1920 · 30fps · 음량 -14 LUFS / True Peak -1.0 dBTP');
-    if (ch.memo) lines.push('메모: ' + ch.memo);
+    if (ch.memo) lines.push('이번 영상: ' + ch.memo);
     lines.push('');
     lines.push(ch.consentD3
       ? '[세션 ID: ' + ch.id + ' | 성과 자동 기록: ' + d3Link(ch.id) + ']'
@@ -1448,8 +1457,10 @@
     if (el.doneTitle) el.doneTitle.textContent = ch.shootMode === 'plan' ? '촬영표를 확정했습니다' : '편집 순서를 확정했습니다';
     if (el.copyLabel) el.copyLabel.textContent = w.label;
     if (el.copyBtn) el.copyBtn.textContent = w.btn;
-    el.doneSub.textContent = ch.purposeName + (ch.industryName ? ' · ' + ch.industryName : '') +
-      ' · ' + ch.cutCount + '컷 · ' + ch.arrayLabel;
+    var summary = [ch.purposeName + (ch.industryName ? ' · ' + ch.industryName : '')];
+    if (ch.memo) summary.push(ch.memo);
+    summary.push(ch.cutCount + '컷');
+    el.doneSub.textContent = summary.join(' · ');
     el.orderNums.textContent = orderText({ slots: ch.slots });
     el.finalBoard.innerHTML = cellsHTML(ch.slots, true);
     el.finalRoles.innerHTML = (function () {
@@ -1480,10 +1491,8 @@
     el.copyText.textContent = copySummary(ch);
     el.prodBox.open = false;
 
-    /* 확정 화면에서도 메모를 고칠 수 있습니다 */
-    if (el.memoInput) el.memoInput.value = ch.memo || '';
-    if (el.memoDone) el.memoDone.value = ch.memo || '';
     state.memo = ch.memo || '';
+    if (el.videoName) el.videoName.value = ch.memo || '';
   }
 
   function showStep(n) {
@@ -1731,7 +1740,7 @@
   function exportJson() {
     var data = {
       app: 'OrderCut',
-      schema_version: 'v3.3.0',
+      schema_version: 'v3.3.1',
       exported_at: new Date().toISOString(),
       sessions: lsGet(K_SESSIONS, []),
       performances: lsGet(K_PERF, []),
@@ -1778,7 +1787,7 @@
      19. 이벤트
      ============================================================ */
   el.toStep2.addEventListener('click', function () {
-    if (!state.purposeId) return;
+    if (!state.purposeId || !videoNameOk()) return;
     renderCutGrid(true);
     showStep(2);
     scrollTop();
@@ -1840,8 +1849,9 @@
     state.memo = '';
     state.cardsFrom = '';
     state.consentEditing = false;
-    if (el.memoInput) el.memoInput.value = '';
-    if (el.memoDone) el.memoDone.value = '';
+    state.memo = '';
+    if (el.videoName) el.videoName.value = '';
+    refreshNextState();
     renderCutGrid(false);
     showStep(1);
     scrollTop();
@@ -1858,9 +1868,13 @@
   });
   el.backToOrder.addEventListener('click', function () { switchTab('order'); });
 
-  /* ---------- v3.2: 영상 구분 메모 · 개선 추천 동의(최초 1회) ---------- */
-  el.memoInput.addEventListener('input', function () { setMemo(el.memoInput.value, 'step3'); });
-  el.memoDone.addEventListener('input', function () { setMemo(el.memoDone.value, 'done'); });
+  /* ---------- v3.3.1: 이번 영상 이름(Step 1 필수) · 개선 추천 동의(최초 1회) ---------- */
+  if (el.videoName) {
+    el.videoName.addEventListener('input', function () {
+      setMemo(el.videoName.value);
+      refreshNextState();
+    });
+  }
 
   el.seqList.addEventListener('change', function (e) {
     var cb = e.target.closest ? e.target.closest('#consentD3') : null;

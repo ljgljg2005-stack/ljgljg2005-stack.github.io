@@ -658,3 +658,7 @@ select{
 .cell.cell-plan .c-sid{background:rgba(18,21,26,.3)}
 .cell.cell-plan .c-num{background:#fff;color:var(--ink-2)}
 .cell.cell-plan .c-role{color:#3d424a;background:none;padding:0 2px 4px}
+
+/* ---------- Step 1: 이번 영상 이름 (필수) ---------- */
+.name-field{margin:14px 0 4px}
+.name-hint{font-size:11px;color:var(--muted);line-height:1.55;margin-top:7px}
