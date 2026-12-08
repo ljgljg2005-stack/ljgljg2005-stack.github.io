@@ -629,6 +629,27 @@ select{
   text-decoration:underline;text-underline-offset:2px;
 }
 
+/* ---------- 동의 시 채널 주소 (v3.4.0 — 유튜브 필수 · 틱톡 선택) ---------- */
+.consent-ch{margin:10px 0 0;padding:10px 0 0;border-top:1px dashed #efd6c4}
+.consent-need{margin:0 0 8px;font-size:11.5px;font-weight:800;color:#b45f2a;letter-spacing:-.01em}
+.ch-lb{display:block;font-size:11.5px;font-weight:800;color:var(--ink-2);margin:10px 0 5px;letter-spacing:-.01em}
+.consent-ch .ch-lb:first-of-type{margin-top:0}
+.ch-lb .req{color:#c2410c;font-weight:800}
+.ch-lb .opt{color:var(--muted);font-weight:700}
+.ch-input{
+  width:100%;height:38px;border:1px solid var(--line-2);border-radius:9px;background:#fff;
+  padding:0 10px;font:inherit;font-size:12.5px;color:var(--ink);letter-spacing:-.01em;
+}
+.ch-input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(18,21,26,.06)}
+.ch-input::placeholder{color:#b3ae9d;font-size:11.5px}
+.ch-input.bad{border-color:#d9480f;background:#fff5f0}
+.ch-err{margin:6px 0 0;font-size:11px;font-weight:700;color:#d9480f;letter-spacing:-.01em}
+.ch-hint{margin:7px 0 0;font-size:10.5px;color:var(--muted);line-height:1.5}
+
+@media (min-width:640px){
+  .consent-ch .ch-input{font-size:13px}
+}
+
 @media (min-width:640px){
   .consent-txt .consent-one{font-size:12.5px}
 }
