@@ -1,4 +1,10 @@
-/* OrderCut app v2.0 — 배열 · 음성 · 영상 3축 통합 레시피 */
+/* OrderCut app v3.0 — 배열오더컷
+   · 가변 N컷(4~12) · 사진/동영상 업로드
+   · 숏폼 주역 4블록 × 3슬롯 = 12슬롯(S01~S12)에 배치한 배열 3가지 중 1개 선택
+   · 채점·가중치·수식은 이 파일에 없습니다. 5컷일 때는 비공개 백엔드(Apps Script)
+     의 TOP 3 순서만 받아 쓰고, 그 밖의 컷 수는 같은 규칙의 배열 3가지를
+     브라우저에서 구성합니다(점수 없음).
+*/
 (function () {
   'use strict';
 
@@ -11,8 +17,14 @@
     try { window.__ocErrors.push('promise: ' + String(e.reason)); } catch (_) {}
   });
 
+  var MIN_CUTS = 4;
+  var MAX_CUTS = 12;
+  var DEFAULT_CUTS = 5;
+  var BLOCKS = 4;
+  var SLOTS_PER_BLOCK = 3;
+
   /* ============================================================
-     1. 영상 목적 4종 (1단계 기준)
+     1. 영상 목적 4종 — 목적별 컷 역할 12개
      ============================================================ */
   var PURPOSES = [
     {
@@ -23,8 +35,16 @@
         { name: '대표 메뉴·상품', short: '대표' },
         { name: '공간·분위기', short: '분위기' },
         { name: '손님 반응·현장', short: '현장' },
-        { name: '오시는 길·간판', short: '위치' }
-      ]
+        { name: '오시는 길·간판', short: '위치' },
+        { name: '메뉴판·가격', short: '메뉴판' },
+        { name: '직원·응대', short: '응대' },
+        { name: '재료·준비', short: '재료' },
+        { name: '조리·제작', short: '조리' },
+        { name: '디테일 클로즈업', short: '디테일' },
+        { name: '신메뉴·이벤트', short: '이벤트' },
+        { name: '마무리 인사·로고', short: '마무리' }
+      ],
+      hints: ['여는 장면 · 시선 잡기', '무엇을 파는 곳인지', '왜 가야 하는지 · 분위기', '어디로 어떻게 갈지 · 행동']
     },
     {
       id: 'sell', emoji: '🛒', name: '상품 판매형', short: '상품 판매',
@@ -34,8 +54,16 @@
         { name: '개봉·구성', short: '구성' },
         { name: '사용·조리 과정', short: '과정' },
         { name: '가격·혜택', short: '가격' },
-        { name: '구매·배송 안내', short: '구매' }
-      ]
+        { name: '구매·배송 안내', short: '구매' },
+        { name: '크기·무게 비교', short: '크기' },
+        { name: '재질·디테일', short: '재질' },
+        { name: '사용 전 모습', short: '사용전' },
+        { name: '후기·평점', short: '후기' },
+        { name: '비교·타사', short: '비교' },
+        { name: '주의·보관', short: '보관' },
+        { name: '주문·문의', short: '주문' }
+      ],
+      hints: ['결과·완성 먼저', '무엇이 오는지 · 구성', '어떻게 쓰는지 · 과정', '얼마 · 어떻게 사는지']
     },
     {
       id: 'proof', emoji: '✨', name: '전후 입증형', short: '전후 입증',
@@ -45,8 +73,16 @@
         { name: '고치기 전 문제', short: '문제' },
         { name: '작업·해결 과정', short: '과정' },
         { name: '결과 디테일', short: '결과' },
-        { name: '비용·예약 안내', short: '비용' }
-      ]
+        { name: '비용·예약 안내', short: '비용' },
+        { name: '사용 도구·재료', short: '도구' },
+        { name: '작업 시간', short: '시간' },
+        { name: '고객 반응', short: '반응' },
+        { name: '재발 방지 팁', short: '팁' },
+        { name: '보증·A/S', short: '보증' },
+        { name: '예약 방법', short: '예약' },
+        { name: '마무리 인사', short: '마무리' }
+      ],
+      hints: ['전후 결과 먼저', '무엇이 문제였는지', '어떻게 고쳤는지', '비용 · 예약 · 마무리']
     },
     {
       id: 'trust', emoji: '📋', name: '정보·신뢰형', short: '정보·신뢰',
@@ -56,13 +92,21 @@
         { name: '과정·원리 설명', short: '원리' },
         { name: '시설·장비·자격', short: '시설' },
         { name: '후기·사례', short: '후기' },
-        { name: '상담·위치 안내', short: '상담' }
-      ]
+        { name: '상담·위치 안내', short: '상담' },
+        { name: '숫자·실적', short: '실적' },
+        { name: '비교 기준', short: '기준' },
+        { name: '자주 묻는 질문', short: 'FAQ' },
+        { name: '하루 일과', short: '일과' },
+        { name: '협업·거래처', short: '협업' },
+        { name: '비용 구조', short: '비용' },
+        { name: '연락·마무리', short: '연락' }
+      ],
+      hints: ['신뢰 한 줄', '원리 · 과정', '근거 · 사례', '상담 · 연락']
     }
   ];
 
   /* ============================================================
-     2. 5대 업종 — 선택형 참고 태그 (고르면 5컷 역할 이름이 바뀜)
+     2. 5대 업종 — 선택형 참고 태그 (고르면 컷 역할 이름이 바뀜)
      ============================================================ */
   var INDUSTRIES = [
     {
@@ -72,7 +116,14 @@
         { name: '먹는·자르는 장면', short: '먹방' },
         { name: '메뉴·가격', short: '가격' },
         { name: '분위기', short: '분위기' },
-        { name: '간판·위치', short: '위치' }
+        { name: '간판·위치', short: '위치' },
+        { name: '재료 손질', short: '재료' },
+        { name: '조리 과정', short: '조리' },
+        { name: '플레이팅', short: '플레이팅' },
+        { name: '손님 테이블', short: '테이블' },
+        { name: '직원 서빙', short: '서빙' },
+        { name: '신메뉴·이벤트', short: '이벤트' },
+        { name: '마무리 인사', short: '마무리' }
       ]
     },
     {
@@ -82,7 +133,14 @@
         { name: '케어·시술 장면', short: '시술' },
         { name: '시설·디테일', short: '시설' },
         { name: '가격·혜택', short: '가격' },
-        { name: '간판·위치', short: '위치' }
+        { name: '간판·위치', short: '위치' },
+        { name: '상담 장면', short: '상담' },
+        { name: '사용 제품', short: '제품' },
+        { name: '손·도구 클로즈업', short: '도구' },
+        { name: '고객 후기', short: '후기' },
+        { name: '관리 전 상태', short: '전' },
+        { name: '예약 안내', short: '예약' },
+        { name: '마무리 인사', short: '마무리' }
       ]
     },
     {
@@ -92,7 +150,14 @@
         { name: '작업하는 손', short: '작업' },
         { name: '신뢰 포인트', short: '신뢰' },
         { name: '비용·시간', short: '비용' },
-        { name: '명함·위치', short: '명함' }
+        { name: '명함·위치', short: '명함' },
+        { name: '문제 진단', short: '진단' },
+        { name: '사용 장비', short: '장비' },
+        { name: '작업 전 상태', short: '전' },
+        { name: '완료 검수', short: '검수' },
+        { name: '고객 반응', short: '반응' },
+        { name: 'A/S 안내', short: 'AS' },
+        { name: '마무리 인사', short: '마무리' }
       ]
     },
     {
@@ -102,7 +167,14 @@
         { name: '진열·공간감', short: '진열' },
         { name: '추천 디테일', short: '추천' },
         { name: '가격·이벤트', short: '가격' },
-        { name: '간판·위치', short: '위치' }
+        { name: '간판·위치', short: '위치' },
+        { name: '신상품 입고', short: '신상' },
+        { name: '포장 장면', short: '포장' },
+        { name: '고객 픽업', short: '픽업' },
+        { name: '후기·리뷰', short: '후기' },
+        { name: '계절 추천', short: '계절' },
+        { name: '배송·문의', short: '문의' },
+        { name: '마무리 인사', short: '마무리' }
       ]
     },
     {
@@ -112,13 +184,21 @@
         { name: '개봉·구성', short: '개봉' },
         { name: '손 크기·단면', short: '크기' },
         { name: '사용 과정', short: '과정' },
-        { name: '가격·구매 안내', short: '구매' }
+        { name: '가격·구매 안내', short: '구매' },
+        { name: '재질·스펙', short: '스펙' },
+        { name: '포장 상태', short: '포장' },
+        { name: '비교·타사', short: '비교' },
+        { name: '후기·평점', short: '후기' },
+        { name: '주의·보관', short: '보관' },
+        { name: '배송 안내', short: '배송' },
+        { name: '주문·문의', short: '주문' }
       ]
     }
   ];
 
   /* ============================================================
-     3. 음성 · 영상 속성 (DB 컬럼 그대로 저장, 화면엔 쉬운 말로)
+     3. 제작 기본 세팅 — 확정 화면에 참고로만 보여 줍니다
+        (음성·영상은 지금 화면에서 고르지 않습니다)
      ============================================================ */
   var VOICE_SPEC = {
     persona: { label: '화자', opts: [
@@ -148,7 +228,7 @@
 
   var VIS_SPEC = {
     subtitle: { label: '자막', opts: [
-      { v: '상단고정+하단요약', label: '상단 고정 + 하단 요약' },
+      { v: '상단고정+하단요약', label: '상단 고정 + 하단 요약 (안전영역)' },
       { v: '키워드강조', label: '키워드 강조' },
       { v: '순차리듬', label: '순차 리듬' },
       { v: '미니멀단일줄', label: '한 줄 미니멀' }
@@ -172,8 +252,21 @@
     ] }
   };
 
-  var VOICE_KEYS = ['voice_persona', 'voice_hook', 'voice_tempo', 'voice_bgm'];
-  var VIS_KEYS = ['vis_subtitle', 'vis_layout', 'vis_motion', 'vis_rhythm'];
+  /* 2026-12-05 확정: 캡컷 '언니' 1.10배속 · 자막 안전영역 */
+  var DEFAULT_PROD = {
+    voice: {
+      voice_persona: '청년여성',
+      voice_hook: '질문·공감',
+      voice_tempo: '1.10x_경쾌(0.15s)',
+      voice_bgm: '경쾌·리듬(-22dB)'
+    },
+    visual: {
+      vis_subtitle: '상단고정+하단요약',
+      vis_layout: '풀스크린(9:16)',
+      vis_motion: '점진줌인',
+      vis_rhythm: '중간컷(2.5~3.5s+깔끔컷)'
+    }
+  };
 
   function lbl(spec, group, v) {
     var opts = spec[group].opts;
@@ -209,15 +302,12 @@
     hero: $('#hero'),
     step1: $('#step1'), step2: $('#step2'), step3: $('#step3'), step4: $('#step4'),
     purposeList: $('#purposeList'), indChips: $('#indChips'), pickSummary: $('#pickSummary'), toStep2: $('#toStep2'),
-    cutGrid: $('#cutGrid'), roleHint: $('#roleHint'), sampleBtn: $('#sampleBtn'),
+    cutGrid: $('#cutGrid'), cutCount: $('#cutCount'), addCut: $('#addCut'),
+    roleHint: $('#roleHint'), sampleBtn: $('#sampleBtn'),
     toResult: $('#toResult'), backTo1: $('#backTo1'), backTo2: $('#backTo2'),
-    resSub: $('#resSub'), axisBar: $('#axisBar'),
-    axisSeq: $('#axisSeq'), seqState: $('#seqState'), seqList: $('#seqList'), seqSub: $('#seqSub'),
-    axisVoice: $('#axisVoice'), voiceState: $('#voiceState'), voiceList: $('#voiceList'), voiceSub: $('#voiceSub'), seqPicked: $('#seqPicked'),
-    axisVis: $('#axisVis'), visState: $('#visState'), visList: $('#visList'), visSub: $('#visSub'), voicePicked: $('#voicePicked'),
-    confirmCard: $('#confirmCard'), confirmSum: $('#confirmSum'), confirmBtn: $('#confirmBtn'),
-    doneSub: $('#doneSub'), finalStrip: $('#finalStrip'), orderNums: $('#orderNums'),
-    finalRoles: $('#finalRoles'), voiceTable: $('#voiceTable'), visTable: $('#visTable'),
+    resSub: $('#resSub'), flowLegend: $('#flowLegend'), seqList: $('#seqList'),
+    doneSub: $('#doneSub'), finalBoard: $('#finalBoard'), orderNums: $('#orderNums'),
+    finalRoles: $('#finalRoles'), voiceTable: $('#voiceTable'), visTable: $('#visTable'), prodBox: $('#prodBox'),
     copyText: $('#copyText'), copyBtn: $('#copyBtn'), newVideo: $('#newVideo'), goPerf: $('#goPerf'),
     viewOrder: $('#view-order'), viewPerf: $('#view-perf'),
     perfForm: $('#perfForm'), sessionPick: $('#sessionPick'), sessionManual: $('#sessionManual'),
@@ -230,16 +320,19 @@
   /* ============================================================
      6. 상태
      ============================================================ */
+  function emptyCuts(n) {
+    var a = [];
+    for (var i = 0; i < (n || DEFAULT_CUTS); i++) a.push(null);
+    return a;
+  }
+
   var state = {
     purposeId: null,
     industryId: '',
-    cuts: [null, null, null, null, null],
-    seqTop3: null,
-    voiceTop3: null,
-    visTop3: null,
-    chosenSeq: null,
-    chosenVoice: null,
-    chosenVis: null,
+    cuts: emptyCuts(DEFAULT_CUTS),
+    cards: [],
+    cardsFrom: '',
+    pickIdx: -1,
     step3At: 0,
     chosen: null,
     reaction: null,
@@ -260,6 +353,13 @@
     var p = purposeObj();
     return p ? p.roles : null;
   }
+  function roleOf(cutIdx) {
+    var roles = roleSet() || [];
+    var c = state.cuts[cutIdx];
+    var r = c && typeof c.role === 'number' ? c.role : cutIdx;
+    if (r < 0 || r >= roles.length) r = 0;
+    return roles[r] || { name: (cutIdx + 1) + '번 장면', short: (cutIdx + 1) + '번' };
+  }
 
   /* ============================================================
      7. 유틸
@@ -271,16 +371,6 @@
     toast._t = setTimeout(function () { el.toast.classList.remove('show'); }, ms || 2400);
   }
   function pad2(n) { return n < 10 ? '0' + n : '' + n; }
-  function ro(word) {
-    var ch = String(word).charCodeAt(String(word).length - 1);
-    if (ch < 0xac00 || ch > 0xd7a3) return '로';
-    return ((ch - 0xac00) % 28 === 0) ? '로' : '으로';
-  }
-  function eul(word) {
-    var ch = String(word).charCodeAt(String(word).length - 1);
-    if (ch < 0xac00 || ch > 0xd7a3) return '을';
-    return ((ch - 0xac00) % 28 === 0) ? '를' : '을';
-  }
   function rand4() {
     var s = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', out = '';
     for (var i = 0; i < 4; i++) out += s[Math.floor(Math.random() * s.length)];
@@ -309,10 +399,11 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
     });
   }
+  function slotId(i) { return 'S' + pad2(i + 1); }
 
   /* ============================================================
-     8. 추천 API — 채점은 서버에서만 수행
-        (브라우저에는 가중치·채점 공식·역할 속성 수치가 없습니다)
+     8. 추천 API — 5컷일 때만 서버 TOP 3 순서를 받습니다
+        (브라우저에는 가중치·채점 공식이 없습니다)
      ============================================================ */
   var API_TIMEOUT_MS = 20000;
   var API_TRIES = 3;
@@ -350,44 +441,12 @@
       return data;
     }).catch(function (err) {
       clearTimeout(timer);
-      /* 서버가 깨어나는 데 시간이 걸릴 때(첫 호출) 잠시 뒤 다시 시도합니다 */
       if (!err.api && attempt + 1 < API_TRIES) {
         return new Promise(function (resolve) { setTimeout(resolve, 700 * (attempt + 1)); })
           .then(function () { return apiAsk(payload, attempt + 1); });
       }
       throw err;
     });
-  }
-
-  /* ---------- D+3 성과 요약(이 기기 기록 → 속성값별 합계) ---------- */
-  function biasPayload() {
-    var ctx = { voice: {}, vis: {} };
-    var sessions = lsGet(K_SESSIONS, []);
-    var perfs = lsGet(K_PERF, []);
-    var rm = {};
-    for (var i = 0; i < perfs.length; i++) if (perfs[i].session_id) rm[perfs[i].session_id] = perfs[i].reaction;
-    for (var j = 0; j < sessions.length; j++) {
-      var s = sessions[j], r = rm[s.id];
-      if (!r) continue;
-      var w = r === '좋음' ? 1 : (r === '보통' ? 0.15 : -1);
-      addBias(ctx.voice, s.voice, w);
-      addBias(ctx.vis, s.visual, w);
-    }
-    return ctx;
-  }
-  function addBias(store, rec, w) {
-    if (!rec) return;
-    Object.keys(rec).forEach(function (k) {
-      var key = k + '|' + rec[k];
-      var cell = store[key] || (store[key] = { sum: 0, n: 0 });
-      cell.sum += w; cell.n++;
-    });
-  }
-
-  function cutsPayload() {
-    var out = [];
-    for (var i = 0; i < 5; i++) out.push({ role: state.cuts[i] ? state.cuts[i].role : i });
-    return out;
   }
 
   /* 서버를 미리 깨워 둡니다(첫 호출 지연 방지). 결과는 쓰지 않습니다. */
@@ -399,32 +458,30 @@
     } catch (e) {}
   }
 
-  function askRecommend(stage, extra) {
-    var payload = {
-      stage: stage,
+  function cutsPayload() {
+    var out = [];
+    for (var i = 0; i < state.cuts.length; i++) {
+      /* 서버는 기본 5개 역할 기준이므로 역할 번호는 0~4로 맞춰 보냅니다.
+         화면에 보이는 역할 이름은 이 기기에서 컷별로 다시 붙입니다. */
+      var c = state.cuts[i];
+      var r = c && typeof c.role === 'number' ? c.role : i;
+      out.push({ role: Math.min(r, 4) });
+    }
+    return out;
+  }
+
+  function askSeq() {
+    return apiAsk({
+      stage: 'seq',
       purpose_id: state.purposeId,
       industry_id: state.industryId || '',
       cuts: cutsPayload(),
-      bias: biasPayload()
-    };
-    if (extra) Object.keys(extra).forEach(function (k) { payload[k] = extra[k]; });
-    return apiAsk(payload);
+      bias: { voice: {}, vis: {} }
+    });
   }
-
-  /* ---------- 축별 로딩 / 오류 ---------- */
-  function showAxisLoading(listEl, msg) {
-    listEl.innerHTML = '<div class="axis-note"><span class="spin" aria-hidden="true"></span><p>' + esc(msg) + '…</p></div>';
-  }
-  function showAxisError(listEl, msg, retry) {
-    listEl.innerHTML = '<div class="axis-note err"><p>' + esc(msg) + '</p>' +
-      '<button type="button" class="btn ghost">다시 시도</button></div>';
-    var b = listEl.querySelector('button');
-    if (b) b.addEventListener('click', retry);
-  }
-  var ERR_MSG = '추천을 받지 못했습니다. 잠시 뒤 다시 시도해 주세요.';
 
   /* ============================================================
-     12. 이미지 처리 (기기 안에서만)
+     9. 이미지·동영상 처리 (기기 안에서만)
      ============================================================ */
   function drawScaled(source, sw, sh, max, quality) {
     var scale = Math.min(1, max / Math.max(sw, sh));
@@ -447,7 +504,7 @@
         try {
           var src = drawScaled(img, img.naturalWidth || img.width, img.naturalHeight || img.height, 900, 0.86);
           var thumb = drawScaled(img, img.naturalWidth || img.width, img.naturalHeight || img.height, 220, 0.62);
-          resolve({ src: src, thumb: thumb });
+          resolve({ src: src, thumb: thumb, kind: 'image' });
         } catch (e) { reject(e); }
         URL.revokeObjectURL(url);
       };
@@ -467,11 +524,11 @@
         done = true;
         clearTimeout(timer);
         try { URL.revokeObjectURL(url); } catch (e) {}
-        if (!ok) { reject(new Error('영상에서 장면을 꺼내지 못했습니다')); return; }
+        if (!ok) { reject(new Error('영상에서 첫 장면을 꺼내지 못했습니다')); return; }
         try {
           var src = drawScaled(v, v.videoWidth, v.videoHeight, 900, 0.86);
           var thumb = drawScaled(v, v.videoWidth, v.videoHeight, 220, 0.62);
-          resolve({ src: src, thumb: thumb });
+          resolve({ src: src, thumb: thumb, kind: 'video' });
         } catch (e) { reject(e); }
       }
       var timer = setTimeout(function () { finish(false); }, 8000);
@@ -491,7 +548,7 @@
   }
 
   /* ============================================================
-     13. 1단계 — 영상 목적 + 참고 업종
+     10. 1단계 — 영상 목적 + 참고 업종
      ============================================================ */
   function renderPurposes() {
     el.purposeList.innerHTML = '';
@@ -513,6 +570,7 @@
         for (var i = 0; i < nodes.length; i++) nodes[i].setAttribute('aria-checked', nodes[i] === b ? 'true' : 'false');
         el.toStep2.disabled = false;
         refreshPickSummary();
+        renderCutGrid(true);
       });
       el.purposeList.appendChild(b);
     });
@@ -543,6 +601,7 @@
     var nodes = el.indChips.querySelectorAll('.tag-btn');
     for (var i = 0; i < nodes.length; i++) nodes[i].classList.toggle('on', nodes[i].dataset.ind === id);
     refreshPickSummary();
+    renderCutGrid(true);
   }
 
   function refreshPickSummary() {
@@ -550,79 +609,102 @@
     if (!p) { el.pickSummary.textContent = ''; return; }
     el.pickSummary.innerHTML = '이번 영상: <b>' + esc(p.name) + '</b>' +
       (ind ? ' · 업종 <b>' + esc(ind.name) + '</b>' : ' · 업종 미선택') +
-      ' — 5컷 역할은 ' + (ind ? esc(ind.name) : '목적') + ' 기준으로 붙습니다.';
+      ' — 컷 역할은 ' + (ind ? esc(ind.name) : '목적') + ' 기준으로 붙습니다.';
   }
 
   /* ============================================================
-     14. 2단계 — 5컷 + 역할
+     11. 2단계 — 가변 컷(4~12) 업로드
      ============================================================ */
   function renderCutGrid(keepData) {
+    if (!roleSet()) return;
     var roles = roleSet();
-    if (!roles) return;
+    var n = state.cuts.length;
     el.cutGrid.innerHTML = '';
-    for (var i = 0; i < 5; i++) {
+    el.cutCount.textContent = String(n);
+
+    for (var i = 0; i < n; i++) {
       (function (idx) {
         var slot = document.createElement('div');
         slot.className = 'slot';
+        slot.dataset.idx = String(idx);
+
+        var opts = roles.map(function (r, j) {
+          return '<option value="' + j + '">' + esc(r.name) + '</option>';
+        }).join('');
+
         slot.innerHTML =
           '<span class="slot-n">' + (idx + 1) + '번 컷</span>' +
+          '<button class="slot-del" type="button" aria-label="' + (idx + 1) + '번 컷 지우기" title="이 컷 지우기">' +
+            '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>' +
+          '</button>' +
           '<label class="drop"><span class="ph">' +
             '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>' +
-            '<span>사진 추가</span>' +
-          '</span><input type="file" accept="image/*,video/*" aria-label="' + (idx + 1) + '번 컷 사진"></label>' +
-          '<div class="role-wrap"><label>이 컷의 역할</label><select aria-label="' + (idx + 1) + '번 컷 역할">' +
-            roles.map(function (r, j) { return '<option value="' + j + '"' + (j === idx ? ' selected' : '') + '>' + r.name + '</option>'; }).join('') +
-          '</select></div>';
+            '<span>사진·영상 추가</span>' +
+          '</span><input type="file" accept="image/*,video/*" aria-label="' + (idx + 1) + '번 컷 사진 또는 동영상"></label>' +
+          '<div class="role-wrap"><label>이 컷의 역할</label><select aria-label="' + (idx + 1) + '번 컷 역할">' + opts + '</select></div>';
 
         var input = slot.querySelector('input[type=file]');
         var select = slot.querySelector('select');
+        var delBtn = slot.querySelector('.slot-del');
+
+        var cur = state.cuts[idx];
+        select.value = String(cur && typeof cur.role === 'number' ? cur.role : Math.min(idx, roles.length - 1));
 
         input.addEventListener('change', function () {
           var file = input.files && input.files[0];
           if (!file) return;
-          readCut(file).then(function (images) {
+          slot.classList.add('loading');
+          readCut(file).then(function (media) {
             state.cuts[idx] = {
-              src: images.src,
-              thumb: images.thumb,
-              role: select.value ? Number(select.value) : idx
+              src: media.src,
+              thumb: media.thumb,
+              kind: media.kind,
+              role: select.value ? Number(select.value) : Math.min(idx, roles.length - 1),
+              name: file.name || ''
             };
+            slot.classList.remove('loading');
             paintSlot(slot, idx);
             updateReady();
           }).catch(function (err) {
-            toast(err && err.message ? err.message : '사진을 읽지 못했습니다');
+            slot.classList.remove('loading');
+            toast(err && err.message ? err.message : '파일을 읽지 못했습니다');
             input.value = '';
           });
         });
 
         select.addEventListener('change', function () {
-          var want = Number(select.value);
-          for (var k = 0; k < 5; k++) {
-            if (k !== idx && state.cuts[k] && state.cuts[k].role === want) {
-              state.cuts[k].role = state.cuts[idx] ? state.cuts[idx].role : idx;
-              var otherSel = el.cutGrid.querySelectorAll('select')[k];
-              if (otherSel) otherSel.value = String(state.cuts[k].role);
-            }
-          }
-          if (state.cuts[idx]) state.cuts[idx].role = want;
-          updateReady();
+          if (!state.cuts[idx]) state.cuts[idx] = { src: '', thumb: '', kind: 'image', role: Number(select.value) };
+          state.cuts[idx].role = Number(select.value);
+        });
+
+        delBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          removeCut(idx);
         });
 
         el.cutGrid.appendChild(slot);
-        if (keepData && state.cuts[idx]) paintSlot(slot, idx);
+        if (state.cuts[idx]) paintSlot(slot, idx);
       })(i);
     }
-    el.roleHint.textContent = (industryObj() ? industryObj().name : purposeObj().name) +
-      ' 기준 5개 역할을 준비했습니다. 사진을 올리면 순서대로 역할이 붙습니다.';
+
+    el.addCut.disabled = n >= MAX_CUTS;
+    el.addCut.textContent = n >= MAX_CUTS ? '컷은 최대 12개까지입니다' : '+ 컷 추가 (최대 12컷)';
+
+    var set = industryObj() ? industryObj().name : (purposeObj() ? purposeObj().name : '');
+    el.roleHint.textContent = set + ' 기준으로 컷 역할을 붙여 두었습니다. 다르면 각 칸에서 바꾸세요. ' +
+      '컷을 추가하면 마지막 칸에 이어 붙습니다.';
     updateReady();
   }
 
   function paintSlot(slot, idx) {
     var cut = state.cuts[idx];
     var drop = slot.querySelector('.drop');
-    if (!cut) {
+    if (!cut || !cut.src) {
       drop.classList.remove('filled');
       var img = drop.querySelector('img');
       if (img) img.remove();
+      var badge = drop.querySelector('.kind');
+      if (badge) badge.remove();
       var ph = drop.querySelector('.ph');
       if (ph) ph.style.display = '';
       return;
@@ -637,15 +719,41 @@
       drop.insertBefore(existing, drop.firstChild);
     }
     existing.src = cut.src;
+    var b2 = drop.querySelector('.kind');
+    if (cut.kind === 'video') {
+      if (!b2) {
+        b2 = document.createElement('span');
+        b2.className = 'kind';
+        b2.textContent = '동영상';
+        drop.appendChild(b2);
+      }
+    } else if (b2) { b2.remove(); }
     var sel = slot.querySelector('select');
-    if (sel) sel.value = String(cut.role);
+    if (sel && typeof cut.role === 'number') sel.value = String(cut.role);
   }
 
   function updateReady() {
     var filled = 0;
-    for (var i = 0; i < 5; i++) if (state.cuts[i] && state.cuts[i].src) filled++;
-    el.toResult.disabled = filled !== 5;
-    el.toResult.textContent = filled === 5 ? '레시피 3축 고르기' : '레시피 3축 고르기 (' + filled + '/5)';
+    for (var i = 0; i < state.cuts.length; i++) if (state.cuts[i] && state.cuts[i].src) filled++;
+    var need = state.cuts.length;
+    el.toResult.disabled = filled !== need;
+    el.toResult.textContent = filled === need ? '배열 3가지 보기' : '배열 3가지 보기 (' + filled + '/' + need + ')';
+  }
+
+  function addCut() {
+    if (state.cuts.length >= MAX_CUTS) { toast('컷은 최대 12개까지입니다'); return; }
+    state.cuts.push(null);
+    renderCutGrid(true);
+    var slots = el.cutGrid.querySelectorAll('.slot');
+    if (slots.length) scrollToEl(slots[slots.length - 1]);
+  }
+
+  function removeCut(idx) {
+    if (state.cuts.length <= MIN_CUTS) { toast('컷은 최소 4개가 필요합니다'); return; }
+    state.cuts.splice(idx, 1);
+    state.cards = [];
+    state.pickIdx = -1;
+    renderCutGrid(true);
   }
 
   /* ---------- 예시 컷 ---------- */
@@ -655,7 +763,14 @@
       ['#1d2b45', '#4b648f'],
       ['#275c43', '#7cbb95'],
       ['#5f2a52', '#b06a9a'],
-      ['#7a4d16', '#d7a75d']
+      ['#7a4d16', '#d7a75d'],
+      ['#2a4a63', '#6fa3c2'],
+      ['#4a3320', '#c09155'],
+      ['#3d2c52', '#8f79b8'],
+      ['#1f4a3a', '#67b19a'],
+      ['#5a2a2a', '#c97a6f'],
+      ['#2b3a2b', '#8aa87a'],
+      ['#333a43', '#9aa4b1']
     ];
     var p = pals[idx % pals.length];
     var c = document.createElement('canvas');
@@ -681,289 +796,338 @@
     ctx.fillStyle = 'rgba(255,255,255,.72)';
     ctx.fillText('예시 컷', 52, 730);
 
-    return { src: c.toDataURL('image/jpeg', 0.82), thumb: drawScaled(c, 720, 960, 220, 0.62) };
+    return { src: c.toDataURL('image/jpeg', 0.82), thumb: drawScaled(c, 720, 960, 220, 0.62), kind: 'image' };
   }
 
   function fillSamples() {
     var roles = roleSet();
     if (!roles) return;
-    for (var i = 0; i < 5; i++) {
-      var s = sampleCut(i, roles[i]);
-      state.cuts[i] = { src: s.src, thumb: s.src, role: i };
+    var n = state.cuts.length;
+    for (var i = 0; i < n; i++) {
+      var s = sampleCut(i, roles[Math.min(i, roles.length - 1)]);
+      state.cuts[i] = { src: s.src, thumb: s.thumb, kind: 'image', role: Math.min(i, roles.length - 1), name: 'sample-' + (i + 1) };
     }
     renderCutGrid(true);
-    toast('예시 컷 5장을 채웠습니다. 실제 사진으로 바꿔 보세요.');
+    toast('예시 컷 ' + n + '장을 채웠습니다. 실제 사진·영상으로 바꿔 보세요.');
   }
 
   /* ============================================================
-     15. 3단계 — 배열 → 음성 → 영상
+     12. 12슬롯 배열 만들기
+        4블록 × 3슬롯(S01~S12)에 컷을 배치합니다. 빈 칸은 여백입니다.
      ============================================================ */
-  function rankLabel(n) {
-    if (n === 1) return '1위 추천';
-    if (n === 2) return '2위 대안';
-    return '3위 새 시도';
+  function allocate(n) {
+    var base = Math.floor(n / BLOCKS);
+    var rem = n % BLOCKS;
+    var out = [];
+    for (var b = 0; b < BLOCKS; b++) out.push(base + (b < rem ? 1 : 0));
+    return out;
   }
 
-  function stripHTML(perm, roles) {
-    var html = '<ol class="strip">';
-    for (var i = 0; i < 5; i++) {
-      var slot = perm[i];
-      var cut = state.cuts[slot];
-      html += '<li>' +
-        '<img src="' + cut.src + '" alt="' + (slot + 1) + '번 컷" loading="lazy">' +
-        '<span class="pos">' + (i + 1) + '</span>' +
-        '<span class="rlabel">' + (slot + 1) + '번·' + roles[i].short + '</span>' +
-      '</li>';
+  /* mode 'tail' = 블록 앞에서부터 채우고 뒤를 여백, 'head' = 뒤에서부터 채우고 앞을 여백 */
+  function fillSlots(order, mode) {
+    var counts = allocate(order.length);
+    var slots = [];
+    for (var z = 0; z < BLOCKS * SLOTS_PER_BLOCK; z++) slots.push(null);
+    var p = 0;
+    for (var b = 0; b < BLOCKS; b++) {
+      var c = counts[b];
+      var start = b * SLOTS_PER_BLOCK;
+      var offset = mode === 'head' ? (SLOTS_PER_BLOCK - c) : 0;
+      for (var k = 0; k < c; k++) slots[start + offset + k] = order[p++];
     }
-    return html + '</ol>';
+    return { slots: slots, counts: counts };
   }
 
-  function orderText(perm) {
-    return perm.map(function (s) { return (s + 1) + '번 컷'; }).join(' → ');
+  function patternOrders(n) {
+    var seq = [];
+    for (var i = 0; i < n; i++) seq.push(i);
+    var standard = seq.slice();
+    var hookFirst = [n - 1].concat(seq.slice(0, n - 1));
+    var woven = [];
+    var lo = 0, hi = n - 1;
+    while (lo <= hi) {
+      woven.push(seq[lo]);
+      if (lo !== hi) woven.push(seq[hi]);
+      lo++; hi--;
+    }
+    return [standard, hookFirst, woven];
+  }
+
+  function orderOf(slots) {
+    var out = [];
+    for (var i = 0; i < slots.length; i++) if (slots[i] != null) out.push(slots[i]);
+    return out;
+  }
+
+  function cardOf(order, mode, label, reasons) {
+    var f = fillSlots(order, mode);
+    return {
+      rank: 0,
+      label: label,
+      mode: mode,
+      order: order.slice(),
+      slots: f.slots,
+      counts: f.counts,
+      rhythm: f.counts.join('-'),
+      reasons: reasons || [],
+      source: 'local'
+    };
+  }
+
+  function buildLocalCards() {
+    var n = state.cuts.length;
+    var ords = patternOrders(n);
+    var hasEmpty = n < BLOCKS * SLOTS_PER_BLOCK;
+    var cards = [
+      cardOf(ords[0], 'tail', '1안 · 표준 균형', hasEmpty ? [
+        '올린 순서 그대로 4블록에 고르게 나눠 장면이 자연스럽게 이어집니다.',
+        '블록마다 남는 칸은 여백으로 두어 숨 고를 틈을 만듭니다.'
+      ] : [
+        '올린 순서 그대로 4블록 × 3슬롯을 꽉 채웁니다.',
+        '장면이 끊김 없이 이어지는 기본 구성입니다.'
+      ]),
+      cardOf(ords[1], 'tail', '2안 · 결과 선공개', [
+        '마지막 컷을 S01로 끌어올려 결과를 먼저 보여 주는 구성입니다.',
+        '첫 3초에 결론을 던지고 나머지 컷으로 이유를 쌓습니다.'
+      ]),
+      cardOf(ords[2], 'head', hasEmpty ? '3안 · 리듬 변주' : '3안 · 교차 배치', hasEmpty ? [
+        '앞뒤 컷을 번갈아 놓고 블록 앞칸을 여백으로 비운 변주입니다.',
+        '같은 컷으로 다른 호흡을 시험할 때 씁니다.'
+      ] : [
+        '앞뒤 컷을 번갈아 놓아 중간에 장면이 크게 바뀝니다.',
+        '같은 컷으로 다른 호흡을 시험할 때 씁니다.'
+      ])
+    ];
+    cards.forEach(function (c, i) {
+      c.rank = i + 1;
+      c.source = 'local';
+    });
+    return cards;
+  }
+
+  function cardsFromApi(list) {
+    var cards = [];
+    var seen = {};
+    (list || []).forEach(function (item, i) {
+      var perm = item && item.perm ? item.perm.slice() : [];
+      if (perm.length !== state.cuts.length) return;
+      var bag = {};
+      for (var k = 0; k < perm.length; k++) {
+        var v = perm[k];
+        if (typeof v !== 'number' || v < 0 || v >= state.cuts.length || bag[v]) return;
+        bag[v] = 1;
+      }
+      var key = perm.join(',');
+      if (seen[key]) return;
+      seen[key] = 1;
+      var f = fillSlots(perm, 'tail');
+      cards.push({
+        rank: cards.length + 1,
+        label: (cards.length === 0 ? '1안 · 추천' : (cards.length === 1 ? '2안 · 대안' : '3안 · 새 시도')),
+        mode: 'tail',
+        order: perm,
+        slots: f.slots,
+        counts: f.counts,
+        rhythm: f.counts.join('-'),
+        reasons: (item.reasons || []).slice(0, 2),
+        source: 'api',
+        apiRank: item.rank || (i + 1)
+      });
+    });
+    return cards;
+  }
+
+  /* ============================================================
+     13. 3단계 — 배열 3가지 보여 주기 · 1개 선택
+     ============================================================ */
+  function cellsHTML(slots, lg) {
+    var html = '<div class="board' + (lg ? ' board-lg' : '') + '">';
+    for (var b = 0; b < BLOCKS; b++) {
+      var from = b * SLOTS_PER_BLOCK;
+      html += '<div class="blk">' +
+        '<div class="blk-h"><b>블록 ' + (b + 1) + '</b><i>' + slotId(from) + '~' + slotId(from + SLOTS_PER_BLOCK - 1) + '</i></div>';
+      for (var k = 0; k < SLOTS_PER_BLOCK; k++) {
+        var gi = from + k;
+        var cut = slots[gi];
+        var sid = slotId(gi);
+        if (cut == null || !state.cuts[cut]) {
+          html += '<div class="cell empty"><span class="c-sid">' + sid + '</span><span class="c-empty">여백</span></div>';
+        } else {
+          var c = state.cuts[cut];
+          var role = roleOf(cut);
+          html += '<div class="cell">' +
+            '<img src="' + (c.thumb || c.src) + '" alt="' + (cut + 1) + '번 컷" loading="lazy">' +
+            '<span class="c-sid">' + sid + '</span>' +
+            '<span class="c-num">' + (cut + 1) + '</span>' +
+            '<span class="c-role">' + esc(role.short) + '</span>' +
+          '</div>';
+        }
+      }
+      html += '</div>';
+    }
+    return html + '</div>';
+  }
+
+  function orderText(card) {
+    var parts = [];
+    for (var i = 0; i < card.slots.length; i++) {
+      var s = card.slots[i];
+      if (s != null) parts.push(String(s + 1));
+    }
+    return parts.join(' → ');
+  }
+
+  function emptyCount(card) {
+    var n = 0;
+    for (var i = 0; i < card.slots.length; i++) if (card.slots[i] == null) n++;
+    return n;
+  }
+
+  function renderLegend() {
+    var p = purposeObj();
+    var hints = p && p.hints ? p.hints : ['여는 장면', '내용', '근거', '마무리'];
+    var html = '<span class="lg-t">블록 흐름 힌트</span>';
+    for (var b = 0; b < BLOCKS; b++) {
+      html += '<span class="lg-i"><b>' + (b + 1) + '</b>' + esc(hints[b]) + '</span>';
+    }
+    el.flowLegend.innerHTML = html;
   }
 
   function startStep3() {
-    state.seqTop3 = null;
-    state.voiceTop3 = null;
-    state.visTop3 = null;
-    state.chosenSeq = null;
-    state.chosenVoice = null;
-    state.chosenVis = null;
-    el.axisVoice.hidden = true;
-    el.axisVis.hidden = true;
-    el.confirmCard.hidden = true;
-    el.seqPicked.hidden = true;
-    el.voicePicked.hidden = true;
-    el.seqState.textContent = '고르는 중';
-    el.voiceState.textContent = '대기';
-    el.visState.textContent = '대기';
-    el.seqSub.textContent = '120가지 순서를 목적에 맞춰 살펴보고 있습니다. 1·2위는 안정된 추천, 3위는 첫 컷을 바꾼 새 시도입니다.';
-    updateAxisBar();
+    state.cards = [];
+    state.pickIdx = -1;
+    state.cardsFrom = '';
+    updateReady();
+    renderLegend();
+    el.seqList.innerHTML = '<div class="axis-note"><span class="spin" aria-hidden="true"></span><p>' +
+      (state.cuts.length === 5 ? '목적에 맞는 배열 3가지를 채점하고 있습니다' : '12슬롯에 컷을 배치한 배열 3가지를 만들고 있습니다') + '…</p></div>';
+    el.resSub.textContent = '4블록 × 3슬롯(' + slotId(0) + '~' + slotId(11) + ')에 컷을 배치한 3가지 안입니다. 컷 ' +
+      state.cuts.length + '개 · 여백은 ‘여백’으로 표시됩니다.';
     showStep(3);
     scrollTop();
-    loadSeq();
+    state.step3At = performance.now();
+    loadCards();
   }
 
-  function loadSeq() {
+  function loadCards() {
     var my = ++axisToken;
-    state.seqTop3 = null;
-    showAxisLoading(el.seqList, '배열 120가지를 목적에 맞춰 채점하고 있습니다');
-    askRecommend('seq').then(function (data) {
+    var n = state.cuts.length;
+
+    function local(msg) {
       if (my !== axisToken) return;
-      state.seqTop3 = data.seq.cards;
-      state.step3At = performance.now();
-      renderSeq();
+      state.cards = buildLocalCards();
+      state.cardsFrom = 'local';
+      renderCards();
+      if (msg) toast(msg, 3200);
+    }
+
+    if (n !== 5) { local(''); return; }
+
+    askSeq().then(function (data) {
+      if (my !== axisToken) return;
+      var cards = cardsFromApi(data && data.seq ? data.seq.cards : null);
+      if (cards.length < 3) { local(''); return; }
+      state.cards = cards;
+      state.cardsFrom = 'api';
+      renderCards();
     }).catch(function () {
-      if (my !== axisToken) return;
-      showAxisError(el.seqList, ERR_MSG, function () { loadSeq(); });
+      local('서버 추천을 받지 못해 기본 배열 3가지로 구성했습니다');
     });
   }
 
-  function renderSeq() {
+  function renderCards() {
     el.seqList.innerHTML = '';
-    if (!state.seqTop3) return;
-    state.seqTop3.forEach(function (res) {
-      var on = state.chosenSeq && state.chosenSeq.perm.join('-') === res.perm.join('-');
-      var card = document.createElement('article');
-      card.className = 'res' + (res.rank === 1 ? ' rank1' : '') + (on ? ' picked' : '');
-      card.innerHTML =
+    state.cards.forEach(function (card, i) {
+      var on = state.pickIdx === i;
+      var article = document.createElement('article');
+      article.className = 'res array-card' + (i === 0 ? ' rank1' : '') + (on ? ' picked' : '');
+      article.tabIndex = 0;
+      article.setAttribute('role', 'radio');
+      article.setAttribute('aria-checked', on ? 'true' : 'false');
+
+      var reasons = (card.reasons && card.reasons.length ? card.reasons : ['컷을 12슬롯에 배치한 안입니다.']).slice(0, 2);
+
+      article.innerHTML =
         '<div class="res-head">' +
-          '<span class="rank">' + rankLabel(res.rank) + '</span>' +
+          '<span class="pick-dot" aria-hidden="true"></span>' +
+          '<b class="arr-label">' + esc(card.label) + '</b>' +
+          '<span class="arr-meta">' + card.order.length + '컷 · 리듬 ' + card.rhythm + '</span>' +
         '</div>' +
-        stripHTML(res.perm, res.roles) +
-        '<ul class="reasons">' + res.reasons.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' +
-        '<button class="btn ' + (res.rank === 1 ? 'primary' : 'ghost') + '" type="button">' + (on ? '선택됨' : '이 순서로 선택') + '</button>';
-      card.querySelector('button').addEventListener('click', function () { chooseSeq(res); });
-      el.seqList.appendChild(card);
+        cellsHTML(card.slots, false) +
+        '<div class="order-line small"><span class="ol-label">컷 번호 순서</span><b>' + orderText(card) + '</b></div>' +
+        '<p class="arr-note">여백 ' + emptyCount(card) + '칸 · ' + card.order.length + '컷을 4블록에 나눠 배치</p>' +
+        '<ul class="reasons">' + reasons.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+        '<button class="btn ' + (on ? 'primary' : 'ghost') + '" type="button">' +
+          (on ? '이 배열로 확정' : '이 배열 선택') + '</button>';
+
+      function pick() { pickCard(i); }
+      article.addEventListener('click', function (e) {
+        if (e.target.closest('button')) return;
+        pick();
+      });
+      article.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
+      });
+      var btn = article.querySelector('button');
+      btn.addEventListener('click', function () {
+        if (state.pickIdx === i) { confirmArray(); return; }
+        pick();
+        toast('‘' + card.label + '’을 골랐습니다. 한 번 더 누르면 확정됩니다', 2200);
+      });
+
+      el.seqList.appendChild(article);
     });
   }
 
-  function chooseSeq(res) {
-    var my = ++axisToken;
-    state.chosenSeq = res;
-    state.chosenVoice = null;
-    state.chosenVis = null;
-    state.voiceTop3 = null;
-    state.visTop3 = null;
-    renderSeq();
-    el.seqState.textContent = '선택 완료';
-    el.voiceState.textContent = '고르는 중';
-    el.axisVoice.hidden = false;
-    el.axisVis.hidden = true;
-    el.confirmCard.hidden = true;
-    el.seqPicked.innerHTML = '<span class="recap-k">① 배열</span><b>' + res.perm.map(function (s) { return s + 1; }).join(' → ') + '</b>' +
-      '<span class="recap-s">' + rankLabel(res.rank) + ' · ' + res.roles[0].short + ' → ' + res.roles[4].short + '</span>';
-    el.seqPicked.hidden = false;
-    el.voiceSub.textContent = '고른 배열에 맞춰 음성 조합을 살펴보고 있습니다.';
-    updateAxisBar();
-    scrollToEl(el.axisVoice);
-    showAxisLoading(el.voiceList, '음성 조합을 이 배열·목적에 맞춰 채점하고 있습니다');
-    askRecommend('voice', { seq_perm: res.perm }).then(function (data) {
-      if (my !== axisToken) return;
-      state.voiceTop3 = data.voice;
-      el.voiceSub.textContent = '충돌 조합 ' + data.voice.excluded + '가지를 빼고 ' + data.voice.valid +
-        '가지 음성 조합을 이 배열·목적에 맞춰 채점했습니다. 3위는 안 써 본 속성을 섞은 새 시도입니다.';
-      renderVoice();
-    }).catch(function () {
-      if (my !== axisToken) return;
-      showAxisError(el.voiceList, ERR_MSG, function () { chooseSeq(res); });
-    });
-  }
-
-  function renderVoice() {
-    el.voiceList.innerHTML = '';
-    if (!state.voiceTop3) return;
-    state.voiceTop3.cards.forEach(function (res) {
-      var on = state.chosenVoice && sameAttrs(state.chosenVoice, res.attrs, VOICE_KEYS);
-      var card = document.createElement('article');
-      card.className = 'res' + (res.rank === 1 ? ' rank1' : '') + (on ? ' picked' : '');
-      card.innerHTML =
-        '<div class="res-head">' +
-          '<span class="rank">' + rankLabel(res.rank) + '</span>' +
-        '</div>' +
-        attrsHTML(VOICE_SPEC, 'voice', res.attrs) +
-        '<ul class="reasons">' + res.reasons.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' +
-        '<button class="btn ' + (res.rank === 1 ? 'primary' : 'ghost') + '" type="button">' + (on ? '선택됨' : '이 음성으로 선택') + '</button>';
-      card.querySelector('button').addEventListener('click', function () { chooseVoice(res); });
-      el.voiceList.appendChild(card);
-    });
-  }
-
-  function chooseVoice(res) {
-    var my = ++axisToken;
-    state.chosenVoice = res.attrs;
-    state.chosenVis = null;
-    state.visTop3 = null;
-    renderVoice();
-    el.voiceState.textContent = '선택 완료';
-    el.visState.textContent = '고르는 중';
-    el.axisVis.hidden = false;
-    el.confirmCard.hidden = true;
-    el.voicePicked.innerHTML = '<span class="recap-k">② 음성</span><b>' + voiceShort(res.attrs) + '</b>' +
-      '<span class="recap-s">' + rankLabel(res.rank) + '</span>';
-    el.voicePicked.hidden = false;
-    el.visSub.textContent = '고른 음성·배열에 맞춰 영상 조합을 살펴보고 있습니다.';
-    updateAxisBar();
-    scrollToEl(el.axisVis);
-    showAxisLoading(el.visList, '영상 조합을 고른 음성·목적·배열에 맞춰 채점하고 있습니다');
-    askRecommend('vis', { seq_perm: state.chosenSeq.perm, voice: res.attrs }).then(function (data) {
-      if (my !== axisToken) return;
-      state.visTop3 = data.vis;
-      el.visSub.textContent = '충돌 조합 ' + data.vis.excluded + '가지를 빼고 ' + data.vis.valid +
-        '가지 영상 조합을 고른 음성·목적·배열에 맞춰 채점했습니다. 3위는 안 써 본 속성을 섞은 새 시도입니다.';
-      renderVis();
-    }).catch(function () {
-      if (my !== axisToken) return;
-      showAxisError(el.visList, ERR_MSG, function () { chooseVoice(res); });
-    });
-  }
-
-  function renderVis() {
-    el.visList.innerHTML = '';
-    if (!state.visTop3) return;
-    state.visTop3.cards.forEach(function (res) {
-      var on = state.chosenVis && sameAttrs(state.chosenVis, res.attrs, VIS_KEYS);
-      var card = document.createElement('article');
-      card.className = 'res' + (res.rank === 1 ? ' rank1' : '') + (on ? ' picked' : '');
-      card.innerHTML =
-        '<div class="res-head">' +
-          '<span class="rank">' + rankLabel(res.rank) + '</span>' +
-        '</div>' +
-        attrsHTML(VIS_SPEC, 'vis', res.attrs) +
-        '<ul class="reasons">' + res.reasons.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' +
-        '<button class="btn ' + (res.rank === 1 ? 'primary' : 'ghost') + '" type="button">' + (on ? '선택됨' : '이 영상으로 선택') + '</button>';
-      card.querySelector('button').addEventListener('click', function () { chooseVis(res); });
-      el.visList.appendChild(card);
-    });
-  }
-
-  function chooseVis(res) {
-    state.chosenVis = res.attrs;
-    renderVis();
-    el.visState.textContent = '선택 완료';
-    renderConfirm();
-    el.confirmCard.hidden = false;
-    updateAxisBar();
-    scrollToEl(el.confirmCard);
-  }
-
-  function sameAttrs(a, b, keys) {
-    for (var i = 0; i < keys.length; i++) if (a[keys[i]] !== b[keys[i]]) return false;
-    return true;
-  }
-
-  function attrsHTML(spec, kind, attrs) {
-    var rows = '';
-    if (kind === 'voice') {
-      rows += '<div><dt>화자</dt><dd>' + esc(lbl(spec, 'persona', attrs.voice_persona)) + '</dd></div>';
-      rows += '<div><dt>첫 3초</dt><dd>' + esc(lbl(spec, 'hook', attrs.voice_hook)) + '</dd></div>';
-      rows += '<div><dt>속도·호흡</dt><dd>' + esc(lbl(spec, 'tempo', attrs.voice_tempo)) + '</dd></div>';
-      rows += '<div><dt>배경음</dt><dd>' + esc(lbl(spec, 'bgm', attrs.voice_bgm)) + '</dd></div>';
-    } else {
-      rows += '<div><dt>자막</dt><dd>' + esc(lbl(spec, 'subtitle', attrs.vis_subtitle)) + '</dd></div>';
-      rows += '<div><dt>화면 배치</dt><dd>' + esc(lbl(spec, 'layout', attrs.vis_layout)) + '</dd></div>';
-      rows += '<div><dt>컷 안 움직임</dt><dd>' + esc(lbl(spec, 'motion', attrs.vis_motion)) + '</dd></div>';
-      rows += '<div><dt>컷 전환</dt><dd>' + esc(lbl(spec, 'rhythm', attrs.vis_rhythm)) + '</dd></div>';
-    }
-    return '<dl class="attrs">' + rows + '</dl>';
-  }
-
-  function voiceShort(v) {
-    return [lbl(VOICE_SPEC, 'persona', v.voice_persona), lbl(VOICE_SPEC, 'hook', v.voice_hook), lbl(VOICE_SPEC, 'tempo', v.voice_tempo)].join(' · ');
-  }
-  function visShort(v) {
-    return [lbl(VIS_SPEC, 'layout', v.vis_layout), lbl(VIS_SPEC, 'subtitle', v.vis_subtitle), lbl(VIS_SPEC, 'rhythm', v.vis_rhythm)].join(' · ');
-  }
-
-  function renderConfirm() {
-    if (!state.chosenSeq || !state.chosenVoice || !state.chosenVis) { el.confirmSum.innerHTML = ''; return; }
-    var s = state.chosenSeq, v = state.chosenVoice, z = state.chosenVis;
-    el.confirmSum.innerHTML =
-      '<li><span class="cs-k">① 배열</span><span class="cs-v">' + s.perm.map(function (x) { return x + 1; }).join(' → ') + '</span>' +
-        '<span class="cs-s">' + rankLabel(s.rank) + '</span></li>' +
-      '<li><span class="cs-k">② 음성</span><span class="cs-v">' + esc(voiceShort(v)) + '</span>' +
-        '<span class="cs-s">' + esc(lbl(VOICE_SPEC, 'bgm', v.voice_bgm)) + '</span></li>' +
-      '<li><span class="cs-k">③ 영상</span><span class="cs-v">' + esc(visShort(z)) + '</span>' +
-        '<span class="cs-s">' + esc(lbl(VIS_SPEC, 'motion', z.vis_motion)) + '</span></li>';
-  }
-
-  function updateAxisBar() {
-    var pills = el.axisBar.querySelectorAll('.ab');
-    for (var i = 0; i < pills.length; i++) {
-      var k = pills[i].dataset.k;
-      var done = (k === 'seq' && state.chosenSeq) || (k === 'voice' && state.chosenVoice) || (k === 'vis' && state.chosenVis);
-      var active = (k === 'seq' && !state.chosenSeq) || (k === 'voice' && state.chosenSeq && !state.chosenVoice) || (k === 'vis' && state.chosenVoice && !state.chosenVis);
-      pills[i].className = 'ab' + (done ? ' done' : '') + (active ? ' on' : '');
-    }
+  function pickCard(i) {
+    state.pickIdx = i;
+    renderCards();
+    var nodes = el.seqList.querySelectorAll('.array-card');
+    if (nodes[i]) scrollToEl(nodes[i]);
   }
 
   /* ---------- 확정 ---------- */
-  function confirmRecipe() {
-    if (!(state.chosenSeq && state.chosenVoice && state.chosenVis)) return;
+  function confirmArray() {
+    var card = state.cards[state.pickIdx];
+    if (!card) return;
     var elapsedMs = Math.max(0, Math.round(performance.now() - state.step3At));
     var p = purposeObj(), ind = industryObj();
-    var s = state.chosenSeq;
 
     var chosen = {
       id: newSessionId(),
       ts: Date.now(),
-      schema: 'v2.1',
+      schema: 'v3.0',
       purposeId: p.id,
       purposeName: p.name,
       industryId: ind ? ind.id : '',
       industryName: ind ? ind.name : '',
       catName: p.name,
-      perm: s.perm,
-      roles: s.roles.map(function (r) { return r.name; }),
-      shorts: s.roles.map(function (r) { return r.short; }),
-      rank: s.rank,
+      cutCount: state.cuts.length,
+      arrayLabel: card.label,
+      rank: card.rank,
+      rhythm: card.rhythm,
+      counts: card.counts.slice(),
+      order: card.order.slice(),
+      perm: card.order.slice(),
+      slots: card.slots.slice(),
+      slotsText: slotsText(card),
+      roles: card.order.map(function (ci) { return roleOf(ci).name; }),
+      shorts: card.order.map(function (ci) { return roleOf(ci).short; }),
+      cutRoles: state.cuts.map(function (c, i) { return (i + 1) + '번 ' + roleOf(i).name; }),
       elapsedSec: Math.round(elapsedMs / 100) / 10,
-      thumbs: s.perm.map(function (x) { return state.cuts[x].thumb || state.cuts[x].src; }),
-      voice: state.chosenVoice,
-      visual: state.chosenVis,
-      seqTop3: state.seqTop3.map(function (t) { return { rank: t.rank, perm: t.perm, explore: !!t.explore }; }),
-      voiceTop3: state.voiceTop3.cards.map(function (t) { return { rank: t.rank, attrs: t.attrs, explore: !!t.explore }; }),
-      visTop3: state.visTop3.cards.map(function (t) { return { rank: t.rank, attrs: t.attrs, explore: !!t.explore }; })
+      thumbs: card.order.map(function (ci) {
+        var c = state.cuts[ci];
+        return c ? (c.thumb || c.src) : '';
+      }),
+      voice: DEFAULT_PROD.voice,
+      visual: DEFAULT_PROD.visual,
+      cards: state.cards.map(function (c) {
+        return {
+          rank: c.rank, label: c.label, order: c.order.slice(), rhythm: c.rhythm,
+          slots: c.slots.slice(), reasons: c.reasons.slice()
+        };
+      }),
+      cardsFrom: state.cardsFrom
     };
     state.chosen = chosen;
 
@@ -972,70 +1136,116 @@
     if (sessions.length > MAX_SESSIONS) sessions = sessions.slice(0, MAX_SESSIONS);
     if (!lsSet(K_SESSIONS, sessions)) lsSet(K_SESSIONS, sessions.slice(0, 4));
 
-    sendLog({
-      event: 'array_confirmed',
-      session_id: chosen.id,
-      category: p.name + ' (' + (ind ? ind.name : '업종 미선택') + ')',
-      cut_tags: chosen.roles.join(' > '),
-      top3: JSON.stringify(buildRecipePayload(chosen)),
-      chosen_order: s.perm.map(function (x) { return x + 1; }).join('>'),
-      chosen_rank: String(s.rank),
-      elapsed_sec: String(chosen.elapsedSec),
-      ts: new Date().toISOString()
-    });
-
+    sendLog(buildConfirmLog(chosen));
     renderDone();
     showStep(4);
     scrollTop();
   }
 
-  function buildRecipePayload(ch) {
+  function slotsText(card) {
+    var out = [];
+    for (var i = 0; i < card.slots.length; i++) {
+      var v = card.slots[i];
+      out.push(v == null ? '-' : String(v + 1));
+    }
+    return out.join(',');
+  }
+
+  function buildConfirmLog(ch) {
     return {
-      schema_version: 'v2.1',
+      event: 'array_confirmed',
+      session_id: ch.id,
+      category: ch.purposeName + ' (' + (ch.industryName || '업종 미선택') + ')',
+      cut_tags: ch.roles.join(' > ') + ' | ' + ch.cutCount + '컷 · 리듬 ' + ch.rhythm,
+      top3: JSON.stringify(buildRecipePayload(ch)),
+      chosen_order: ch.order.map(function (x) { return x + 1; }).join('>') +
+        ' | rhythm ' + ch.rhythm +
+        ' | slots ' + ch.slotsText,
+      chosen_rank: String(ch.rank),
+      elapsed_sec: String(ch.elapsedSec),
+      ts: new Date().toISOString()
+    };
+  }
+
+  function buildRecipePayload(ch) {
+    var slotArr = [];
+    for (var i = 0; i < ch.slots.length; i++) {
+      var v = ch.slots[i];
+      slotArr.push({
+        s: slotId(i),
+        block: Math.floor(i / SLOTS_PER_BLOCK) + 1,
+        cut: v == null ? null : v + 1,
+        role: v == null ? null : roleOf(v).name
+      });
+    }
+    return {
+      schema_version: 'v3.0',
+      cut_count: ch.cutCount,
       purpose: ch.purposeName,
       purpose_id: ch.purposeId,
       industry: ch.industryName,
-      seq_selected: {
+      order: ch.order.map(function (x) { return x + 1; }).join('>'),
+      rhythm: ch.rhythm,
+      slots_compact: ch.slotsText,
+      array_label: ch.arrayLabel,
+      array_selected: {
+        label: ch.arrayLabel,
         rank: ch.rank,
-        order: ch.perm.map(function (x) { return x + 1; }).join('>'),
-        roles: ch.roles
+        order: ch.order.map(function (x) { return x + 1; }).join('>'),
+        rhythm: ch.rhythm,
+        counts: ch.counts,
+        slots: slotArr,
+        empty_slots: ch.slots.filter(function (v) { return v == null; }).length
       },
-      seq_top3: ch.seqTop3.map(function (t) {
-        return { rank: t.rank, order: t.perm.map(function (x) { return x + 1; }).join('>'), explore: t.explore };
+      cut_roles: ch.cutRoles,
+      array_cards: ch.cards.map(function (c) {
+        return {
+          rank: c.rank, label: c.label,
+          order: c.order.map(function (x) { return x + 1; }).join('>'),
+          rhythm: c.rhythm, slots: c.slots.map(function (v) { return v == null ? null : v + 1; }),
+          reasons: c.reasons
+        };
       }),
-      voice_selected: ch.voice,
-      visual_selected: ch.visual,
-      voice_top3: ch.voiceTop3,
-      visual_top3: ch.visTop3
+      cards_source: ch.cardsFrom,
+      prod_default: { voice: ch.voice, visual: ch.visual },
+      elapsed_sec: ch.elapsedSec,
+      session_id: ch.id
     };
   }
 
   /* ============================================================
-     16. 4단계 — 확정 화면 · 복사
+     14. 4단계 — 확정 화면 · 복사
      ============================================================ */
   function copySummary(ch) {
     var lines = [];
-    lines.push('[OrderCut] 영상 레시피 확정');
+    lines.push('[OrderCut] 배열 확정 — ' + ch.arrayLabel);
     lines.push('목적: ' + ch.purposeName + (ch.industryName ? ' · 업종: ' + ch.industryName : ' · 업종 미선택'));
-    lines.push('컷 순서: ' + orderText(ch.perm));
-    ch.perm.forEach(function (slot, i) {
-      lines.push('  ' + (i + 1) + ') ' + (slot + 1) + '번 컷 · ' + ch.roles[i]);
+    lines.push('컷 ' + ch.cutCount + '개 · 리듬 ' + ch.rhythm + ' · 여백 ' +
+      ch.slots.filter(function (v) { return v == null; }).length + '칸');
+    lines.push('');
+    lines.push('[12슬롯 배치]');
+    for (var b = 0; b < BLOCKS; b++) {
+      var row = [];
+      for (var k = 0; k < SLOTS_PER_BLOCK; k++) {
+        var gi = b * SLOTS_PER_BLOCK + k;
+        var v = ch.slots[gi];
+        row.push(slotId(gi) + ' ' + (v == null ? '여백' : (v + 1) + '번·' + roleOf(v).short));
+      }
+      lines.push('블록 ' + (b + 1) + ': ' + row.join(' / '));
+    }
+    lines.push('');
+    lines.push('컷 순서: ' + ch.order.map(function (x) { return (x + 1) + '번 컷'; }).join(' → '));
+    ch.order.forEach(function (ci, i) {
+      lines.push('  ' + (i + 1) + ') ' + (ci + 1) + '번 컷 · ' + roleOf(ci).name);
     });
     lines.push('');
-    lines.push('[음성]');
-    lines.push('화자: ' + lbl(VOICE_SPEC, 'persona', ch.voice.voice_persona));
-    lines.push('첫 3초: ' + lbl(VOICE_SPEC, 'hook', ch.voice.voice_hook));
-    lines.push('속도·호흡: ' + lbl(VOICE_SPEC, 'tempo', ch.voice.voice_tempo));
-    lines.push('배경음: ' + lbl(VOICE_SPEC, 'bgm', ch.voice.voice_bgm));
-    lines.push('');
-    lines.push('[영상]');
+    lines.push('[제작 기본 세팅]');
+    lines.push('화자: ' + lbl(VOICE_SPEC, 'persona', ch.voice.voice_persona) + ' · ' + lbl(VOICE_SPEC, 'tempo', ch.voice.voice_tempo));
+    lines.push('첫 3초: ' + lbl(VOICE_SPEC, 'hook', ch.voice.voice_hook) + ' · 배경음: ' + lbl(VOICE_SPEC, 'bgm', ch.voice.voice_bgm));
     lines.push('자막: ' + lbl(VIS_SPEC, 'subtitle', ch.visual.vis_subtitle));
-    lines.push('화면 배치: ' + lbl(VIS_SPEC, 'layout', ch.visual.vis_layout));
-    lines.push('컷 안 움직임: ' + lbl(VIS_SPEC, 'motion', ch.visual.vis_motion));
-    lines.push('컷 전환: ' + lbl(VIS_SPEC, 'rhythm', ch.visual.vis_rhythm));
-    lines.push('');
+    lines.push('화면: ' + lbl(VIS_SPEC, 'layout', ch.visual.vis_layout) + ' · ' +
+      lbl(VIS_SPEC, 'motion', ch.visual.vis_motion) + ' · ' + lbl(VIS_SPEC, 'rhythm', ch.visual.vis_rhythm));
     lines.push('규격: 1080×1920 · 30fps · 음량 -14 LUFS / True Peak -1.0 dBTP');
-    lines.push('추천 ' + ch.rank + '순위 채택 · 선택 ' + ch.elapsedSec + '초');
     lines.push('세션: ' + ch.id);
     return lines.join('\n');
   }
@@ -1043,16 +1253,24 @@
   function renderDone() {
     var ch = state.chosen;
     el.doneSub.textContent = ch.purposeName + (ch.industryName ? ' · ' + ch.industryName : '') +
-      ' · 추천 ' + ch.rank + '순위 채택 · 선택 ' + ch.elapsedSec + '초';
-    el.orderNums.textContent = ch.perm.map(function (x) { return x + 1; }).join(' → ');
-    el.finalStrip.innerHTML = stripHTML(ch.perm, ch.roles.map(function (n, i) {
-      return { name: n, short: ch.shorts[i] };
-    }));
-    el.finalRoles.innerHTML = ch.perm.map(function (slot, i) {
-      return '<li><span class="fn">' + (i + 1) + '</span>' +
-        '<span class="fr">' + ch.roles[i] + '</span>' +
-        '<span class="fs">' + (slot + 1) + '번 컷</span></li>';
-    }).join('');
+      ' · ' + ch.cutCount + '컷 · ' + ch.arrayLabel;
+    el.orderNums.textContent = orderText({ slots: ch.slots });
+    el.finalBoard.innerHTML = cellsHTML(ch.slots, true);
+    el.finalRoles.innerHTML = (function () {
+      var html = '';
+      for (var i = 0; i < ch.slots.length; i++) {
+        var v = ch.slots[i];
+        if (v == null) {
+          html += '<li class="blank"><span class="fn">' + slotId(i) + '</span>' +
+            '<span class="fr">여백</span><span class="fs">비워 둠</span></li>';
+        } else {
+          html += '<li><span class="fn">' + slotId(i) + '</span>' +
+            '<span class="fr">' + esc(roleOf(v).name) + '</span>' +
+            '<span class="fs">' + (v + 1) + '번 컷</span></li>';
+        }
+      }
+      return html;
+    })();
     el.voiceTable.innerHTML =
       '<div><dt>화자</dt><dd>' + esc(lbl(VOICE_SPEC, 'persona', ch.voice.voice_persona)) + '</dd></div>' +
       '<div><dt>첫 3초</dt><dd>' + esc(lbl(VOICE_SPEC, 'hook', ch.voice.voice_hook)) + '</dd></div>' +
@@ -1064,6 +1282,7 @@
       '<div><dt>컷 안 움직임</dt><dd>' + esc(lbl(VIS_SPEC, 'motion', ch.visual.vis_motion)) + '</dd></div>' +
       '<div><dt>컷 전환</dt><dd>' + esc(lbl(VIS_SPEC, 'rhythm', ch.visual.vis_rhythm)) + '</dd></div>';
     el.copyText.textContent = copySummary(ch);
+    el.prodBox.open = false;
   }
 
   function showStep(n) {
@@ -1075,7 +1294,7 @@
   }
 
   /* ============================================================
-     17. 전송
+     15. 전송 (비공개 Google Form — config.js 엔트리 그대로 사용)
      ============================================================ */
   function formReady() {
     var f = window.ORDERCUT_FORM;
@@ -1126,21 +1345,25 @@
   }
 
   /* ============================================================
-     18. 성과 기록 탭
+     16. 성과 기록 탭
      ============================================================ */
+  function sessionLabel(s) {
+    var name = s.purposeName || s.catName || '';
+    var order = (s.order || s.perm || []).map(function (p) { return p + 1; }).join('→');
+    return fmtTime(s.ts) + ' · ' + String(name).split(' ')[0] + ' · ' + order;
+  }
+
   function sessionOptions() {
     var sessions = lsGet(K_SESSIONS, []);
     el.sessionPick.innerHTML = '';
     var none = document.createElement('option');
     none.value = '';
-    none.textContent = sessions.length ? '선택 안 함 (직접 입력)' : '아직 확정한 레시피가 없습니다';
+    none.textContent = sessions.length ? '선택 안 함 (직접 입력)' : '아직 확정한 배열이 없습니다';
     el.sessionPick.appendChild(none);
     sessions.forEach(function (s) {
       var o = document.createElement('option');
       o.value = s.id;
-      var name = s.purposeName || s.catName || '';
-      o.textContent = fmtTime(s.ts) + ' · ' + String(name).split(' ')[0] + ' · ' +
-        s.perm.map(function (p) { return p + 1; }).join('→');
+      o.textContent = sessionLabel(s);
       el.sessionPick.appendChild(o);
     });
   }
@@ -1151,13 +1374,14 @@
       el.perfList.innerHTML = '<p class="perf-empty">아직 기록이 없습니다. 게시한 영상의 성과를 남기면 여기에 쌓입니다.</p>';
       return;
     }
+    var sessions = lsGet(K_SESSIONS, []);
     el.perfList.innerHTML = list.map(function (p) {
       var url = /^https?:\/\//.test(p.youtube_url || '') ? p.youtube_url : '';
-      var sessions = lsGet(K_SESSIONS, []);
       var found = null;
       for (var i = 0; i < sessions.length; i++) if (sessions[i].id === p.session_id) found = sessions[i];
       var recipe = found && found.voice && found.visual
-        ? '<br><span style="color:#6b727a">' + esc(voiceShort(found.voice)) + ' / ' + esc(lbl(VIS_SPEC, 'layout', found.visual.vis_layout)) + ' · ' + esc(lbl(VIS_SPEC, 'rhythm', found.visual.vis_rhythm)) + '</span>'
+        ? '<br><span style="color:#6b727a">' + esc(lbl(VOICE_SPEC, 'tempo', found.voice.voice_tempo)) + ' / ' +
+          esc(lbl(VIS_SPEC, 'layout', found.visual.vis_layout)) + ' · ' + esc(lbl(VIS_SPEC, 'rhythm', found.visual.vis_rhythm)) + '</span>'
         : '';
       return '<div class="perf-item">' +
         '<div class="perf-top"><span class="tag">' + esc(p.reaction || '기록') + '</span>' +
@@ -1208,8 +1432,8 @@
       youtube_url: yt,
       tiktok_url: tt,
       reaction: state.reaction,
-      category: found ? found.purposeName || found.catName : '',
-      chosen_order: found ? found.perm.map(function (p) { return p + 1; }).join('>') : '',
+      category: found ? (found.purposeName || found.catName) : '',
+      chosen_order: found ? (found.order || found.perm || []).map(function (p) { return p + 1; }).join('>') : '',
       chosen_rank: found ? found.rank : ''
     };
 
@@ -1233,7 +1457,7 @@
       el.perfMsg.hidden = false;
       el.perfMsg.className = 'form-msg ' + (sent ? 'ok' : 'info');
       el.perfMsg.textContent = sent
-        ? '기록을 보냈습니다. 다음 레시피를 맞추는 데 쓰입니다.'
+        ? '기록을 보냈습니다. 다음 배열을 맞추는 데 쓰입니다.'
         : '이 기기에 기록했습니다. 전송 설정이 켜지면 함께 보내집니다.';
     });
 
@@ -1245,11 +1469,11 @@
     var chips = el.reactionChips.querySelectorAll('.chip');
     for (var k = 0; k < chips.length; k++) chips[k].setAttribute('aria-checked', 'false');
     el.sessionManual.value = '';
-    el.perfMsg.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    try { el.perfMsg.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (err) {}
   }
 
   /* ============================================================
-     19. 내보내기
+     17. 내보내기
      ============================================================ */
   function download(name, text, mime) {
     var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
@@ -1273,8 +1497,7 @@
     var byId = {};
     sessions.forEach(function (s) { byId[s.id] = s; });
     var head = ['기록시각', '세션ID', '채널', '유튜브주소', '틱톡주소', '반응', '목적', '업종', '배열',
-      'voice_persona', 'voice_hook', 'voice_tempo', 'voice_bgm',
-      'vis_subtitle', 'vis_layout', 'vis_motion', 'vis_rhythm'];
+      '컷수', '리듬', '슬롯', 'voice_persona', 'voice_tempo', 'vis_subtitle', 'vis_layout', 'vis_rhythm'];
     var rows = [head.join(',')];
     list.forEach(function (p) {
       var s = byId[p.session_id] || {};
@@ -1282,8 +1505,8 @@
       rows.push([
         new Date(p.ts).toISOString(), p.session_id, p.channel, p.youtube_url, p.tiktok_url, p.reaction,
         p.category, s.industryName || '', p.chosen_order,
-        v.voice_persona || '', v.voice_hook || '', v.voice_tempo || '', v.voice_bgm || '',
-        z.vis_subtitle || '', z.vis_layout || '', z.vis_motion || '', z.vis_rhythm || ''
+        s.cutCount || '', s.rhythm || '', s.slotsText || '',
+        v.voice_persona || '', v.voice_tempo || '', z.vis_subtitle || '', z.vis_layout || '', z.vis_rhythm || ''
       ].map(csvCell).join(','));
     });
     download('ordercut-성과기록-' + new Date().toISOString().slice(0, 10) + '.csv',
@@ -1294,7 +1517,7 @@
   function exportJson() {
     var data = {
       app: 'OrderCut',
-      schema_version: 'v2.0',
+      schema_version: 'v3.0',
       exported_at: new Date().toISOString(),
       sessions: lsGet(K_SESSIONS, []),
       performances: lsGet(K_PERF, []),
@@ -1306,7 +1529,7 @@
   }
 
   /* ============================================================
-     20. 탭 · 설치
+     18. 탭 · 설치
      ============================================================ */
   function switchTab(name) {
     var isOrder = name === 'order';
@@ -1343,7 +1566,7 @@
   });
 
   /* ============================================================
-     21. 이벤트
+     19. 이벤트
      ============================================================ */
   el.toStep2.addEventListener('click', function () {
     if (!state.purposeId) return;
@@ -1353,31 +1576,18 @@
   });
   el.backTo1.addEventListener('click', function () { showStep(1); scrollTop(); });
   el.backTo2.addEventListener('click', function () {
-    if (state.chosenVoice || state.chosenVis) {
-      state.chosenVoice = null;
-      state.chosenVis = null;
-      state.voiceTop3 = null;
-      state.visTop3 = null;
-      el.axisVoice.hidden = true;
-      el.axisVis.hidden = true;
-      el.confirmCard.hidden = true;
-      el.seqPicked.hidden = true;
-      el.voicePicked.hidden = true;
-      el.voiceState.textContent = '대기';
-      el.visState.textContent = '대기';
-      el.seqState.textContent = state.chosenSeq ? '선택 완료' : '고르는 중';
-      updateAxisBar();
-      if (state.chosenSeq) renderSeq();
-    }
+    state.cards = [];
+    state.pickIdx = -1;
+    axisToken++;
     showStep(2);
     scrollTop();
   });
   el.sampleBtn.addEventListener('click', fillSamples);
+  el.addCut.addEventListener('click', addCut);
   el.toResult.addEventListener('click', function () {
     if (el.toResult.disabled) return;
     startStep3();
   });
-  el.confirmBtn.addEventListener('click', confirmRecipe);
 
   el.copyBtn.addEventListener('click', function () {
     var text = el.copyText.textContent;
@@ -1398,10 +1608,11 @@
   }
 
   el.newVideo.addEventListener('click', function () {
-    state.cuts = [null, null, null, null, null];
-    state.seqTop3 = null; state.voiceTop3 = null; state.visTop3 = null;
-    state.chosenSeq = null; state.chosenVoice = null; state.chosenVis = null;
+    state.cuts = emptyCuts(DEFAULT_CUTS);
+    state.cards = [];
+    state.pickIdx = -1;
     state.chosen = null;
+    state.cardsFrom = '';
     renderCutGrid(false);
     showStep(1);
     scrollTop();
@@ -1436,7 +1647,7 @@
   el.exportJson.addEventListener('click', exportJson);
 
   /* ============================================================
-     22. 시작
+     20. 시작
      ============================================================ */
   renderPurposes();
   renderIndustries();
@@ -1452,11 +1663,15 @@
     });
   }
 
-  /* 검증용 훅 (채점 함수는 서버에만 있으므로 여기에 없습니다) */
+  /* 검증용 훅 (채점 함수·가중치는 서버에만 있으므로 여기에 없습니다) */
   window.__oc = {
-    state: state, PURPOSES: PURPOSES, INDUSTRIES: INDUSTRIES, VOICE_SPEC: VOICE_SPEC, VIS_SPEC: VIS_SPEC,
-    askRecommend: askRecommend, apiBase: apiBase, biasPayload: biasPayload,
-    fillSamples: fillSamples, confirmRecipe: confirmRecipe, buildRecipePayload: buildRecipePayload,
-    showStep: showStep, formReady: formReady, copySummary: copySummary
+    state: state, PURPOSES: PURPOSES, INDUSTRIES: INDUSTRIES,
+    VOICE_SPEC: VOICE_SPEC, VIS_SPEC: VIS_SPEC, DEFAULT_PROD: DEFAULT_PROD,
+    MIN_CUTS: MIN_CUTS, MAX_CUTS: MAX_CUTS,
+    addCut: addCut, removeCut: removeCut, fillSamples: fillSamples,
+    startStep3: startStep3, pickCard: pickCard, confirmArray: confirmArray,
+    buildLocalCards: buildLocalCards, buildRecipePayload: buildRecipePayload,
+    buildConfirmLog: buildConfirmLog, copySummary: copySummary,
+    showStep: showStep, formReady: formReady, apiBase: apiBase, askSeq: askSeq
   };
 })();

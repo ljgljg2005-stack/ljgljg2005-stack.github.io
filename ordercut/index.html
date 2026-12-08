@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>OrderCut · 숏폼 3축 레시피</title>
-<meta name="description" content="내 가게·상품 영상의 5컷 순서에 음성·영상 연출까지 목적에 맞춰 TOP 3씩 골라 드립니다. 게시 3일 뒤 성과로 다음 레시피가 더 정확해집니다.">
+<title>OrderCut · 배열오더컷 (12슬롯)</title>
+<meta name="description" content="내 가게·상품 영상을 4블록 × 3슬롯 = 12슬롯에 배치한 3가지 배열로 골라 드립니다. 컷은 4~12개까지, 사진과 동영상 모두. 게시 3일 뒤 성과로 다음 배열이 더 정확해집니다.">
 <meta name="theme-color" content="#F6F5F1">
 <link rel="canonical" href="https://ljgljg2005-stack.github.io/ordercut/">
 <link rel="manifest" href="/ordercut/manifest.webmanifest">
@@ -14,14 +14,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="application-name" content="OrderCut">
-<meta property="og:title" content="OrderCut · 숏폼 3축 레시피">
-<meta property="og:description" content="5컷 순서 120가지에 음성·영상 조합까지. 목적에 맞는 TOP 3를 골라 드리고, 게시 3일 뒤 성과로 다음 레시피를 맞춥니다.">
+<meta property="og:title" content="OrderCut · 배열오더컷 (12슬롯)">
+<meta property="og:description" content="컷 4~12개를 4블록 × 3슬롯 12칸에 배치한 배열 3가지. 목적에 맞는 안을 골라 확정하면 촬영·편집 지시서로 바로 씁니다.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ljgljg2005-stack.github.io/ordercut/">
 <meta property="og:locale" content="ko_KR">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23121519'/%3E%3Cg fill='%23FF6A2B'%3E%3Crect x='7' y='13' width='3' height='11' rx='1.5'/%3E%3Crect x='12' y='10' width='3' height='14' rx='1.5'/%3E%3Crect x='17' y='12' width='3' height='12' rx='1.5'/%3E%3Crect x='22' y='15' width='3' height='9' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="stylesheet" href="/ordercut/styles.css?v=2.1.3">
-<script src="/ordercut/config.js?v=2.1.3"></script>
+<link rel="stylesheet" href="/ordercut/styles.css?v=3.0.0">
+<script src="/ordercut/config.js?v=3.0.0"></script>
 </head>
 <body>
 
@@ -35,7 +35,7 @@
         <rect x="17" y="12" width="3" height="12" rx="1.5" fill="#FFB24D"/>
         <rect x="22" y="15" width="3" height="9" rx="1.5" fill="#FFD08A"/>
       </svg>
-      <span class="brand-txt"><b>OrderCut</b><i>숏폼 3축 레시피</i></span>
+      <span class="brand-txt"><b>OrderCut</b><i>배열오더컷 · 12슬롯</i></span>
     </a>
     <button id="installBtn" class="btn-install" hidden>홈 화면에 추가</button>
   </div>
@@ -43,13 +43,13 @@
 
 <main class="wrap" id="main">
 
-  <!-- ===== 레시피 잡기 ===== -->
+  <!-- ===== 배열 잡기 ===== -->
   <section class="view" id="view-order">
 
     <div class="hero" id="hero">
-      <p class="eyebrow">숏폼 3축 레시피</p>
-      <h1>내 가게 영상,<br><em>순서·음성·영상</em>을 한 번에</h1>
-      <p class="lede">사진 5장을 넣으면 <b>배열 120가지</b>에 음성·영상 조합까지, 목적에 맞춰 <b>각각 TOP 3</b>로 골라 드립니다. 게시하고 3일 뒤 성과를 남기면 다음 레시피가 더 정확해집니다.</p>
+      <p class="eyebrow">배열오더컷 · 12슬롯</p>
+      <h1>내 가게 영상,<br><em>어떤 순서로</em> 붙일까</h1>
+      <p class="lede">컷 <b>4~12개</b>를 올리면 <b>4블록 × 3슬롯 = 12슬롯</b>에 배치한 <b>배열 3가지</b>를 보여 드립니다. 마음에 드는 안 하나를 고르면 촬영·편집 지시서가 됩니다. 게시하고 3일 뒤 성과를 남기면 다음 배열이 더 정확해집니다.</p>
     </div>
 
     <!-- step 1 -->
@@ -58,18 +58,18 @@
         <span class="step-n">1</span>
         <div>
           <h2>어떤 목적의 영상인가요?</h2>
-          <p>목적을 고르면 그 목적에 맞춰 배열·음성·영상을 채점합니다.</p>
+          <p>목적을 고르면 그 목적에 맞춰 배열 3가지를 만듭니다.</p>
         </div>
       </div>
       <div class="purpose-list" id="purposeList" role="radiogroup" aria-label="영상 목적"></div>
 
       <div class="ind-tag">
-        <p class="ind-h"><b>참고 업종</b> <span>선택 사항 — 고르면 5컷 역할 이름이 그 업종에 맞게 바뀝니다.</span></p>
+        <p class="ind-h"><b>참고 업종</b> <span>선택 사항 — 고르면 컷 역할 이름이 그 업종에 맞게 바뀝니다.</span></p>
         <div class="tag-row" id="indChips" role="radiogroup" aria-label="참고 업종"></div>
       </div>
 
       <p class="pick-summary" id="pickSummary"></p>
-      <button class="btn primary wide" id="toStep2" disabled>다음 · 5컷 올리기</button>
+      <button class="btn primary wide" id="toStep2" disabled>다음 · 컷 올리기</button>
     </section>
 
     <!-- step 2 -->
@@ -77,18 +77,25 @@
       <div class="step-h">
         <span class="step-n">2</span>
         <div>
-          <h2>5컷을 올려 주세요</h2>
-          <p>사진은 이 기기 안에서만 쓰이고, 서버로 보내지 않습니다.</p>
+          <h2>컷을 올려 주세요</h2>
+          <p>사진도 동영상도 됩니다. 동영상은 첫 장면을 이 기기에서 꺼내 씁니다.</p>
         </div>
       </div>
 
+      <div class="cut-tools">
+        <span class="cut-count"><b id="cutCount">5</b>컷</span>
+        <span class="cut-rule">최소 4컷 · 최대 12컷</span>
+      </div>
+
       <div class="cut-grid" id="cutGrid"></div>
+
+      <button class="btn add-cut" id="addCut" type="button">+ 컷 추가 (최대 12컷)</button>
 
       <p class="hint-line" id="roleHint"></p>
 
       <div class="row-btns">
         <button class="btn ghost" id="sampleBtn" type="button">예시 컷으로 채우기</button>
-        <button class="btn primary" id="toResult" type="button" disabled>레시피 3축 고르기</button>
+        <button class="btn primary" id="toResult" type="button" disabled>배열 3가지 보기</button>
       </div>
       <button class="btn link" id="backTo1" type="button">← 목적 다시 고르기</button>
     </section>
@@ -98,60 +105,14 @@
       <div class="step-h bare">
         <span class="step-n">3</span>
         <div>
-          <h2>레시피 3축 고르기</h2>
-          <p id="resSub">배열 → 음성 → 영상 순서로 하나씩 고르면 됩니다.</p>
+          <h2>배열 3가지 중 하나를 고르세요</h2>
+          <p id="resSub">4블록 × 3슬롯(S01~S12)에 컷을 배치한 3가지 안입니다.</p>
         </div>
       </div>
 
-      <div class="axis-bar" id="axisBar">
-        <span class="ab on" data-k="seq">① 배열</span>
-        <span class="ab" data-k="voice">② 음성</span>
-        <span class="ab" data-k="vis">③ 영상</span>
-      </div>
+      <div class="legend" id="flowLegend"></div>
 
-      <section class="axis" id="axisSeq">
-        <div class="axis-h">
-          <span class="axis-n">①</span>
-          <div><b>배열</b><p>5컷 순서 · 120가지</p></div>
-          <span class="axis-state" id="seqState">고르는 중</span>
-        </div>
-        <p class="axis-sub" id="seqSub">5컷을 120가지로 조합해 비교했습니다.</p>
-        <div id="seqList" class="res-list"></div>
-      </section>
-
-      <section class="axis" id="axisVoice" hidden>
-        <div class="recap" id="seqPicked" hidden></div>
-        <div class="axis-h">
-          <span class="axis-n">②</span>
-          <div><b>음성</b><p>화자 · 첫 3초 · 속도 · 배경음</p></div>
-          <span class="axis-state" id="voiceState">대기</span>
-        </div>
-        <p class="axis-sub" id="voiceSub"></p>
-        <div id="voiceList" class="res-list"></div>
-      </section>
-
-      <section class="axis" id="axisVis" hidden>
-        <div class="recap" id="voicePicked" hidden></div>
-        <div class="axis-h">
-          <span class="axis-n">③</span>
-          <div><b>영상</b><p>자막 · 배치 · 움직임 · 전환</p></div>
-          <span class="axis-state" id="visState">대기</span>
-        </div>
-        <p class="axis-sub" id="visSub"></p>
-        <div id="visList" class="res-list"></div>
-      </section>
-
-      <section class="card confirm" id="confirmCard" hidden>
-        <div class="step-h">
-          <span class="step-n">확인</span>
-          <div>
-            <h2>이 레시피로 확정할까요?</h2>
-            <p>배열·음성·영상을 한 번 더 확인하세요.</p>
-          </div>
-        </div>
-        <ul class="confirm-list" id="confirmSum"></ul>
-        <button class="btn primary wide" id="confirmBtn" type="button">이 레시피로 확정</button>
-      </section>
+      <div id="seqList" class="res-list"></div>
 
       <button class="btn link" id="backTo2" type="button">← 컷 다시 고르기</button>
     </section>
@@ -161,10 +122,10 @@
       <div class="done-mark" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
-      <h2>레시피를 확정했습니다</h2>
+      <h2>배열을 확정했습니다</h2>
       <p class="done-sub" id="doneSub"></p>
 
-      <div class="final-strip" id="finalStrip"></div>
+      <div class="final-board" id="finalBoard"></div>
 
       <div class="order-line">
         <span class="ol-label">컷 번호 순서</span>
@@ -173,26 +134,30 @@
 
       <ol class="final-roles" id="finalRoles"></ol>
 
-      <div class="recipe-tables">
-        <section class="recipe-block">
-          <h3><span class="rb-n">②</span> 음성</h3>
-          <dl class="attrs" id="voiceTable"></dl>
-        </section>
-        <section class="recipe-block">
-          <h3><span class="rb-n">③</span> 영상</h3>
-          <dl class="attrs" id="visTable"></dl>
-        </section>
-      </div>
+      <details class="prod" id="prodBox">
+        <summary>제작 기본 세팅 보기 <span>(참고 · 그대로 써도 됩니다)</span></summary>
+        <div class="recipe-tables">
+          <section class="recipe-block">
+            <h3><span class="rb-n">음성</span> 읽기</h3>
+            <dl class="attrs" id="voiceTable"></dl>
+          </section>
+          <section class="recipe-block">
+            <h3><span class="rb-n">영상</span> 화면</h3>
+            <dl class="attrs" id="visTable"></dl>
+          </section>
+        </div>
+        <p class="prod-note">자막은 안전영역(좌우 5% · 하단 12%) 안에 두고, 한 줄은 12자 안팎으로 짧게 끊으세요.</p>
+      </details>
 
       <p class="spec-line">규격 1080×1920 · 30fps · 음량 -14 LUFS / True Peak -1.0 dBTP</p>
 
       <div class="copy-box">
         <p class="copy-label">촬영·편집할 때 그대로 쓰세요</p>
         <pre id="copyText"></pre>
-        <button class="btn primary wide" id="copyBtn" type="button">레시피 복사하기</button>
+        <button class="btn primary wide" id="copyBtn" type="button">배열 지시서 복사하기</button>
       </div>
 
-      <p class="done-note">게시하고 <b>3일 뒤</b> 아래 <b>‘3일 뒤 성과 기록’</b>에서 유튜브 쇼츠 주소와 반응을 남겨 주세요. 그 기록으로 다음 레시피가 더 정확해집니다.</p>
+      <p class="done-note">게시하고 <b>3일 뒤</b> 아래 <b>‘3일 뒤 성과 기록’</b>에서 유튜브 쇼츠 주소와 반응을 남겨 주세요. 그 기록으로 다음 배열이 더 정확해집니다.</p>
 
       <div class="row-btns">
         <button class="btn ghost" id="newVideo" type="button">새 영상 시작</button>
@@ -207,7 +172,7 @@
     <div class="hero small">
       <p class="eyebrow">D+3 성과 기록</p>
       <h1>3일 뒤 성과를<br>남겨 주세요</h1>
-      <p class="lede">어떤 조합이 실제로 잘 됐는지 쌓이면, 다음 영상의 레시피가 점점 더 정확해집니다. 30초면 끝납니다.</p>
+      <p class="lede">어떤 배열이 실제로 잘 됐는지 쌓이면, 다음 영상의 배열이 점점 더 정확해집니다. 30초면 끝납니다.</p>
     </div>
 
     <form class="card step" id="perfForm" novalidate>
@@ -268,7 +233,7 @@
 <nav class="tabbar" role="tablist" aria-label="화면 전환">
   <button class="tab active" data-tab="order" role="tab" aria-selected="true">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="4" height="10" rx="1.4"/><rect x="8.5" y="4" width="4" height="13" rx="1.4"/><rect x="14" y="6" width="4" height="11" rx="1.4"/><rect x="19" y="9" width="2.4" height="8" rx="1.2"/></svg>
-    <span>레시피 잡기</span>
+    <span>배열 잡기</span>
   </button>
   <button class="tab" data-tab="perf" role="tab" aria-selected="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="7" y="12" width="3" height="5" rx="1"/><rect x="12" y="8" width="3" height="9" rx="1"/><rect x="17" y="10" width="3" height="7" rx="1"/></svg>
@@ -278,6 +243,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/ordercut/app.js?v=2.1.3"></script>
+<script src="/ordercut/app.js?v=3.0.0"></script>
 </body>
 </html>

@@ -1,15 +1,16 @@
 /* OrderCut 서비스워커 — 범위: /ordercut/ */
-const VERSION = 'ordercut-v2.1.3-2026-12-07';
+const VERSION = 'ordercut-v3.0.0-2026-12-09';
 const SCOPE = '/ordercut/';
 const SHELL = [
   SCOPE,
   SCOPE + 'index.html',
-  SCOPE + 'styles.css?v=2.1.3',
-  SCOPE + 'app.js?v=2.1.3',
-  SCOPE + 'config.js?v=2.1.3',
+  SCOPE + 'styles.css?v=3.0.0',
+  SCOPE + 'app.js?v=3.0.0',
+  SCOPE + 'config.js?v=3.0.0',
   SCOPE + 'manifest.webmanifest',
   SCOPE + 'icons/icon-192.png',
-  SCOPE + 'icons/icon-512.png'
+  SCOPE + 'icons/icon-512.png',
+  SCOPE + 'icons/icon-maskable-512.png'
 ];
 
 self.addEventListener('install', (event) => {

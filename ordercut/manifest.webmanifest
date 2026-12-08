@@ -1,7 +1,7 @@
 {
-  "name": "OrderCut · 숏폼 3축 레시피",
+  "name": "OrderCut · 배열오더컷 (12슬롯)",
   "short_name": "OrderCut",
-  "description": "5컷 순서에 음성·영상 연출까지 목적에 맞춰 골라 주고, 3일 뒤 성과로 다음 레시피를 맞춰 주는 숏폼 제작 툴",
+  "description": "컷 4~12개를 4블록 × 3슬롯 12칸에 배치한 배열 3가지를 골라 주고, 3일 뒤 성과로 다음 배열을 맞춰 주는 숏폼 제작 툴",
   "lang": "ko-KR",
   "dir": "ltr",
   "start_url": "/ordercut/",
