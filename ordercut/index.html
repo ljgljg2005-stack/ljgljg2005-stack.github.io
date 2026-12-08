@@ -20,8 +20,8 @@
 <meta property="og:url" content="https://ljgljg2005-stack.github.io/ordercut/">
 <meta property="og:locale" content="ko_KR">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23121519'/%3E%3Cg fill='%23FF6A2B'%3E%3Crect x='7' y='13' width='3' height='11' rx='1.5'/%3E%3Crect x='12' y='10' width='3' height='14' rx='1.5'/%3E%3Crect x='17' y='12' width='3' height='12' rx='1.5'/%3E%3Crect x='22' y='15' width='3' height='9' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="stylesheet" href="/ordercut/styles.css?v=3.0.0">
-<script src="/ordercut/config.js?v=3.0.0"></script>
+<link rel="stylesheet" href="/ordercut/styles.css?v=3.1.0">
+<script src="/ordercut/config.js?v=3.1.0"></script>
 </head>
 <body>
 
@@ -42,6 +42,15 @@
 </header>
 
 <main class="wrap" id="main">
+
+  <!-- D+3 도래 안내 배너 -->
+  <div class="due-banner" id="dueBanner" hidden>
+    <button class="due-go" id="dueGo" type="button">
+      <span class="due-ico" aria-hidden="true">⏰</span>
+      <span class="due-txt">오늘 성과 기록할 영상 <b id="dueNum">0</b>건이 있어요 <i>→ 기록하기</i></span>
+    </button>
+    <button class="due-x" id="dueClose" type="button" aria-label="안내 닫기">✕</button>
+  </div>
 
   <!-- ===== 배열 잡기 ===== -->
   <section class="view" id="view-order">
@@ -114,6 +123,12 @@
 
       <div id="seqList" class="res-list"></div>
 
+      <div class="memo-box">
+        <label for="memoInput">영상 구분용 메모 <span class="opt">선택</span></label>
+        <input type="text" id="memoInput" maxlength="40" placeholder="예: 감자탕 훅테스트 · ○○식당 신메뉴">
+        <p class="memo-hint">3일 뒤 성과 기록에서 어떤 영상인지 헷갈리지 않게 한 줄 적어 두세요. 확정 기록과 ‘3일 뒤 성과 기록’ 목록에 함께 표시됩니다.</p>
+      </div>
+
       <button class="btn link" id="backTo2" type="button">← 컷 다시 고르기</button>
     </section>
 
@@ -124,6 +139,11 @@
       </div>
       <h2>배열을 확정했습니다</h2>
       <p class="done-sub" id="doneSub"></p>
+
+      <div class="memo-done">
+        <label for="memoDone">영상 메모 <span class="opt">선택 — 나중에 바꿔도 됩니다</span></label>
+        <input type="text" id="memoDone" maxlength="40" placeholder="예: 감자탕 훅테스트 · ○○식당 신메뉴">
+      </div>
 
       <div class="final-board" id="finalBoard"></div>
 
@@ -155,6 +175,18 @@
         <p class="copy-label">촬영·편집할 때 그대로 쓰세요</p>
         <pre id="copyText"></pre>
         <button class="btn primary wide" id="copyBtn" type="button">배열 지시서 복사하기</button>
+      </div>
+
+      <div class="d3-box">
+        <div class="d3-h"><b>3일 뒤 성과 기록</b><span class="d3-sid" id="d3Sid">OC-0000-XXXX</span></div>
+        <p class="d3-memo" id="d3Memo" hidden></p>
+        <a class="btn ghost wide" id="calBtn" href="#" target="_blank" rel="noopener">📅 3일 뒤 캘린더 알림 등록</a>
+        <div class="d3-link">
+          <input type="text" id="d3Link" readonly aria-label="3일 뒤 자동 기록 링크" value="">
+          <button class="btn ghost sm" id="copyD3" type="button">복사</button>
+        </div>
+        <button class="btn ghost wide pm" id="copyPickle" type="button">피클에게 전달할 문구 복사</button>
+        <p class="memo-hint">위 링크를 그대로 피클에게 넘기면, 3일 뒤 링크를 열어 조회수를 확인하고 바로 기록할 수 있습니다.</p>
       </div>
 
       <p class="done-note">게시하고 <b>3일 뒤</b> 아래 <b>‘3일 뒤 성과 기록’</b>에서 유튜브 쇼츠 주소와 반응을 남겨 주세요. 그 기록으로 다음 배열이 더 정확해집니다.</p>
@@ -238,11 +270,12 @@
   <button class="tab" data-tab="perf" role="tab" aria-selected="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="7" y="12" width="3" height="5" rx="1"/><rect x="12" y="8" width="3" height="9" rx="1"/><rect x="17" y="10" width="3" height="7" rx="1"/></svg>
     <span>3일 뒤 성과 기록</span>
+    <span class="tab-badge" id="perfBadge" hidden>0</span>
   </button>
 </nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/ordercut/app.js?v=3.0.0"></script>
+<script src="/ordercut/app.js?v=3.1.0"></script>
 </body>
 </html>

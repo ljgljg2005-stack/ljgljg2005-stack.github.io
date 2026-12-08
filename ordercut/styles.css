@@ -580,3 +580,79 @@ select{
   .cell .c-role{font-size:8.5px}
   .board-lg .c-role{font-size:9.5px}
 }
+
+/* ============================================================
+   v3.1 — 시차 알림(메모·D+3 배지·캘린더) · 피클 자동 수집
+   ============================================================ */
+
+/* ---------- 상단 D+3 도래 배너 ---------- */
+.due-banner{
+  display:flex;align-items:stretch;gap:4px;margin:10px 0 0;
+  background:#fff5f0;border:1px solid #ffd6c4;border-radius:14px;
+  box-shadow:0 2px 8px rgba(232,64,42,.06);
+}
+.due-go{
+  flex:1;display:flex;align-items:center;gap:9px;min-width:0;
+  background:none;border:none;padding:10px 4px 10px 12px;text-align:left;
+}
+.due-ico{font-size:16px;line-height:1;flex:none}
+.due-txt{font-size:12.5px;font-weight:700;color:var(--ink-2);line-height:1.4}
+.due-txt b{color:var(--accent);font-size:14px;font-weight:800}
+.due-txt i{font-style:normal;font-weight:800;color:var(--accent);white-space:nowrap}
+.due-x{
+  flex:none;width:36px;border:none;background:none;color:#b3a89b;
+  font-size:13px;font-weight:800;line-height:1;
+}
+
+/* ---------- 탭 배지 ---------- */
+.tab{position:relative}
+.tab-badge{
+  position:absolute;top:6px;left:50%;margin-left:5px;
+  min-width:16px;height:16px;padding:0 4px;border-radius:8px;
+  background:var(--accent);color:#fff;font-size:9.5px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;line-height:1;letter-spacing:0;
+  box-shadow:0 1px 4px rgba(232,64,42,.35);
+}
+
+/* ---------- 영상 구분 메모 ---------- */
+.memo-box,.memo-done{
+  margin-top:14px;background:#fff;border:1px solid var(--line);
+  border-radius:13px;padding:11px 12px;text-align:left;
+}
+.memo-done{margin-top:14px}
+.memo-box label,.memo-done label{
+  display:block;font-size:12px;font-weight:800;color:var(--ink-2);margin-bottom:6px;letter-spacing:-.01em;
+}
+.memo-box input,.memo-done input{
+  width:100%;height:42px;border:1px solid var(--line-2);border-radius:10px;background:#fff;
+  padding:0 11px;font:inherit;font-size:13.5px;color:var(--ink);
+}
+.memo-box input:focus,.memo-done input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(18,21,26,.06)}
+.memo-box input::placeholder,.memo-done input::placeholder{color:#b3ae9d;font-size:12.5px}
+.memo-hint{font-size:11px;color:var(--muted);line-height:1.55;margin-top:7px}
+
+/* ---------- 3일 뒤 성과 기록 박스 ---------- */
+.d3-box{
+  margin-top:14px;background:#fff;border:1px solid var(--line);
+  border-radius:13px;padding:12px;text-align:left;
+}
+.d3-h{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:6px}
+.d3-h b{font-size:12.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.d3-sid{
+  margin-left:auto;font-size:10.5px;font-weight:800;color:var(--ink-2);
+  background:var(--bg-2);border-radius:6px;padding:2px 7px;letter-spacing:0;
+}
+.d3-memo{font-size:12px;font-weight:800;color:var(--accent);margin:0 0 7px}
+.d3-box .btn.ghost.wide{height:42px;font-size:13px;margin-top:6px}
+.d3-box .btn.pm{height:38px;font-size:12px;margin-top:7px;color:var(--muted)}
+.d3-link{display:flex;gap:6px;margin-top:8px}
+.d3-link input{
+  flex:1;min-width:0;height:40px;border:1px solid var(--line-2);border-radius:9px;background:var(--bg);
+  padding:0 10px;font-size:11.5px;color:var(--ink-2);letter-spacing:-.01em;
+}
+.btn.sm{flex:none;height:40px;padding:0 13px;font-size:12px;border-radius:9px}
+
+@media (min-width:640px){
+  .due-txt{font-size:13px}
+  .memo-box input,.memo-done input{font-size:14px}
+}
