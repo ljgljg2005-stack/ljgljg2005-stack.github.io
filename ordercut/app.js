@@ -1,4 +1,4 @@
-/* OrderCut app v3.2.1 — 배열오더컷
+/* OrderCut app v3.2.2 — 배열오더컷
    · 가변 N컷(4~12) · 사진/동영상 업로드
    · 숏폼 주역 4블록 × 3슬롯 = 12슬롯(S01~S12)에 배치한 배열 3가지 중 1개 선택
    · 채점·가중치·수식은 이 파일에 없습니다. 5컷일 때는 비공개 백엔드(Apps Script)
@@ -21,7 +21,7 @@
     try { window.__ocErrors.push('promise: ' + String(e.reason)); } catch (_) {}
   });
 
-  var APP_VER = 'v3.2.1';
+  var APP_VER = 'v3.2.2';
   var SITE_URL = 'https://ljgljg2005-stack.github.io/ordercut/';
   var D3_MS = 72 * 60 * 60 * 1000;   /* 게시 3일(72시간) 뒤 성과 기록 */
 
@@ -1201,7 +1201,7 @@
     var chosen = {
       id: newSessionId(),
       ts: Date.now(),
-      schema: 'v3.2.1',
+      schema: 'v3.2.2',
       appVersion: APP_VER,
       memo: state.memo || '',
       consentD3: state.consent === true,
@@ -1287,7 +1287,7 @@
       });
     }
     return {
-      schema_version: 'v3.2.1',
+      schema_version: 'v3.2.2',
       app_version: APP_VER,
       session_id: ch.id,
       memo: ch.memo || '',
@@ -1652,7 +1652,7 @@
   function exportJson() {
     var data = {
       app: 'OrderCut',
-      schema_version: 'v3.2.1',
+      schema_version: 'v3.2.2',
       exported_at: new Date().toISOString(),
       sessions: lsGet(K_SESSIONS, []),
       performances: lsGet(K_PERF, []),

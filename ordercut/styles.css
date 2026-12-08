@@ -276,7 +276,7 @@ select{
   text-decoration:underline;text-underline-offset:2px;text-decoration-color:#dcd8cc;
 }
 .foot-link:active{color:var(--ink-2)}
-.back-order{text-align:left;padding-left:2px;margin-top:12px}
+.back-order{justify-content:flex-start;text-align:left;padding-left:6px;margin-top:12px}
 
 /* ---------- toast ---------- */
 .toast{
