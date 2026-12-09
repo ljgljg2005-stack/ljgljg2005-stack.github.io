@@ -21,7 +21,7 @@
     try { window.__ocvErrors.push('promise: ' + String(e.reason)); } catch (_) {}
   });
 
-  var APP_VER = 'v1.0.0';
+  var APP_VER = 'v1.0.1';
   var SCHEMA = 'voice-1.0.0';
   var PREVIEW_MS = 5000;
   var BASE_CPS = 5.5;              /* 1.0배속에서 1초에 읽는 글자 수(한국어 기준) */
@@ -104,7 +104,7 @@
       pitch: 0.86, rate: 1.06, confidence: 'verified',
       purpose: { visit: 5, sell: 7, proof: 7, trust: 5 },
       ind: { food: 0, beauty: 0, repair: 2, retail: 1, seller: 1 },
-      reason: '힘 있고 또렷한 발음이 상품의 장점을 또박또박 전합니다.'
+      reason: '힘 있고 또렷한 발음이 핵심을 또박또박 전합니다.'
     },
     {
       id: 'cand_f40_warm', provider: 'typecast', providerLabel: '타입캐스트', voiceId: 'cand_f40_warm_v1',
