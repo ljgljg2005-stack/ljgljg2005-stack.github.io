@@ -1,0 +1,145 @@
+/* ============================================================
+   OrderCut · 음성오더컷 — 확장 스타일 (상위 /ordercut/styles.css 위에)
+   v1.0.0
+   ============================================================ */
+
+/* 헤더 타이틀이 두 단어라 조금만 좁힘 */
+.brand-txt b{letter-spacing:-.045em}
+
+/* ---------- 1단계: 대본(재료) ---------- */
+.script-box{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.script-box > label{
+  display:flex;align-items:center;gap:4px;
+  font-size:12.5px;font-weight:800;color:var(--ink-2);margin-bottom:7px;letter-spacing:-.01em;
+}
+.script-box textarea{
+  width:100%;min-height:96px;border:1px solid var(--line-2);border-radius:11px;background:#fff;
+  padding:10px 12px;font:inherit;font-size:13.5px;line-height:1.6;color:var(--ink);letter-spacing:-.01em;
+  resize:vertical;
+}
+.script-box textarea::placeholder{color:#b3ae9d;font-size:12.5px;line-height:1.55}
+.script-box textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(18,21,26,.06)}
+.script-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px}
+.script-count{font-size:11px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.btn-script{
+  border:none;background:none;padding:2px 0;margin:0;
+  font-size:11.5px;font-weight:800;color:var(--accent);letter-spacing:-.01em;
+  text-decoration:underline;text-underline-offset:2px;
+}
+.btn-script:active{opacity:.7}
+
+.consent-host{margin-top:2px}
+
+/* ---------- 2단계: 목소리 카드 ---------- */
+.vcard{padding:14px 13px 13px}
+.vcard .res-head{gap:8px;margin-bottom:11px;align-items:center}
+.v-letter{
+  flex:none;font-size:11px;font-weight:800;letter-spacing:-.01em;
+  background:var(--bg-2);color:var(--ink-2);border-radius:999px;padding:2px 9px;
+}
+.vcard[aria-checked="true"] .v-letter{background:var(--ink);color:#fff}
+.v-persona{
+  min-width:0;font-size:14px;font-weight:800;letter-spacing:-.03em;line-height:1.35;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.vcard .pick-dot{margin-left:auto}
+
+.v-play-row{display:flex;align-items:center;gap:8px}
+.v-play{
+  flex:1;height:46px;font-size:14px;gap:7px;
+  border:1.5px solid var(--line-2);background:#fff;color:var(--ink-2);
+}
+.v-play .pl-ico{font-size:11px;line-height:1;color:var(--accent)}
+.v-play.on{background:var(--accent-soft);border-color:#f3c3b2;color:#a92c19}
+.v-play.on .pl-ico{color:#a92c19}
+
+.vwave{flex:none;display:flex;align-items:flex-end;justify-content:center;gap:2.5px;width:52px;height:26px}
+.vwave i{display:block;width:3px;height:6px;border-radius:2px;background:var(--line-2);transition:height .18s ease}
+.vwave i:nth-child(1){height:7px}
+.vwave i:nth-child(2){height:13px}
+.vwave i:nth-child(3){height:20px}
+.vwave i:nth-child(4){height:10px}
+.vwave i:nth-child(5){height:17px}
+.vwave i:nth-child(6){height:22px}
+.vwave i:nth-child(7){height:9px}
+.vwave i:nth-child(8){height:14px}
+.vcard.playing .vwave i{background:var(--accent-2);animation:vwave .9s ease-in-out infinite}
+.vcard.playing .vwave i:nth-child(2){animation-delay:.08s}
+.vcard.playing .vwave i:nth-child(3){animation-delay:.16s}
+.vcard.playing .vwave i:nth-child(4){animation-delay:.24s}
+.vcard.playing .vwave i:nth-child(5){animation-delay:.32s}
+.vcard.playing .vwave i:nth-child(6){animation-delay:.4s}
+.vcard.playing .vwave i:nth-child(7){animation-delay:.48s}
+.vcard.playing .vwave i:nth-child(8){animation-delay:.56s}
+@keyframes vwave{
+  0%,100%{height:6px}
+  50%{height:22px}
+}
+
+.ai-line{
+  display:flex;align-items:flex-start;gap:6px;margin-top:10px;padding:8px 10px;
+  background:#fff8f3;border-radius:10px;
+  font-size:11.5px;font-weight:700;color:var(--ink-2);line-height:1.45;letter-spacing:-.01em;
+}
+.ai-line b{
+  flex:none;font-size:9.5px;font-weight:800;letter-spacing:.02em;color:#a9552c;
+  background:#ffe9db;border-radius:5px;padding:2px 5px;margin-top:1px;white-space:nowrap;
+}
+.ai-line span{min-width:0}
+
+.vcard .reasons{margin-top:10px}
+.vcard .reasons li{font-size:12px}
+.vcard .btn.v-go{
+  width:100%;height:44px;margin-top:11px;font-size:14.5px;
+  background:#fff;border:1.5px solid var(--line-2);color:var(--ink-2);box-shadow:none;
+}
+.vcard .btn.v-go:active{background:var(--bg-2)}
+.vcard[aria-checked="true"]{box-shadow:0 0 0 2px var(--ink),var(--shadow);border-color:transparent}
+.vcard[aria-checked="true"] .btn.v-go{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 6px 16px rgba(18,21,26,.14)}
+
+#step2 .step-h{margin-bottom:12px}
+
+/* ---------- 3단계: 요약 ---------- */
+.vsum{
+  margin:16px 0 0;padding:2px 12px;background:var(--bg);border-radius:13px;text-align:left;
+}
+.vs-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.vs-row:last-child{border-bottom:none}
+.vs-k{flex:none;width:74px;font-size:11px;font-weight:800;color:var(--muted);line-height:1.7}
+.vs-v{flex:1;min-width:0;font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.6;letter-spacing:-.01em}
+.vs-meta{
+  margin:8px 2px 0;font-size:10.5px;color:#9a958a;line-height:1.5;
+  text-align:left;word-break:break-all;font-variant-numeric:tabular-nums;
+}
+
+.done .copy-box{margin-top:14px}
+.done .copy-box pre{max-height:250px}
+.done .copy-box .btn{background:var(--accent)}
+
+.jsonbox{
+  margin-top:12px;text-align:left;background:#fff;border:1px solid var(--line);
+  border-radius:13px;padding:0 12px;
+}
+.jsonbox summary{
+  display:flex;align-items:center;list-style:none;cursor:pointer;
+  padding:12px 2px;font-size:12px;font-weight:800;color:var(--ink-2);letter-spacing:-.01em;
+}
+.jsonbox summary::-webkit-details-marker{display:none}
+.jsonbox summary::after{content:"＋";margin-left:auto;font-weight:800;color:var(--muted);font-size:13px}
+.jsonbox[open] summary::after{content:"−"}
+.jsonbox pre{
+  margin:0 0 12px;font-family:"SFMono-Regular",ui-monospace,Menlo,Consolas,monospace;
+  font-size:10.5px;line-height:1.65;color:var(--ink-2);white-space:pre-wrap;word-break:break-all;
+  background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px;
+  max-height:240px;overflow:auto;
+}
+
+#step3 .row-btns{margin-top:14px}
+#step3 .row-btns .btn{font-size:13.5px;padding:0 10px}
+
+@media (min-width:640px){
+  .v-persona{font-size:15px}
+  .vs-k{width:88px;font-size:11.5px}
+  .vs-v{font-size:13px}
+  .script-box textarea{font-size:14px}
+}
