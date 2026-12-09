@@ -466,6 +466,24 @@ select{
 }
 .slot.loading .drop::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.72)}
 
+/* ---------- 3단계: 선택 안내 (위치 편향 방지) ---------- */
+.fair-note{
+  display:flex;flex-direction:column;gap:4px;margin:0 0 12px;padding:12px 13px 11px;
+  background:var(--accent-soft);border:1px solid #f6cdbd;border-left:4px solid var(--accent);
+  border-radius:14px;
+}
+.fn-t{
+  display:flex;align-items:center;gap:6px;
+  font-size:13px;font-weight:800;letter-spacing:-.02em;color:#a92c19;
+}
+.fn-t::before{
+  content:"!";flex:none;width:16px;height:16px;border-radius:50%;
+  background:var(--accent);color:#fff;font-size:11px;font-weight:900;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.fn-p{font-size:12.5px;font-weight:600;line-height:1.55;color:var(--ink-2)}
+.fn-sub{font-style:normal;font-size:11px;font-weight:700;line-height:1.5;color:#9a6b52}
+
 /* ---------- 3단계: 블록 흐름 힌트 ---------- */
 .legend{
   display:flex;flex-wrap:wrap;gap:5px 10px;margin:0 0 13px;padding:10px 12px;

@@ -1,4 +1,4 @@
-/* OrderCut app v3.4.0 — 배열오더컷
+/* OrderCut app v3.5.0 — 배열오더컷
    · 가변 N컷(4~12) · 사진/동영상 업로드
    · 숏폼 주역 4블록 × 3슬롯 = 12슬롯(S01~S12)에 배치한 배열 3가지 중 1개 선택
    · 채점·가중치·수식은 이 파일에 없습니다. 5컷일 때는 비공개 백엔드(Apps Script)
@@ -11,6 +11,9 @@
    · v3.4.0: 동의할 때 유튜브 채널 주소(필수)와 틱톡 주소(선택)를 한 번에 받아
      localStorage(ordercut_yt_channel / ordercut_tt_channel)에 기억하고, 확정 시
      폼의 youtube_url·tiktok_url 과 top3(channel)로 함께 보냅니다.
+   · v3.5.0: 3개 추천 카드를 'A안·B안·C안'으로 부르고, 화면에 놓는 순서를 매 요청마다
+     무작위로 섞습니다(위치 편향 방지). 표시 라벨은 자리 이름일 뿐이고, 기록·전송에는
+     엔진 순위(array_engine_rank / display_order)가 함께 남아 정확히 구분됩니다.
 */
 (function () {
   'use strict';
@@ -24,7 +27,7 @@
     try { window.__ocErrors.push('promise: ' + String(e.reason)); } catch (_) {}
   });
 
-  var APP_VER = 'v3.4.0';
+  var APP_VER = 'v3.5.0';
   var SITE_URL = 'https://ljgljg2005-stack.github.io/ordercut/';
   var D3_MS = 72 * 60 * 60 * 1000;   /* 게시 3일(72시간) 뒤 성과 기록 */
 
@@ -396,9 +399,10 @@
     industryId: '',
     mode: 'real',                /* 'real' = 찍어 둔 파일 있음(실사) · 'plan' = 아직 촬영 전(촬영표) */
     cuts: emptyCuts(DEFAULT_CUTS),
-    cards: [],
+    cards: [],                 /* 엔진 순위 순서(1·2·3순위) — 기록·전송은 이 순서를 씁니다 */
+    view: [],                  /* 화면 표시 순서(무작위로 섞인 사본) — A/B/C안 라벨은 여기에 붙습니다 */
     cardsFrom: '',
-    pickIdx: -1,
+    pickIdx: -1,               /* 고른 카드의 '화면 자리'(0=A, 1=B, 2=C) */
     step3At: 0,
     chosen: null,
     memo: '',
@@ -463,12 +467,13 @@
         : '사진도 동영상도 됩니다. 동영상은 첫 장면을 이 기기에서 꺼내 씁니다.';
     }
     if (el.sampleBtn) el.sampleBtn.hidden = plan;
-    if (el.step3Title) el.step3Title.textContent = plan ? '촬영표 3가지 중 하나를 고르세요' : '배열 3가지 중 하나를 고르세요';
+    if (el.step3Title) el.step3Title.textContent = plan ? '촬영표 A·B·C안 중 하나를 고르세요' : '배열 A·B·C안 중 하나를 고르세요';
   }
 
   function setMode(m) {
     state.mode = (m === 'plan') ? 'plan' : 'real';
     state.cards = [];
+    state.view = [];
     state.pickIdx = -1;
     axisToken++;
     renderModeUI();
@@ -939,6 +944,7 @@
     if (state.cuts.length <= MIN_CUTS) { toast('컷은 최소 4개가 필요합니다'); return; }
     state.cuts.splice(idx, 1);
     state.cards = [];
+    state.view = [];
     state.pickIdx = -1;
     renderCutGrid(true);
   }
@@ -1047,11 +1053,59 @@
     return out;
   }
 
-  function cardOf(order, mode, label, reasons) {
+  /* ---------- 위치 편향 방지: 표시 순서 무작위 · 라벨 A/B/C ----------
+     엔진 순위(state.cards 의 순서 = 1·2·3순위)는 그대로 두고,
+     화면에 그리는 순서만 매번 섞습니다. A/B/C안은 '보이는 자리' 이름이고,
+     기록·전송에는 원래 순위(rank)가 함께 남아 정확히 구분됩니다. */
+  var CARD_LETTERS = ['A안', 'B안', 'C안'];
+
+  /* 배열 모양으로만 붙이는 이름 — 순위를 암시하지 않습니다 */
+  function cardName(order) {
+    var n = order.length, i;
+    var asc = true;
+    for (i = 0; i < n; i++) if (order[i] !== i) { asc = false; break; }
+    if (asc) return '표준 흐름';
+    if (order[0] === n - 1) return '결과 선공개';
+    var weave = true, lo = 0, hi = n - 1, p = 0;
+    while (lo <= hi) {
+      if (order[p++] !== lo) { weave = false; break; }
+      lo++;
+      if (lo <= hi) {
+        if (order[p++] !== hi) { weave = false; break; }
+        hi--;
+      }
+    }
+    return weave ? '교차 배치' : '혼합 구성';
+  }
+
+  /* 표시 순서 섞기 (Fisher–Yates) */
+  function shuffleIdx(len) {
+    var idx = [], i, j, k, t;
+    for (i = 0; i < len; i++) idx.push(i);
+    for (j = len - 1; j > 0; j--) {
+      k = Math.floor(Math.random() * (j + 1));
+      t = idx[j]; idx[j] = idx[k]; idx[k] = t;
+    }
+    return idx;
+  }
+
+  /* state.cards(엔진 순위) → state.view(표시 순서)로 사본을 만들고 A/B/C안 라벨을 붙입니다 */
+  function arrangeCards() {
+    var cu = state.cards;
+    state.view = shuffleIdx(cu.length).map(function (i) { return cu[i]; });
+    state.view.forEach(function (card, j) {
+      card.disp = CARD_LETTERS[j] || ((j + 1) + '안');
+      card.dispPos = j + 1;
+      card.label = card.disp + (card.name ? ' · ' + card.name : '');
+    });
+  }
+
+  function cardOf(order, mode, name, reasons) {
     var f = fillSlots(order, mode);
     return {
       rank: 0,
-      label: label,
+      name: name,
+      label: name,          /* arrangeCards()가 'A안 · 이름'으로 바꿉니다 */
       mode: mode,
       order: order.slice(),
       slots: f.slots,
@@ -1067,18 +1121,18 @@
     var ords = patternOrders(n);
     var hasEmpty = n < BLOCKS * SLOTS_PER_BLOCK;
     var cards = [
-      cardOf(ords[0], 'tail', '1안 · 표준 균형', hasEmpty ? [
+      cardOf(ords[0], 'tail', '표준 흐름', hasEmpty ? [
         '올린 순서 그대로 4블록에 고르게 나눠 장면이 자연스럽게 이어집니다.',
         '블록마다 남는 칸은 여백으로 두어 숨 고를 틈을 만듭니다.'
       ] : [
         '올린 순서 그대로 4블록 × 3슬롯을 꽉 채웁니다.',
         '장면이 끊김 없이 이어지는 기본 구성입니다.'
       ]),
-      cardOf(ords[1], 'tail', '2안 · 결과 선공개', [
+      cardOf(ords[1], 'tail', '결과 선공개', [
         '마지막 컷을 S01로 끌어올려 결과를 먼저 보여 주는 구성입니다.',
         '첫 3초에 결론을 던지고 나머지 컷으로 이유를 쌓습니다.'
       ]),
-      cardOf(ords[2], 'head', hasEmpty ? '3안 · 리듬 변주' : '3안 · 교차 배치', hasEmpty ? [
+      cardOf(ords[2], 'head', hasEmpty ? '리듬 변주' : '교차 배치', hasEmpty ? [
         '앞뒤 컷을 번갈아 놓고 블록 앞칸을 여백으로 비운 변주입니다.',
         '같은 컷으로 다른 호흡을 시험할 때 씁니다.'
       ] : [
@@ -1111,7 +1165,8 @@
       var f = fillSlots(perm, 'tail');
       cards.push({
         rank: cards.length + 1,
-        label: (cards.length === 0 ? '1안 · 추천' : (cards.length === 1 ? '2안 · 대안' : '3안 · 새 시도')),
+        name: cardName(perm),
+        label: cardName(perm),   /* arrangeCards()가 'A안 · 이름'으로 바꿉니다 */
         mode: 'tail',
         order: perm,
         slots: f.slots,
@@ -1184,11 +1239,12 @@
 
   function startStep3() {
     state.cards = [];
+    state.view = [];
     state.pickIdx = -1;
     state.cardsFrom = '';
     updateReady();
     renderLegend();
-    el.step3Title.textContent = isPlan() ? '촬영표 3가지 중 하나를 고르세요' : '배열 3가지 중 하나를 고르세요';
+    el.step3Title.textContent = isPlan() ? '촬영표 A·B·C안 중 하나를 고르세요' : '배열 A·B·C안 중 하나를 고르세요';
     el.seqList.innerHTML = '<div class="axis-note"><span class="spin" aria-hidden="true"></span><p>' +
       (isPlan()
         ? '찍을 순서를 4블록으로 나눈 촬영표 3가지를 만들고 있습니다'
@@ -1212,6 +1268,7 @@
       if (my !== axisToken) return;
       state.cards = buildLocalCards();
       state.cardsFrom = 'local';
+      arrangeCards();
       renderCards();
       if (msg) toast(msg, 3200);
     }
@@ -1224,6 +1281,7 @@
       if (cards.length < 3) { local(''); return; }
       state.cards = cards;
       state.cardsFrom = 'api';
+      arrangeCards();
       renderCards();
     }).catch(function () {
       local('서버 추천을 받지 못해 기본 배열 3가지로 구성했습니다');
@@ -1275,10 +1333,12 @@
 
   function renderCards() {
     el.seqList.innerHTML = '';
-    state.cards.forEach(function (card, i) {
+    var view = state.view.length ? state.view : state.cards;
+    view.forEach(function (card, i) {
       var on = state.pickIdx === i;
       var article = document.createElement('article');
-      article.className = 'res array-card' + (i === 0 ? ' rank1' : '') + (on ? ' picked' : '');
+      /* 위치·순위를 암시하는 강조는 쓰지 않습니다(맨 위 카드가 늘 좋아 보이는 편향 방지) */
+      article.className = 'res array-card' + (on ? ' picked' : '');
       article.tabIndex = 0;
       article.setAttribute('role', 'radio');
       article.setAttribute('aria-checked', on ? 'true' : 'false');
@@ -1327,7 +1387,7 @@
 
   /* ---------- 확정 ---------- */
   function confirmArray() {
-    var card = state.cards[state.pickIdx];
+    var card = (state.view.length ? state.view : state.cards)[state.pickIdx];
     if (!card) return;
 
     /* 동의는 최초 1회만 묻고 기억합니다. 확정 시점의 체크 상태를 그대로 저장합니다. */
@@ -1366,7 +1426,7 @@
     var chosen = {
       id: newSessionId(),
       ts: Date.now(),
-      schema: 'v3.4.0',
+      schema: 'v3.5.0',
       appVersion: APP_VER,
       shootMode: state.mode,
       memo: state.memo || '',
@@ -1380,7 +1440,10 @@
       catName: p.name,
       cutCount: state.cuts.length,
       arrayLabel: card.label,
-      rank: card.rank,
+      rank: card.rank,                 /* 엔진 추천 순위 (1·2·3) — 고른 카드가 화면 몇 번째였든 이 값이 진짜 순위 */
+      disp: card.disp || '',           /* 화면에서 본 이름 (A안/B안/C안) */
+      dispPos: card.dispPos || 0,      /* 화면 몇 번째 카드였는지 (1·2·3) */
+      displayOrder: (state.view.length ? state.view : state.cards).map(function (c) { return c.rank; }),
       rhythm: card.rhythm,
       counts: card.counts.slice(),
       order: card.order.slice(),
@@ -1399,7 +1462,9 @@
       visual: DEFAULT_PROD.visual,
       cards: state.cards.map(function (c) {
         return {
-          rank: c.rank, label: c.label, order: c.order.slice(), rhythm: c.rhythm,
+          rank: c.rank, label: c.label, name: c.name || '',
+          disp: c.disp || '', dispPos: c.dispPos || 0,
+          order: c.order.slice(), rhythm: c.rhythm,
           slots: c.slots.slice(), reasons: c.reasons.slice()
         };
       }),
@@ -1439,6 +1504,7 @@
         ' | rhythm ' + ch.rhythm +
         ' | slots ' + ch.slotsText,
       chosen_rank: String(ch.rank),
+      chosen_display: ch.disp || '',
       elapsed_sec: String(ch.elapsedSec),
       youtube_url: ch.youtubeChannel || '',
       tiktok_url: ch.tiktokChannel || '',
@@ -1458,7 +1524,7 @@
       });
     }
     return {
-      schema_version: 'v3.4.0',
+      schema_version: 'v3.5.0',
       app_version: APP_VER,
       shoot_mode: ch.shootMode === 'plan' ? 'plan' : 'real',
       session_id: ch.id,
@@ -1475,9 +1541,15 @@
       rhythm: ch.rhythm,
       slots_compact: ch.slotsText,
       array_label: ch.arrayLabel,
+      array_engine_rank: ch.rank,
+      display_letter: ch.disp || '',
+      display_position: ch.dispPos || 0,
+      display_order: (ch.displayOrder || []).join('>'),
       array_selected: {
         label: ch.arrayLabel,
         rank: ch.rank,
+        display: ch.disp || '',
+        display_position: ch.dispPos || 0,
         order: ch.order.map(function (x) { return x + 1; }).join('>'),
         rhythm: ch.rhythm,
         counts: ch.counts,
@@ -1488,6 +1560,7 @@
       array_cards: ch.cards.map(function (c) {
         return {
           rank: c.rank, label: c.label,
+          display: c.disp || '', display_position: c.dispPos || 0,
           order: c.order.map(function (x) { return x + 1; }).join('>'),
           rhythm: c.rhythm, slots: c.slots.map(function (v) { return v == null ? null : v + 1; }),
           reasons: c.reasons
@@ -1837,7 +1910,7 @@
   function exportJson() {
     var data = {
       app: 'OrderCut',
-      schema_version: 'v3.4.0',
+      schema_version: 'v3.5.0',
       exported_at: new Date().toISOString(),
       sessions: lsGet(K_SESSIONS, []),
       performances: lsGet(K_PERF, []),
@@ -1892,6 +1965,7 @@
   el.backTo1.addEventListener('click', function () { showStep(1); scrollTop(); });
   el.backTo2.addEventListener('click', function () {
     state.cards = [];
+    state.view = [];
     state.pickIdx = -1;
     axisToken++;
     showStep(2);
@@ -1941,6 +2015,7 @@
   el.newVideo.addEventListener('click', function () {
     state.cuts = emptyCuts(DEFAULT_CUTS);
     state.cards = [];
+    state.view = [];
     state.pickIdx = -1;
     state.chosen = null;
     state.memo = '';
@@ -2088,6 +2163,7 @@
     addCut: addCut, removeCut: removeCut, fillSamples: fillSamples,
     startStep3: startStep3, pickCard: pickCard, confirmArray: confirmArray,
     buildLocalCards: buildLocalCards, buildRecipePayload: buildRecipePayload,
+    arrangeCards: arrangeCards, shuffleIdx: shuffleIdx, cardName: cardName,
     buildConfirmLog: buildConfirmLog, copySummary: copySummary,
     showStep: showStep, formReady: formReady, apiBase: apiBase, askSeq: askSeq,
     APP_VER: APP_VER, dueSessions: dueSessions,
