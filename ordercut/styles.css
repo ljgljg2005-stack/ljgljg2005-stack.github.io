@@ -647,11 +647,13 @@ select{
   text-decoration:underline;text-underline-offset:2px;
 }
 
-/* ---------- 동의 시 채널 주소 (v3.4.0 — 유튜브 필수 · 틱톡 선택) ---------- */
+/* ---------- 동의 시 채널 주소 (v3.5.2 — 유튜브 · 인스타그램 · 틱톡 모두 필수) ---------- */
 .consent-ch{margin:10px 0 0;padding:10px 0 0;border-top:1px dashed #efd6c4}
 .consent-need{margin:0 0 8px;font-size:11.5px;font-weight:800;color:#b45f2a;letter-spacing:-.01em}
+.ch-intro{margin:0 0 9px;font-size:11px;color:#7a6a5c;line-height:1.55;letter-spacing:-.01em}
 .ch-lb{display:block;font-size:11.5px;font-weight:800;color:var(--ink-2);margin:10px 0 5px;letter-spacing:-.01em}
 .consent-ch .ch-lb:first-of-type{margin-top:0}
+.consent-ch .ch-err + .ch-lb{margin-top:10px}
 .ch-lb .req{color:#c2410c;font-weight:800}
 .ch-lb .opt{color:var(--muted);font-weight:700}
 .ch-input{

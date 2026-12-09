@@ -1,4 +1,4 @@
-/* OrderCut app v3.5.1 — 배열오더컷
+/* OrderCut app v3.5.2 — 배열오더컷
    · 가변 N컷(4~12) · 사진/동영상 업로드
    · 숏폼 주역 4블록 × 3슬롯 = 12슬롯(S01~S12)에 배치한 배열 3가지 중 1개 선택
    · 채점·가중치·수식은 이 파일에 없습니다. 5컷일 때는 비공개 백엔드(Apps Script)
@@ -14,6 +14,10 @@
    · v3.5.0: 3개 추천 카드를 'A안·B안·C안'으로 부르고, 화면에 놓는 순서를 매 요청마다
      무작위로 섞습니다(위치 편향 방지). 표시 라벨은 자리 이름일 뿐이고, 기록·전송에는
      엔진 순위(array_engine_rank / display_order)가 함께 남아 정확히 구분됩니다.
+   · v3.5.2: 동의 시 채널 주소를 유튜브·인스타그램·틱톡 3개 모두 필수로 받습니다
+     (localStorage ordercut_yt_channel / ordercut_ig_channel / ordercut_tt_channel,
+     음성오더컷과 같은 열쇠를 씁니다). 인스타그램 주소는 top3 JSON(instagram_channel)과
+     폼 전송 데이터(instagram_url)에 함께 담고, 기존 youtube_url·tiktok_url 은 그대로 둡니다.
 */
 (function () {
   'use strict';
@@ -27,7 +31,7 @@
     try { window.__ocErrors.push('promise: ' + String(e.reason)); } catch (_) {}
   });
 
-  var APP_VER = 'v3.5.1';
+  var APP_VER = 'v3.5.2';
   var SITE_URL = 'https://ljgljg2005-stack.github.io/ordercut/';
   var D3_MS = 72 * 60 * 60 * 1000;   /* 게시 3일(72시간) 뒤 성과 기록 */
 
@@ -296,7 +300,8 @@
   var K_OUTBOX = 'ordercut.outbox.v1';
   var K_CONSENT = 'ordercut_d3_consent'; /* 'granted' | 'declined' | (미설정) */
   var K_YT_CH = 'ordercut_yt_channel';    /* 동의 시 한 번 받은 유튜브 채널 주소 (v3.4.0) */
-  var K_TT_CH = 'ordercut_tt_channel';    /* 틱톡 채널 주소 (선택, v3.4.0) */
+  var K_IG_CH = 'ordercut_ig_channel';    /* 인스타그램 주소 (필수, v3.5.2) */
+  var K_TT_CH = 'ordercut_tt_channel';    /* 틱톡 채널 주소 (v3.5.2부터 필수) */
   var MAX_SESSIONS = 15;
   var MAX_OUTBOX = 100;
 
@@ -333,7 +338,7 @@
       if (s) localStorage.setItem(key, s); else localStorage.removeItem(key);
     } catch (e) {}
   }
-  /* 화면 표시용 짧은 이름 — '@내채널' */
+  /* 화면 표시용 짧은 이름 — '@내채널' (주소로 넣어도 핸들만 남깁니다) */
   function channelHandle(v) {
     var s = String(v || '').trim();
     if (!s) return '';
@@ -341,7 +346,11 @@
     if (m) return '@' + m[1];
     m = s.match(/^([A-Za-z0-9._\-]+)$/);
     if (m) return '@' + m[1];
-    return s.replace(/^https?:\/\//i, '').replace(/\/+$/, '').slice(0, 24);
+    var clean = s.replace(/^https?:\/\//i, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+    var segs = clean.split('/');
+    var last = segs.length > 1 ? segs[segs.length - 1] : '';
+    if (/^[A-Za-z0-9._\-]+$/.test(last)) return '@' + last;
+    return clean.slice(0, 24);
   }
   /* 보낼 때는 주소 형태로 — '@내채널' → 'https://www.youtube.com/@내채널'
      영문 핸들일 때만 주소를 만듭니다. 한글 채널명처럼 주소가 아닌 값은 적은 그대로 둡니다. */
@@ -352,8 +361,10 @@
     if (/^https?:\/\//i.test(s)) return s;
     if (/^(www\.)?(youtube\.com|m\.youtube\.com|youtu\.be)\//i.test(s)) return 'https://' + s;
     if (/^(www\.)?(tiktok\.com|vt\.tiktok\.com)\//i.test(s)) return 'https://' + s;
+    if (/^(www\.)?(instagram\.com)\//i.test(s)) return 'https://' + s;
     var h = s.charAt(0) === '@' ? s.slice(1) : s;
     if (!/^[A-Za-z0-9._\-]+$/.test(h)) return raw;   /* 주소가 아니면 적은 그대로 */
+    if (kind === 'ig') return 'https://www.instagram.com/' + h;
     return kind === 'tt' ? 'https://www.tiktok.com/@' + h : 'https://www.youtube.com/@' + h;
   }
 
@@ -411,8 +422,10 @@
     consent: readConsent(),      /* true | false | null(아직 안 물음) */
     consentEditing: false,       /* ‘변경’을 눌러 동의 줄을 다시 연 상태 */
     ytChannel: readChannel(K_YT_CH),   /* 저장된 유튜브 채널 주소 */
+    igChannel: readChannel(K_IG_CH),   /* 저장된 인스타그램 주소 */
     ttChannel: readChannel(K_TT_CH),   /* 저장된 틱톡 채널 주소 */
     ytDraft: readChannel(K_YT_CH),     /* 입력 중인 값 (다시 그려도 남도록) */
+    igDraft: readChannel(K_IG_CH),
     ttDraft: readChannel(K_TT_CH)
   };
 
@@ -1294,25 +1307,59 @@
   }
 
   /* ---------- 개선 추천 동의 — 최초 1회만 묻고, 이후엔 상태 한 줄 ---------- */
-  /* v3.4.0: 동의할 때 유튜브 채널 주소(필수) + 틱톡 주소(선택)를 한 번에 받아 기억합니다 */
+  /* v3.5.2: 동의할 때 유튜브 · 인스타그램 · 틱톡 3개 채널 주소를 모두 받아 기억합니다 */
+  var CH_FIELDS = [
+    { key: 'yt', id: 'ytChannel', label: '유튜브 채널 주소', err: 'ytChErr', ph: '@내채널 또는 https://youtube.com/@내채널' },
+    { key: 'ig', id: 'igChannel', label: '인스타그램 주소', err: 'igChErr', ph: '@내계정 또는 https://instagram.com/@내계정' },
+    { key: 'tt', id: 'ttChannel', label: '틱톡 주소', err: 'ttChErr', ph: '@내채널 또는 https://tiktok.com/@내채널' }
+  ];
+
+  function draftOf(key) {
+    if (key === 'ig') return String(state.igDraft || '').trim();
+    if (key === 'tt') return String(state.ttDraft || '').trim();
+    return String(state.ytDraft || '').trim();
+  }
+  function savedOf(key) {
+    if (key === 'ig') return String(state.igChannel || '').trim();
+    if (key === 'tt') return String(state.ttChannel || '').trim();
+    return String(state.ytChannel || '').trim();
+  }
+  /* 세 채널이 모두 기억되어 있는지 */
+  function hasAllChannels() {
+    for (var i = 0; i < CH_FIELDS.length; i++) {
+      if (!draftOf(CH_FIELDS[i].key) && !savedOf(CH_FIELDS[i].key)) return false;
+    }
+    return true;
+  }
+  /* 재방문 한 줄 — @유튜브 · @인스타 · @틱톡 */
+  function channelSummaryLine() {
+    var hs = CH_FIELDS.map(function (f) { return channelHandle(savedOf(f.key)); }).filter(Boolean);
+    return hs.length === 3 ? '(' + hs.join(' · ') + ')' : (hs.length ? '(채널 ' + hs.length + '개 기억)' : '');
+  }
+
   function consentRowHTML() {
     var c = state.consent;
     var granted = c === true;
-    var hasYt = !!String(state.ytDraft || state.ytChannel || '').trim();
+    var hasAll = hasAllChannels();
 
-    /* 한 번 받아 둔 뒤에는 묻지 않고 한 줄로 — 채널 주소가 비어 있으면(구버전 동의) 한 번 더 받습니다 */
-    if (!state.consentEditing && c !== null && (!granted || hasYt)) {
-      var handle = channelHandle(state.ytChannel);
+    /* 한 번 받아 둔 뒤에는 묻지 않고 한 줄로 — 3개 채널 중 빈 것이 있으면(구버전 동의) 한 번 더 받습니다 */
+    if (!state.consentEditing && c !== null && (!granted || hasAll)) {
+      var sum = granted ? channelSummaryLine() : '';
       return '<div class="consent-state">' +
         (granted
-          ? '<b class="on">✓ 3일 뒤 성과 기반 맞춤 추천 적용 중' + (handle ? ' (' + esc(handle) + ')' : '') + '</b>'
+          ? '<b class="on">✓ 3일 뒤 성과 기반 맞춤 추천 적용 중' + (sum ? ' ' + esc(sum) : '') + '</b>'
           : '<b>기본 추천 적용 중</b>') +
         ' <button type="button" class="consent-edit" data-act="consent-edit">변경</button>' +
       '</div>';
     }
 
     var open = c !== false;        /* 체크 상태 — 미동의(declined)일 때만 꺼짐 */
-    var needHint = granted && !hasYt && !state.consentEditing;
+    var needHint = granted && !hasAll && !state.consentEditing;
+    var fieldsHTML = CH_FIELDS.map(function (f) {
+      return '<label class="ch-lb" for="' + f.id + '">' + f.label + ' <b class="req">필수</b></label>' +
+        '<input type="text" id="' + f.id + '" class="ch-input" inputmode="url" autocomplete="off" spellcheck="false" placeholder="' + f.ph + '" value="' + esc(draftOf(f.key)) + '">' +
+        '<p class="ch-err" id="' + f.err + '" hidden>' + f.label + '를 입력해 주세요</p>';
+    }).join('');
 
     return '<div class="consent">' +
       '<label class="consent-lb">' +
@@ -1323,12 +1370,9 @@
       '</label>' +
       (open
         ? '<div class="consent-ch">' +
-            (needHint ? '<p class="consent-need">유튜브 채널 주소를 한 번만 넣어 주세요.</p>' : '') +
-            '<label class="ch-lb" for="ytChannel">유튜브 채널 주소 <b class="req">필수</b></label>' +
-            '<input type="text" id="ytChannel" class="ch-input" inputmode="url" autocomplete="off" spellcheck="false" placeholder="@내채널 또는 https://youtube.com/@내채널" value="' + esc(state.ytDraft || '') + '">' +
-            '<p class="ch-err" id="ytChErr" hidden>동의 시 유튜브 채널 주소를 입력해 주세요</p>' +
-            '<label class="ch-lb" for="ttChannel">틱톡 주소 <span class="opt">(선택)</span></label>' +
-            '<input type="text" id="ttChannel" class="ch-input" inputmode="url" autocomplete="off" spellcheck="false" placeholder="@내채널 또는 https://tiktok.com/@내채널" value="' + esc(state.ttDraft || '') + '">' +
+            (needHint ? '<p class="consent-need">유튜브·인스타그램·틱톡 주소를 한 번만 넣어 주세요.</p>' : '') +
+            '<p class="ch-intro">영상은 보통 유튜브·인스타그램·틱톡 세 곳에 올리십니다. 세 채널의 3일 뒤 조회수를 함께 보면 다음 배열을 더 정확하게 골라 드립니다.</p>' +
+            fieldsHTML +
             '<p class="ch-hint">한 번 넣으면 이 기기에서 다시 묻지 않습니다.</p>' +
           '</div>'
         : '') +
@@ -1400,25 +1444,34 @@
     if (cb) state.consent = !!cb.checked;
     if (state.consent === null) state.consent = false;
 
-    /* v3.4.0 — 동의 ON이면 유튜브 채널 주소 필수, 틱톡 주소는 선택 */
-    var ytIn = el.seqList.querySelector('#ytChannel');
-    var ttIn = el.seqList.querySelector('#ttChannel');
-    if (ytIn) state.ytDraft = String(ytIn.value || '').trim();
-    if (ttIn) state.ttDraft = String(ttIn.value || '').trim();
+    /* v3.5.2 — 동의 ON이면 유튜브 · 인스타그램 · 틱톡 3개 채널 주소가 모두 필수 */
+    var vDraft = {
+      yt: el.seqList.querySelector('#ytChannel'),
+      ig: el.seqList.querySelector('#igChannel'),
+      tt: el.seqList.querySelector('#ttChannel')
+    };
+    if (vDraft.yt) state.ytDraft = String(vDraft.yt.value || '').trim();
+    if (vDraft.ig) state.igDraft = String(vDraft.ig.value || '').trim();
+    if (vDraft.tt) state.ttDraft = String(vDraft.tt.value || '').trim();
     if (state.consent === true) {
-      if (!state.ytDraft) {
-        var ytErr = el.seqList.querySelector('#ytChErr');
-        if (ytErr) ytErr.hidden = false;
-        if (ytIn) {
-          ytIn.classList.add('bad');
-          try { ytIn.focus(); scrollToEl(ytIn); } catch (e0) {}
+      for (var fi = 0; fi < CH_FIELDS.length; fi++) {
+        var f = CH_FIELDS[fi];
+        if (draftOf(f.key)) continue;
+        var fErr = el.seqList.querySelector('#' + f.err);
+        if (fErr) fErr.hidden = false;
+        var fIn = vDraft[f.key];
+        if (fIn) {
+          fIn.classList.add('bad');
+          try { fIn.focus(); scrollToEl(fIn); } catch (e1) {}
         }
-        toast('동의 시 유튜브 채널 주소를 입력해 주세요', 3000);
+        toast('동의 시 ' + f.label + '를 입력해 주세요', 3000);
         return;
       }
       state.ytChannel = state.ytDraft;
+      state.igChannel = state.igDraft;
       state.ttChannel = state.ttDraft;
       saveChannel(K_YT_CH, state.ytChannel);
+      saveChannel(K_IG_CH, state.igChannel);
       saveChannel(K_TT_CH, state.ttChannel);
     }
     saveConsent(state.consent);
@@ -1431,12 +1484,13 @@
     var chosen = {
       id: newSessionId(),
       ts: Date.now(),
-      schema: 'v3.5.0',
+      schema: 'v3.5.2',
       appVersion: APP_VER,
       shootMode: state.mode,
       memo: state.memo || '',
       consentD3: state.consent === true,
       youtubeChannel: state.consent === true ? normChannel(state.ytChannel, 'yt') : '',
+      instagramChannel: state.consent === true ? normChannel(state.igChannel, 'ig') : '',
       tiktokChannel: state.consent === true ? normChannel(state.ttChannel, 'tt') : '',
       purposeId: p.id,
       purposeName: p.name,
@@ -1512,6 +1566,7 @@
       chosen_display: ch.disp || '',
       elapsed_sec: String(ch.elapsedSec),
       youtube_url: ch.youtubeChannel || '',
+      instagram_url: ch.instagramChannel || '',
       tiktok_url: ch.tiktokChannel || '',
       ts: new Date().toISOString()
     };
@@ -1529,13 +1584,14 @@
       });
     }
     return {
-      schema_version: 'v3.5.0',
+      schema_version: 'v3.5.2',
       app_version: APP_VER,
       shoot_mode: ch.shootMode === 'plan' ? 'plan' : 'real',
       session_id: ch.id,
       memo: ch.memo || '',
       consent_d3: ch.consentD3 === true,
       youtube_channel: ch.youtubeChannel || '',
+      instagram_channel: ch.instagramChannel || '',
       tiktok_channel: ch.tiktokChannel || '',
       d3_link: ch.consentD3 ? d3Link(ch.id) : '',
       cut_count: ch.cutCount,
@@ -1619,8 +1675,10 @@
       ? '[세션 ID: ' + ch.id + ' | 성과 자동 기록: ' + d3Link(ch.id) + ']'
       : '[세션 ID: ' + ch.id + ' | 성과 기록 미동의 · 기본 추천]');
     if (ch.consentD3) {
-      var chs = ['유튜브 ' + (channelHandle(ch.youtubeChannel) || '-')];
-      if (ch.tiktokChannel) chs.push('틱톡 ' + channelHandle(ch.tiktokChannel));
+      var chs = [];
+      if (ch.youtubeChannel) chs.push('유튜브 ' + (channelHandle(ch.youtubeChannel) || '-'));
+      if (ch.instagramChannel) chs.push('인스타그램 ' + (channelHandle(ch.instagramChannel) || '-'));
+      if (ch.tiktokChannel) chs.push('틱톡 ' + (channelHandle(ch.tiktokChannel) || '-'));
       lines.push('성과 확인 채널: ' + chs.join(' · '));
     }
     return lines.join('\n');
@@ -1915,7 +1973,7 @@
   function exportJson() {
     var data = {
       app: 'OrderCut',
-      schema_version: 'v3.5.0',
+      schema_version: 'v3.5.2',
       exported_at: new Date().toISOString(),
       sessions: lsGet(K_SESSIONS, []),
       performances: lsGet(K_PERF, []),
@@ -2061,8 +2119,16 @@
       t.classList.remove('bad');
       var ytErr = el.seqList.querySelector('#ytChErr');
       if (ytErr && state.ytDraft) ytErr.hidden = true;
+    } else if (t.id === 'igChannel') {
+      state.igDraft = String(t.value || '').trim();
+      t.classList.remove('bad');
+      var igErr = el.seqList.querySelector('#igChErr');
+      if (igErr && state.igDraft) igErr.hidden = true;
     } else if (t.id === 'ttChannel') {
       state.ttDraft = String(t.value || '').trim();
+      t.classList.remove('bad');
+      var ttErr = el.seqList.querySelector('#ttChErr');
+      if (ttErr && state.ttDraft) ttErr.hidden = true;
     }
   });
 
@@ -2074,7 +2140,7 @@
     saveConsent(state.consent);
     renderCards();
     toast(state.consent
-      ? '3일 뒤 성과 기반 맞춤 추천을 적용합니다. 유튜브 채널 주소를 넣어 주세요'
+      ? '3일 뒤 성과 기반 맞춤 추천을 적용합니다. 유튜브·인스타그램·틱톡 주소를 넣어 주세요'
       : '기본 추천으로 진행합니다. 언제든 변경할 수 있어요', 2800);
   });
   el.seqList.addEventListener('click', function (e) {
