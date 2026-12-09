@@ -1,4 +1,4 @@
-/* OrderCut app v3.5.0 — 배열오더컷
+/* OrderCut app v3.5.1 — 배열오더컷
    · 가변 N컷(4~12) · 사진/동영상 업로드
    · 숏폼 주역 4블록 × 3슬롯 = 12슬롯(S01~S12)에 배치한 배열 3가지 중 1개 선택
    · 채점·가중치·수식은 이 파일에 없습니다. 5컷일 때는 비공개 백엔드(Apps Script)
@@ -27,7 +27,7 @@
     try { window.__ocErrors.push('promise: ' + String(e.reason)); } catch (_) {}
   });
 
-  var APP_VER = 'v3.5.0';
+  var APP_VER = 'v3.5.1';
   var SITE_URL = 'https://ljgljg2005-stack.github.io/ordercut/';
   var D3_MS = 72 * 60 * 60 * 1000;   /* 게시 3일(72시간) 뒤 성과 기록 */
 
@@ -1093,10 +1093,15 @@
   function arrangeCards() {
     var cu = state.cards;
     state.view = shuffleIdx(cu.length).map(function (i) { return cu[i]; });
+    /* 같은 설명이 두 번 나오면(예: 혼합 구성 · 혼합 구성) 첫 컷 번호로 구분합니다 */
+    var seen = {};
+    state.view.forEach(function (card) { seen[card.name] = (seen[card.name] || 0) + 1; });
     state.view.forEach(function (card, j) {
       card.disp = CARD_LETTERS[j] || ((j + 1) + '안');
       card.dispPos = j + 1;
-      card.label = card.disp + (card.name ? ' · ' + card.name : '');
+      var name = card.name || '';
+      if (name && seen[name] > 1) name += ' · 첫 컷 ' + (card.order[0] + 1) + '번';
+      card.label = card.disp + (name ? ' · ' + name : '');
     });
   }
 
