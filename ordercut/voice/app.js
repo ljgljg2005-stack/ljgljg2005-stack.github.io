@@ -1,5 +1,5 @@
 /* ============================================================
-   OrderCut · 음성오더컷 (v1.0.2)
+   OrderCut · 음성오더컷 (v1.0.3)
    · 화면에는 목소리 선택만 제시합니다(배열·영상 선택 없음).
    · 목적·업종에 어울리는 한국어 목소리 3가지를 'A안 · B안 · C안'으로 보여 주고,
      표시 순서는 화면에 그릴 때마다 Fisher–Yates로 섞습니다(위치 편향 방지).
@@ -12,6 +12,10 @@
    · v1.0.2: 동의 시 채널 주소를 유튜브·인스타그램·틱톡 3개 모두 필수로 받고,
      /ordercut/ 배열 화면과 같은 열쇠(ordercut_yt_channel / ordercut_ig_channel /
      ordercut_tt_channel)로 기억합니다. Step 3 요약·JSON payload(channel.instagram_url)에도 담습니다.
+   · v1.0.3: Step 1 ‘이번 영상 제목’ 안에 영상 성격 4칩(일반·소개 기본 · 신상·오픈 ·
+     할인·특가 · 계절·유행)을 붙입니다. 칩을 고르면 제목 입력칸 예시 문구가 그 성격에
+     맞게 바로 바뀌고, 고른 성격(content_type / content_type_label)은 Step 3 요약·
+     복사 텍스트·JSON payload에 함께 남습니다.
    ============================================================ */
 (function () {
   'use strict';
@@ -24,11 +28,20 @@
     try { window.__ocvErrors.push('promise: ' + String(e.reason)); } catch (_) {}
   });
 
-  var APP_VER = 'v1.0.2';
+  var APP_VER = 'v1.0.3';
   var SCHEMA = 'voice-1.0.0';
   var PREVIEW_MS = 5000;
   var BASE_CPS = 5.5;              /* 1.0배속에서 1초에 읽는 글자 수(한국어 기준) */
   var LETTERS = ['A', 'B', 'C'];
+
+  /* v1.0.3 — 영상 성격 4칩 (소재 성격을 한 번만 골라 두면 제목 예시가 따라 바뀝니다) */
+  var CONTENT_TYPES = [
+    { id: 'general', label: '일반·소개', ph: '예: 패딩 슬립온 착용감 · 감자탕 대표 메뉴' },
+    { id: 'new', label: '신상·오픈', ph: '예: 이번 주 출시 신상 슬립온 · 신규 오픈 매장' },
+    { id: 'promo', label: '할인·특가', ph: '예: 패딩 슬립온 2만원대 특가 · 오늘만 반값' },
+    { id: 'season', label: '계절·유행', ph: '예: 영하 10도 한파 대비 슬립온 · 올겨울 유행' }
+  ];
+  var DEFAULT_CONTENT_TYPE = 'general';
 
   /* ============================================================
      1. 영상 목적 4종 — 목소리 추천의 첫 기준
@@ -231,10 +244,12 @@
   var el = {
     step1: $('#step1'), step2: $('#step2'), step3: $('#step3'),
     videoName: $('#videoName'), purposeList: $('#purposeList'), indChips: $('#indChips'),
+    contentTypeChips: $('#contentTypeChips'),
     scriptInput: $('#scriptInput'), scriptCount: $('#scriptCount'), sampleScript: $('#sampleScript'),
     consentBox: $('#consentBox'), pickSummary: $('#pickSummary'), toStep2: $('#toStep2'),
     step2Sub: $('#step2Sub'), voiceList: $('#voiceList'), backTo1: $('#backTo1'),
     doneSub: $('#doneSub'), sumVoice: $('#sumVoice'), sumTrait: $('#sumTrait'),
+    sumContentType: $('#sumContentType'),
     sumAI: $('#sumAI'), sumDensity: $('#sumDensity'), sumMeta: $('#sumMeta'), sumChannel: $('#sumChannel'),
     copyText: $('#copyText'), copyBtn: $('#copyBtn'), jsonText: $('#jsonText'),
     again: $('#again'), newVideo: $('#newVideo'), toast: $('#toast')
@@ -242,6 +257,7 @@
 
   var state = {
     videoName: '',
+    contentType: DEFAULT_CONTENT_TYPE,   /* v1.0.3 — 영상 성격(일반·소개 기본) */
     purposeId: null,
     industryId: '',
     script: '',
@@ -262,6 +278,29 @@
   function purposeObj() {
     for (var i = 0; i < PURPOSES.length; i++) if (PURPOSES[i].id === state.purposeId) return PURPOSES[i];
     return null;
+  }
+
+  /* ---------- v1.0.3: 영상 성격 4칩 ---------- */
+  function contentObj(id) {
+    for (var i = 0; i < CONTENT_TYPES.length; i++) if (CONTENT_TYPES[i].id === id) return CONTENT_TYPES[i];
+    return CONTENT_TYPES[0];
+  }
+  function contentLabel() { return contentObj(state.contentType).label; }
+
+  function renderContentChips() {
+    var cur = contentObj(state.contentType).id;
+    var nodes = el.contentTypeChips ? el.contentTypeChips.querySelectorAll('.ct-chip') : [];
+    for (var i = 0; i < nodes.length; i++) {
+      var on = nodes[i].getAttribute('data-ct') === cur;
+      nodes[i].classList.toggle('on', on);
+      nodes[i].setAttribute('aria-checked', on ? 'true' : 'false');
+    }
+    if (el.videoName) el.videoName.placeholder = contentObj(cur).ph;
+  }
+
+  function setContentType(id) {
+    state.contentType = contentObj(id).id;
+    renderContentChips();
   }
   function industryObj() {
     for (var i = 0; i < INDUSTRIES.length; i++) if (INDUSTRIES[i].id === state.industryId) return INDUSTRIES[i];
@@ -472,7 +511,7 @@
 
     var p = purposeObj();
     if (!okName) {
-      el.pickSummary.innerHTML = '영상 이름을 <b>2글자 이상</b> 적어 주세요.';
+      el.pickSummary.innerHTML = '영상 제목을 <b>2글자 이상</b> 적어 주세요.';
     } else if (!okPurpose) {
       el.pickSummary.innerHTML = '영상 목적을 골라 주세요. 목적에 맞춰 목소리 3가지를 준비합니다.';
     } else if (!okCh) {
@@ -496,7 +535,7 @@
     if (ig) state.igDraft = String(ig.value || '').trim();
     if (tt) state.ttDraft = String(tt.value || '').trim();
 
-    if (state.videoName.length < 2) { toastMsg('영상 이름을 2글자 이상 적어 주세요'); try { el.videoName.focus(); } catch (e) {} return; }
+    if (state.videoName.length < 2) { toastMsg('영상 제목을 2글자 이상 적어 주세요'); try { el.videoName.focus(); } catch (e) {} return; }
     if (!state.purposeId) { toastMsg('영상 목적을 골라 주세요'); return; }
     if (state.consent === true) {
       var inputs = { yt: yt, ig: ig, tt: tt };
@@ -838,6 +877,8 @@
       ts: Date.now(),
       data_source: 'internal_test',
       video_name: state.videoName,
+      content_type: contentObj(state.contentType).id,
+      content_type_label: contentLabel(),
       purpose_id: p.id,
       purpose_name: p.name,
       industry_id: ind ? ind.id : '',
@@ -885,7 +926,8 @@
     var lines = [];
     lines.push('[OrderCut · 음성오더컷] 목소리 요청');
     lines.push('');
-    lines.push('영상 이름: ' + payload.video_name);
+    lines.push('영상 제목: ' + payload.video_name);
+    lines.push('영상 성격: ' + (payload.content_type_label || ''));
     lines.push('영상 목적: ' + payload.purpose_name + (payload.industry_name ? ' · 업종: ' + payload.industry_name : ''));
     lines.push('목소리: ' + v.persona + ' (' + v.display_letter + ')');
     lines.push('성격: ' + v.voice_trait.traits.join(' · '));
@@ -912,6 +954,7 @@
     var payload = buildPayload(card, pos);
 
     el.doneSub.textContent = '‘' + (state.videoName || p.name) + '’에 쓸 목소리로 정리했습니다.';
+    if (el.sumContentType) el.sumContentType.textContent = contentLabel();
     el.sumVoice.textContent = v.persona + ' (' + LETTERS[pos] + '안)';
     el.sumTrait.textContent = v.traits.join(' · ');
     el.sumAI.textContent = card.ai.hookLabel + ' · ' + card.ai.tempoText + ' · ' + card.ai.bgmLabel;
@@ -980,6 +1023,13 @@
       state.videoName = String(el.videoName.value || '').trim();
       refreshNext();
     });
+    if (el.contentTypeChips) {
+      el.contentTypeChips.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('.ct-chip') : null;
+        if (!btn) return;
+        setContentType(btn.getAttribute('data-ct'));
+      });
+    }
     el.scriptInput.addEventListener('input', function () {
       state.script = String(el.scriptInput.value || '');
       el.scriptCount.textContent = state.script.trim().length + '자';
@@ -1004,6 +1054,7 @@
     el.newVideo.addEventListener('click', function () {
       stopPreview();
       state.videoName = '';
+      state.contentType = DEFAULT_CONTENT_TYPE;
       state.purposeId = null;
       state.industryId = '';
       state.script = '';
@@ -1014,6 +1065,7 @@
       el.videoName.value = '';
       el.scriptInput.value = '';
       el.scriptCount.textContent = '0자';
+      renderContentChips();
       var pn = el.purposeList.querySelectorAll('.purpose');
       for (var i = 0; i < pn.length; i++) pn[i].setAttribute('aria-checked', 'false');
       var tn = el.indChips.querySelectorAll('.tag-btn');
@@ -1031,6 +1083,7 @@
   function init() {
     renderPurposes();
     renderIndustries();
+    renderContentChips();
     renderConsent();
     bindConsent();
     bind();
@@ -1046,6 +1099,9 @@
     INDUSTRIES: INDUSTRIES,
     buildCards: buildCards,
     densityOf: densityOf,
+    CONTENT_TYPES: CONTENT_TYPES,
+    setContentType: setContentType,
+    contentLabel: contentLabel,
     errors: window.__ocvErrors
   };
 

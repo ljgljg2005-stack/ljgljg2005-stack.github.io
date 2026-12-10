@@ -1,4 +1,4 @@
-/* OrderCut app v3.6.0 — 배열오더컷
+/* OrderCut app v3.6.1 — 배열오더컷
    · 가변 N컷(4~12) · 사진/동영상 업로드
    · 숏폼 주역 4블록 × 3슬롯 = 12슬롯(S01~S12)에 배치한 배열 3가지 중 1개 선택
    · 채점·가중치·수식은 이 파일에 없습니다. 5컷일 때는 비공개 백엔드(Apps Script)
@@ -20,6 +20,10 @@
      폼 전송 데이터(instagram_url)에 함께 담고, 기존 youtube_url·tiktok_url 은 그대로 둡니다.
    · v3.6.0: 홈페이지(/ordercut/)와 배열오더컷(/ordercut/array/)을 나눕니다. 앱·서비스워커·
      매니페스트·성과 기록 링크가 모두 /ordercut/array/ 기준으로 동작합니다.
+   · v3.6.1: Step 1 ‘이번 영상 제목’ 안에 영상 성격 4칩(일반·소개 기본 · 신상·오픈 ·
+     할인·특가 · 계절·유행)을 말머리처럼 붙입니다. 칩을 고르면 제목 입력칸 예시 문구가
+     그 성격에 맞게 바로 바뀌고, 고른 성격(content_type / content_type_label)은
+     top3 JSON·폼 전송 payload·이 기기 기록·복사본에 함께 남습니다.
 */
 (function () {
   'use strict';
@@ -33,7 +37,7 @@
     try { window.__ocErrors.push('promise: ' + String(e.reason)); } catch (_) {}
   });
 
-  var APP_VER = 'v3.6.0';
+  var APP_VER = 'v3.6.1';
   var SITE_URL = 'https://ljgljg2005-stack.github.io/ordercut/array/';
   var D3_MS = 72 * 60 * 60 * 1000;   /* 게시 3일(72시간) 뒤 성과 기록 */
 
@@ -42,6 +46,15 @@
   var DEFAULT_CUTS = 5;
   var BLOCKS = 4;
   var SLOTS_PER_BLOCK = 3;
+
+  /* v3.6.1 — 영상 성격 4칩 (소재 성격을 한 번만 골라 두면 제목 예시가 따라 바뀝니다) */
+  var CONTENT_TYPES = [
+    { id: 'general', label: '일반·소개', ph: '예: 패딩 슬립온 착용감 · 감자탕 대표 메뉴' },
+    { id: 'new', label: '신상·오픈', ph: '예: 이번 주 출시 신상 슬립온 · 신규 오픈 매장' },
+    { id: 'promo', label: '할인·특가', ph: '예: 패딩 슬립온 2만원대 특가 · 오늘만 반값' },
+    { id: 'season', label: '계절·유행', ph: '예: 영하 10도 한파 대비 슬립온 · 올겨울 유행' }
+  ];
+  var DEFAULT_CONTENT_TYPE = 'general';
 
   /* ============================================================
      1. 영상 목적 4종 — 목적별 컷 역할 12개
@@ -394,7 +407,7 @@
     perfList: $('#perfList'), exportCsv: $('#exportCsv'), exportJson: $('#exportJson'),
     installBtn: $('#installBtn'), toast: $('#toast'),
     memoInput: $('#memoInput'), memoDone: $('#memoDone'),   /* v3.3.1에서 입력칸 제거 — 남는 참조는 null */
-    videoName: $('#videoName'),
+    videoName: $('#videoName'), contentTypeChips: $('#contentTypeChips'),
     foot: $('#foot'), toPerf: $('#toPerf'), backToOrder: $('#backToOrder')
   };
 
@@ -419,6 +432,7 @@
     step3At: 0,
     chosen: null,
     memo: '',
+    contentType: DEFAULT_CONTENT_TYPE,   /* v3.6.1 — 영상 성격(일반·소개 기본) */
     reaction: null,
     perfSessionId: '',
     consent: readConsent(),      /* true | false | null(아직 안 물음) */
@@ -567,6 +581,45 @@
 
   function videoNameOk() {
     return String(state.memo || '').trim().length >= 2;
+  }
+
+  /* ---------- v3.6.1: 영상 성격 4칩 ---------- */
+  function contentObj(id) {
+    for (var i = 0; i < CONTENT_TYPES.length; i++) if (CONTENT_TYPES[i].id === id) return CONTENT_TYPES[i];
+    return CONTENT_TYPES[0];
+  }
+  function contentLabel() { return contentObj(state.contentType).label; }
+
+  function renderContentChips() {
+    var cur = contentObj(state.contentType).id;
+    var nodes = el.contentTypeChips ? el.contentTypeChips.querySelectorAll('.ct-chip') : [];
+    for (var i = 0; i < nodes.length; i++) {
+      var on = nodes[i].getAttribute('data-ct') === cur;
+      nodes[i].classList.toggle('on', on);
+      nodes[i].setAttribute('aria-checked', on ? 'true' : 'false');
+    }
+    if (el.videoName) el.videoName.placeholder = contentObj(cur).ph;
+  }
+
+  function setContentType(id) {
+    var c = contentObj(id);
+    state.contentType = c.id;
+    renderContentChips();
+    var ch = state.chosen;
+    if (!ch || (ch.contentType === c.id && ch.contentTypeLabel === c.label)) return;
+    if (ch) {
+      ch.contentType = c.id;
+      ch.contentTypeLabel = c.label;
+      var sessions = lsGet(K_SESSIONS, []);
+      for (var i = 0; i < sessions.length; i++) {
+        if (sessions[i] && sessions[i].id === ch.id) {
+          sessions[i].contentType = c.id;
+          sessions[i].contentTypeLabel = c.label;
+        }
+      }
+      lsSet(K_SESSIONS, sessions);
+      if (el.copyText) el.copyText.textContent = copySummary(ch);
+    }
   }
 
   /* 다음 버튼 — 목적 선택 + 이번 영상 이름(2글자 이상)이 모두 되어야 열립니다 */
@@ -1486,10 +1539,12 @@
     var chosen = {
       id: newSessionId(),
       ts: Date.now(),
-      schema: 'v3.5.2',
+      schema: 'v3.6.1',
       appVersion: APP_VER,
       shootMode: state.mode,
       memo: state.memo || '',
+      contentType: contentObj(state.contentType).id,
+      contentTypeLabel: contentLabel(),
       consentD3: state.consent === true,
       youtubeChannel: state.consent === true ? normChannel(state.ytChannel, 'yt') : '',
       instagramChannel: state.consent === true ? normChannel(state.igChannel, 'ig') : '',
@@ -1586,11 +1641,13 @@
       });
     }
     return {
-      schema_version: 'v3.5.2',
+      schema_version: 'v3.6.1',
       app_version: APP_VER,
       shoot_mode: ch.shootMode === 'plan' ? 'plan' : 'real',
       session_id: ch.id,
       memo: ch.memo || '',
+      content_type: ch.contentType || DEFAULT_CONTENT_TYPE,
+      content_type_label: ch.contentTypeLabel || contentObj(ch.contentType).label,
       consent_d3: ch.consentD3 === true,
       youtube_channel: ch.youtubeChannel || '',
       instagram_channel: ch.instagramChannel || '',
@@ -1672,6 +1729,7 @@
       lbl(VIS_SPEC, 'motion', ch.visual.vis_motion) + ' · ' + lbl(VIS_SPEC, 'rhythm', ch.visual.vis_rhythm));
     lines.push('규격: 1080×1920 · 30fps · 음량 -14 LUFS / True Peak -1.0 dBTP');
     if (ch.memo) lines.push('이번 영상: ' + ch.memo);
+    lines.push('영상 성격: ' + (ch.contentTypeLabel || contentObj(ch.contentType).label));
     lines.push('');
     lines.push(ch.consentD3
       ? '[세션 ID: ' + ch.id + ' | 성과 자동 기록: ' + d3Link(ch.id) + ']'
@@ -1975,7 +2033,7 @@
   function exportJson() {
     var data = {
       app: 'OrderCut',
-      schema_version: 'v3.5.2',
+      schema_version: 'v3.6.1',
       exported_at: new Date().toISOString(),
       sessions: lsGet(K_SESSIONS, []),
       performances: lsGet(K_PERF, []),
@@ -2084,10 +2142,12 @@
     state.pickIdx = -1;
     state.chosen = null;
     state.memo = '';
+    state.contentType = DEFAULT_CONTENT_TYPE;
     state.cardsFrom = '';
     state.consentEditing = false;
     state.memo = '';
     if (el.videoName) el.videoName.value = '';
+    renderContentChips();
     refreshNextState();
     renderCutGrid(false);
     showStep(1);
@@ -2110,6 +2170,15 @@
     el.videoName.addEventListener('input', function () {
       setMemo(el.videoName.value);
       refreshNextState();
+    });
+  }
+
+  /* v3.6.1 — 영상 성격 4칩 (하나만 선택) */
+  if (el.contentTypeChips) {
+    el.contentTypeChips.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.ct-chip') : null;
+      if (!btn) return;
+      setContentType(btn.getAttribute('data-ct'));
     });
   }
 
@@ -2214,6 +2283,7 @@
 
   renderPurposes();
   renderIndustries();
+  renderContentChips();
   renderModeUI();
   renderCutGrid(false);
   sessionOptions();
@@ -2242,6 +2312,7 @@
     APP_VER: APP_VER, dueSessions: dueSessions,
     d3Link: d3Link, prefSession: prefSession,
     setMemo: setMemo, copySummaryOf: copySummary,
+    CONTENT_TYPES: CONTENT_TYPES, setContentType: setContentType, contentLabel: contentLabel,
     readConsent: readConsent, saveConsent: saveConsent, renderCards: renderCards,
     consentRowHTML: consentRowHTML, channelHandle: channelHandle, normChannel: normChannel,
     readChannel: readChannel, saveChannel: saveChannel
