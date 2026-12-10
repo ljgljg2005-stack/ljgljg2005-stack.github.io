@@ -1,5 +1,5 @@
 /* ============================================================
-   OrderCut · 영상오더컷 (v1.0.0)
+   OrderCut · 영상오더컷 (v1.0.1)
    · 화면에는 '화면 구성' 선택만 제시합니다(배열·음성 선택 없음).
    · 영상 목적 + 원본 재료 구도(raw_shot_meta)에 맞는 화면 구성 3가지를
      'A안 · B안 · C안'으로 보여 주고, 표시 순서는 그릴 때마다 Fisher–Yates로
@@ -10,6 +10,8 @@
      목적·화면 구성에 맞춰 AI가 자동으로 정합니다(카드에 1줄 안내).
    · 화면 구성 축 전용 백엔드 연결 전이므로 확정 시 이 기기에 저장하고,
      추후 연동용 payload 구조를 화면에 함께 보여 줍니다.
+   · v1.0.1: 3안의 컷 호흡이 가능한 한 서로 다르게 잡히도록 수정(사진 위주에서
+     1.5~2.5초 빠른 컷을 쓰지 않는 규칙은 그대로).
    ============================================================ */
 (function () {
   'use strict';
@@ -22,7 +24,7 @@
     try { window.__ocvErrors.push('promise: ' + String(e.reason)); } catch (_) {}
   });
 
-  var APP_VER = 'v1.0.0';
+  var APP_VER = 'v1.0.1';
   var SCHEMA = 'visual-1.0.0';
   var LETTERS = ['A', 'B', 'C'];
   var K_LAST = 'ordercut.visual.last.v1';
@@ -751,9 +753,18 @@
              find(function (x) { return x !== c1 && x !== c2 && x.layout !== c1.layout && x.layout !== c2.layout; }) ||
              find(function (x) { return x !== c1 && x !== c2; }) || combos[0];
 
+    /* 3안이 같은 컷 호흡으로 겹치지 않게, 목적·재료가 허용하는 호흡을 하나씩 다르게 잡습니다 */
+    var allowed = rhythms.filter(function (r) { return !(state.ratio === 'photo' && r === 'fast'); });
+    if (!allowed.length) allowed = ['mid'];
+    var usedRhythm = {};
     var picked = [c1, c2, c3].map(function (x, idx) {
-      /* 3안이 같은 컷 호흡으로 겹치지 않게, 목적이 허용하는 호흡 안에서 다르게 잡습니다 */
-      var rr = rhythms[idx % rhythms.length];
+      var rr = null;
+      for (var k = 0; k < allowed.length; k++) {
+        var cand = allowed[(idx + k) % allowed.length];
+        if (!usedRhythm[cand]) { rr = cand; break; }
+      }
+      if (!rr) rr = allowed[idx % allowed.length];
+      usedRhythm[rr] = 1;
       var sub = subFor(p.subs, idx, rr);
       var rec = reconcile(x.hook, x.layout, rr, sub);
       return {
