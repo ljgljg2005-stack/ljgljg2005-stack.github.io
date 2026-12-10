@@ -1,5 +1,5 @@
 /* ============================================================
-   OrderCut · 음성오더컷 (v1.0.3)
+   OrderCut · 음성오더컷 (v1.0.4)
    · 화면에는 목소리 선택만 제시합니다(배열·영상 선택 없음).
    · 목적·업종에 어울리는 한국어 목소리 3가지를 'A안 · B안 · C안'으로 보여 주고,
      표시 순서는 화면에 그릴 때마다 Fisher–Yates로 섞습니다(위치 편향 방지).
@@ -16,6 +16,11 @@
      할인·특가 · 계절·유행)을 붙입니다. 칩을 고르면 제목 입력칸 예시 문구가 그 성격에
      맞게 바로 바뀌고, 고른 성격(content_type / content_type_label)은 Step 3 요약·
      복사 텍스트·JSON payload에 함께 남습니다.
+   · v1.0.4: Step 1에 '사용 중인 TTS' 4칩(타입캐스트 · 일레븐랩스 · 캡컷 · 무료, 기본 무료)을
+     넣습니다. 고른 환경은 이 기기에 기억하고(ordercut.voice.tts_env), Step 3 요약·복사
+     텍스트·JSON payload(tts_env / tts_env_label / voice.tts_provider / tts_params.env)에
+     담아 그 환경에서 실제로 쓸 수 있는 목소리로 입히게 합니다. 목소리 성격(persona)은
+     TTS 회사가 바뀌어도 그대로 쓰고, 실제 voice_id는 연결 시 확정합니다.
    ============================================================ */
 (function () {
   'use strict';
@@ -28,8 +33,8 @@
     try { window.__ocvErrors.push('promise: ' + String(e.reason)); } catch (_) {}
   });
 
-  var APP_VER = 'v1.0.3';
-  var SCHEMA = 'voice-1.0.0';
+  var APP_VER = 'v1.0.4';
+  var SCHEMA = 'voice-1.1.0';
   var PREVIEW_MS = 5000;
   var BASE_CPS = 5.5;              /* 1.0배속에서 1초에 읽는 글자 수(한국어 기준) */
   var LETTERS = ['A', 'B', 'C'];
@@ -42,6 +47,17 @@
     { id: 'season', label: '계절·유행', ph: '예: 영하 10도 한파 대비 슬립온 · 올겨울 유행' }
   ];
   var DEFAULT_CONTENT_TYPE = 'general';
+
+  /* v1.0.4 — 사용 중인 TTS 4칩 (한국어 숏폼 음성 품질 순서, 사용자 확정)
+     · 목소리 성격(persona)은 어느 회사에서나 그대로 쓰고, provider·model만 환경에 맞춥니다.
+     · voice_id는 백엔드가 붙일 때 확정하므로 여기서는 타입캐스트 후보 id만 그대로 넘깁니다. */
+  var TTS_ENVS = [
+    { id: 'typecast',   label: '타입캐스트', provider: 'typecast',   model: 'ssfm-v31' },
+    { id: 'elevenlabs', label: '일레븐랩스', provider: 'elevenlabs', model: 'eleven_multilingual_v2' },
+    { id: 'capcut',     label: '캡컷',       provider: 'capcut',     model: '' },
+    { id: 'free',       label: '무료',       provider: 'free',       model: 'edge-tts' }
+  ];
+  var DEFAULT_TTS_ENV = 'free';
 
   /* ============================================================
      1. 영상 목적 4종 — 목소리 추천의 첫 기준
@@ -177,6 +193,7 @@
   var K_IG_CH = 'ordercut_ig_channel';
   var K_TT_CH = 'ordercut_tt_channel';
   var K_LAST = 'ordercut.voice.last.v1';
+  var K_TTS = 'ordercut.voice.tts_env';   /* v1.0.4 — 사용 중인 TTS(기기에 기억) */
 
   function readConsent() {
     try {
@@ -200,6 +217,13 @@
   }
   function saveLast(payload) {
     try { localStorage.setItem(K_LAST, JSON.stringify(payload)); } catch (e) {}
+  }
+  function readTtsEnv() {
+    try {
+      var v = String(localStorage.getItem(K_TTS) || '').trim();
+      for (var i = 0; i < TTS_ENVS.length; i++) if (TTS_ENVS[i].id === v) return v;
+    } catch (e) {}
+    return DEFAULT_TTS_ENV;
   }
 
   /* 화면 표시용 짧은 이름 — '@내채널' (주소로 넣어도 핸들만 남깁니다) */
@@ -244,7 +268,8 @@
   var el = {
     step1: $('#step1'), step2: $('#step2'), step3: $('#step3'),
     videoName: $('#videoName'), purposeList: $('#purposeList'), indChips: $('#indChips'),
-    contentTypeChips: $('#contentTypeChips'),
+    contentTypeChips: $('#contentTypeChips'), ttsChips: $('#ttsChips'),
+    sumTts: $('#sumTts'),
     scriptInput: $('#scriptInput'), scriptCount: $('#scriptCount'), sampleScript: $('#sampleScript'),
     consentBox: $('#consentBox'), pickSummary: $('#pickSummary'), toStep2: $('#toStep2'),
     step2Sub: $('#step2Sub'), voiceList: $('#voiceList'), backTo1: $('#backTo1'),
@@ -258,6 +283,7 @@
   var state = {
     videoName: '',
     contentType: DEFAULT_CONTENT_TYPE,   /* v1.0.3 — 영상 성격(일반·소개 기본) */
+    ttsEnv: readTtsEnv(),                /* v1.0.4 — 사용 중인 TTS(무료 기본) */
     purposeId: null,
     industryId: '',
     script: '',
@@ -301,6 +327,31 @@
   function setContentType(id) {
     state.contentType = contentObj(id).id;
     renderContentChips();
+  }
+
+  /* ---------- v1.0.4: 사용 중인 TTS 4칩 ---------- */
+  function ttsEnvObj(id) {
+    var key = String(id || state.ttsEnv || '');
+    for (var i = 0; i < TTS_ENVS.length; i++) if (TTS_ENVS[i].id === key) return TTS_ENVS[i];
+    for (var j = 0; j < TTS_ENVS.length; j++) if (TTS_ENVS[j].id === DEFAULT_TTS_ENV) return TTS_ENVS[j];
+    return TTS_ENVS[TTS_ENVS.length - 1];
+  }
+  function ttsEnvLabel() { return ttsEnvObj().label; }
+
+  function renderTtsChips() {
+    var cur = ttsEnvObj().id;
+    var nodes = el.ttsChips ? el.ttsChips.querySelectorAll('.tag-btn') : [];
+    for (var i = 0; i < nodes.length; i++) {
+      var on = nodes[i].getAttribute('data-tts') === cur;
+      nodes[i].classList.toggle('on', on);
+      nodes[i].setAttribute('aria-checked', on ? 'true' : 'false');
+    }
+  }
+
+  function setTtsEnv(id) {
+    state.ttsEnv = ttsEnvObj(id).id;
+    try { localStorage.setItem(K_TTS, state.ttsEnv); } catch (e) {}
+    renderTtsChips();
   }
   function industryObj() {
     for (var i = 0; i < INDUSTRIES.length; i++) if (INDUSTRIES[i].id === state.industryId) return INDUSTRIES[i];
@@ -868,6 +919,7 @@
   function buildPayload(card, pos) {
     var p = purposeObj();
     var ind = industryObj();
+    var env = ttsEnvObj();
     var v = card.voice;
     var den = densityOf(card);
     return {
@@ -879,6 +931,8 @@
       video_name: state.videoName,
       content_type: contentObj(state.contentType).id,
       content_type_label: contentLabel(),
+      tts_env: env.id,
+      tts_env_label: env.label,
       purpose_id: p.id,
       purpose_name: p.name,
       industry_id: ind ? ind.id : '',
@@ -888,8 +942,10 @@
         display_letter: LETTERS[pos] + '안',
         display_position: pos,
         engine_rank: card.rank,
-        tts_provider: v.provider,
-        voice_id: v.voiceId,
+        tts_provider: env.provider,
+        tts_env: env.id,
+        catalog_provider: v.provider,
+        voice_id: env.id === 'typecast' ? v.voiceId : 'pending_bind',
         voice_id_status: 'pending_provider_bind',
         persona: v.persona,
         voice_trait: {
@@ -908,7 +964,8 @@
         target_sec: den.sec
       },
       tts_params: {
-        model: 'ssfm-v31',
+        env: env.id,
+        model: env.model,
         emotion: card.ai.hookId === '차분·검증' ? 'normal' : 'toneup',
         audio_tempo: card.ai.tempo
       },
@@ -928,6 +985,7 @@
     lines.push('');
     lines.push('영상 제목: ' + payload.video_name);
     lines.push('영상 성격: ' + (payload.content_type_label || ''));
+    lines.push('사용 TTS: ' + (payload.tts_env_label || ''));
     lines.push('영상 목적: ' + payload.purpose_name + (payload.industry_name ? ' · 업종: ' + payload.industry_name : ''));
     lines.push('목소리: ' + v.persona + ' (' + v.display_letter + ')');
     lines.push('성격: ' + v.voice_trait.traits.join(' · '));
@@ -949,12 +1007,14 @@
 
   function renderStep3(card, pos) {
     var p = purposeObj();
+    var env = ttsEnvObj();
     var v = card.voice;
     var den = densityOf(card);
     var payload = buildPayload(card, pos);
 
     el.doneSub.textContent = '‘' + (state.videoName || p.name) + '’에 쓸 목소리로 정리했습니다.';
     if (el.sumContentType) el.sumContentType.textContent = contentLabel();
+    if (el.sumTts) el.sumTts.textContent = env.label;
     el.sumVoice.textContent = v.persona + ' (' + LETTERS[pos] + '안)';
     el.sumTrait.textContent = v.traits.join(' · ');
     el.sumAI.textContent = card.ai.hookLabel + ' · ' + card.ai.tempoText + ' · ' + card.ai.bgmLabel;
@@ -962,7 +1022,8 @@
       (den.chars
         ? ' · 대본 ' + den.chars + '자 (약 ' + den.sec + '초 분량)'
         : ' · 15초에 약 ' + Math.round(den.cps * 15) + '자');
-    el.sumMeta.textContent = v.providerLabel + ' ' + v.voiceId + ' · ' +
+    el.sumMeta.textContent = env.label + ' ' +
+      (env.id === 'typecast' ? v.voiceId : '목소리 ID 연결 전') + ' · ' +
       (v.gender === 'male' ? '남성' : '여성') + ' · ' + v.age;
     if (el.sumChannel) {
       var chNames = [];
@@ -1030,6 +1091,13 @@
         setContentType(btn.getAttribute('data-ct'));
       });
     }
+    if (el.ttsChips) {
+      el.ttsChips.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('.tag-btn') : null;
+        if (!btn || !btn.getAttribute('data-tts')) return;
+        setTtsEnv(btn.getAttribute('data-tts'));
+      });
+    }
     el.scriptInput.addEventListener('input', function () {
       state.script = String(el.scriptInput.value || '');
       el.scriptCount.textContent = state.script.trim().length + '자';
@@ -1084,6 +1152,7 @@
     renderPurposes();
     renderIndustries();
     renderContentChips();
+    renderTtsChips();
     renderConsent();
     bindConsent();
     bind();
@@ -1100,6 +1169,9 @@
     buildCards: buildCards,
     densityOf: densityOf,
     CONTENT_TYPES: CONTENT_TYPES,
+    TTS_ENVS: TTS_ENVS,
+    ttsEnvObj: ttsEnvObj,
+    setTtsEnv: setTtsEnv,
     setContentType: setContentType,
     contentLabel: contentLabel,
     errors: window.__ocvErrors
