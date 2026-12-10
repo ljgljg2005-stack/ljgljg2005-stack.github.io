@@ -1,0 +1,142 @@
+/* OrderCut 홈페이지 — /ordercut/ (v1.0.0) */
+:root{
+  --bg:#f6f5f1;
+  --bg-2:#efece4;
+  --card:#ffffff;
+  --ink:#12151a;
+  --ink-2:#333a43;
+  --muted:#6b727a;
+  --line:#e7e4db;
+  --line-2:#dcd8cc;
+  --accent:#e8402a;
+  --accent-2:#ff7a33;
+  --accent-soft:#fff1ec;
+  --good:#1c8f52;
+  --radius:18px;
+  --shadow:0 1px 2px rgba(18,21,26,.045), 0 10px 28px rgba(18,21,26,.06);
+  --max:520px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  font-size:15.5px;line-height:1.62;letter-spacing:-.012em;
+  word-break:keep-all;-webkit-font-smoothing:antialiased;
+  padding-bottom:calc(env(safe-area-inset-bottom) + 30px);
+}
+h1,h2,h3,p{margin:0}
+a{color:inherit;text-decoration:none}
+img,svg{display:block}
+::selection{background:rgba(232,64,42,.16)}
+
+/* ---------- header ---------- */
+.hdr{
+  position:sticky;top:0;z-index:40;
+  background:rgba(246,245,241,.86);
+  -webkit-backdrop-filter:saturate(140%) blur(14px);
+  backdrop-filter:saturate(140%) blur(14px);
+  border-bottom:1px solid rgba(231,228,219,.9);
+}
+.hdr-in{max-width:var(--max);margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.logo{width:34px;height:34px;flex:none;border-radius:10px}
+.brand-txt{display:flex;flex-direction:column;line-height:1.12}
+.brand-txt b{font-size:16.5px;letter-spacing:-.03em;font-weight:800}
+.brand-txt i{font-style:normal;font-size:11px;color:var(--muted);letter-spacing:0;margin-top:2px}
+.hdr-cta{
+  display:inline-flex;align-items:center;height:32px;padding:0 13px;border-radius:999px;
+  background:var(--ink);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:-.01em;flex:none;
+}
+
+/* ---------- layout ---------- */
+.wrap{max-width:var(--max);margin:0 auto;padding:0 16px}
+.sec{margin-top:30px}
+.sec-h{display:block;margin-bottom:12px}
+.sec-h h2{font-size:18.5px;letter-spacing:-.035em;font-weight:800}
+.sec-h span{display:block;margin-top:2px;font-size:12px;color:var(--muted);letter-spacing:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+/* ---------- hero ---------- */
+.hero{padding:26px 0 4px}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 11px;border-radius:999px;background:var(--accent-soft);
+  color:#b8321f;font-size:11.5px;font-weight:800;letter-spacing:.01em;
+}
+.hero h1{margin-top:14px;font-size:30px;line-height:1.28;letter-spacing:-.045em;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .lede{margin-top:12px;color:var(--ink-2);font-size:15px;line-height:1.66}
+.hero .lede b{font-weight:800}
+
+/* ---------- CTA ---------- */
+.cta-box{margin-top:20px}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;height:56px;border-radius:15px;border:0;
+  background:linear-gradient(180deg,#12151a,#2a2f36);color:#fff;
+  font-size:16.5px;font-weight:800;letter-spacing:-.02em;cursor:pointer;
+  box-shadow:0 8px 20px rgba(18,21,26,.18), inset 0 1px 0 rgba(255,255,255,.09);
+}
+.btn:active{transform:translateY(1px);box-shadow:0 4px 12px rgba(18,21,26,.16)}
+.btn .arw{width:17px;height:17px;flex:none;opacity:.9}
+.cta-sub{margin-top:9px;text-align:center;font-size:12.5px;color:var(--muted)}
+.cta-sub b{color:var(--ink-2);font-weight:700}
+
+/* ---------- 12슬롯 미니 보드 ---------- */
+.board{margin-top:18px;padding:14px;border-radius:16px;background:var(--bg-2);border:1px solid var(--line-2)}
+.board-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.board-h b{font-size:11.5px;color:var(--ink-2);letter-spacing:.02em}
+.board-h i{font-style:normal;font-size:11px;color:var(--muted);letter-spacing:0}
+.blocks{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.block{background:#fff;border:1px solid var(--line);border-radius:11px;padding:8px 9px}
+.block span{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.04em;margin-bottom:6px}
+.slots{display:flex;gap:4px}
+.slot{flex:1;height:20px;border-radius:5px;background:#eceade}
+.slot.on{background:linear-gradient(180deg,#ff8a3d,#e8402a)}
+.block.pick{border-color:#ffd2c4;box-shadow:0 0 0 2px rgba(232,64,42,.08)}
+
+/* ---------- feature cards ---------- */
+.feat{display:grid;gap:10px}
+.feat .card{padding:15px 16px;display:flex;gap:12px;align-items:flex-start}
+.fic{
+  flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+  background:var(--accent-soft);color:var(--accent);
+}
+.fic svg{width:20px;height:20px}
+.feat h3{font-size:15px;font-weight:800;letter-spacing:-.03em}
+.feat p{margin-top:3px;font-size:13.5px;color:var(--muted);line-height:1.55}
+
+/* ---------- steps ---------- */
+.steps{display:grid;gap:0;padding:4px 16px 6px}
+.step{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}
+.step-n{
+  flex:none;width:24px;height:24px;border-radius:999px;background:var(--ink);color:#fff;
+  font-size:12px;font-weight:800;display:grid;place-items:center;margin-top:2px;
+}
+.step b{display:block;font-size:14.5px;font-weight:800;letter-spacing:-.03em}
+.step p{margin-top:2px;font-size:13px;color:var(--muted)}
+
+/* ---------- purposes ---------- */
+.purposes{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
+.pill{
+  display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;
+  background:#fff;border:1px solid var(--line-2);font-size:12.5px;color:var(--ink-2);font-weight:700;
+}
+
+/* ---------- voice link ---------- */
+.voice-box{margin-top:26px;padding:4px}
+.voice-link{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:13px 15px;border-radius:14px;background:#fff;border:1px dashed var(--line-2);
+}
+.voice-link .vl-t{display:flex;flex-direction:column;line-height:1.35}
+.voice-link .vl-t b{font-size:13.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink-2)}
+.voice-link .vl-t i{font-style:normal;font-size:11.5px;color:var(--muted)}
+.voice-link .vl-go{font-size:12px;color:var(--accent);font-weight:800;flex:none}
+
+/* ---------- footer ---------- */
+.foot{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);text-align:center}
+.foot p{font-size:11.5px;color:var(--muted);line-height:1.7}
+.foot b{color:var(--ink-2);font-weight:800}

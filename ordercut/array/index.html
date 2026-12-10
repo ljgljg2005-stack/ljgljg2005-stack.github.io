@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OrderCut · 배열오더컷 (12슬롯)</title>
+<meta name="description" content="내 가게·상품 영상을 4블록 × 3슬롯 = 12슬롯에 배치한 3가지 배열로 골라 드립니다. 컷은 4~12개까지, 사진과 동영상 모두. 게시 3일 뒤 성과로 다음 배열이 더 정확해집니다.">
+<meta name="theme-color" content="#F6F5F1">
+<link rel="canonical" href="https://ljgljg2005-stack.github.io/ordercut/array/">
+<link rel="manifest" href="/ordercut/array/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/ordercut/array/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OrderCut">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="OrderCut">
+<meta property="og:title" content="OrderCut · 배열오더컷 (12슬롯)">
+<meta property="og:description" content="컷 4~12개를 4블록 × 3슬롯 12칸에 배치한 배열 3가지. 찍어 둔 파일이면 편집 순서표로, 촬영 전이면 촬영표로 바로 씁니다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ljgljg2005-stack.github.io/ordercut/array/">
+<meta property="og:locale" content="ko_KR">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23121519'/%3E%3Cg fill='%23FF6A2B'%3E%3Crect x='7' y='13' width='3' height='11' rx='1.5'/%3E%3Crect x='12' y='10' width='3' height='14' rx='1.5'/%3E%3Crect x='17' y='12' width='3' height='12' rx='1.5'/%3E%3Crect x='22' y='15' width='3' height='9' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="/ordercut/array/styles.css?v=3.6.0">
+<script src="/ordercut/array/config.js?v=3.6.0"></script>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="/ordercut/" aria-label="OrderCut 홈페이지">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="#121519"/>
+        <rect x="7" y="13" width="3" height="11" rx="1.5" fill="#FF6A2B"/>
+        <rect x="12" y="10" width="3" height="14" rx="1.5" fill="#FF8A3D"/>
+        <rect x="17" y="12" width="3" height="12" rx="1.5" fill="#FFB24D"/>
+        <rect x="22" y="15" width="3" height="9" rx="1.5" fill="#FFD08A"/>
+      </svg>
+      <span class="brand-txt"><b>OrderCut</b><i>배열오더컷 · 12슬롯</i></span>
+    </a>
+    <button id="installBtn" class="btn-install" hidden>홈 화면에 추가</button>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+
+  <!-- ===== 배열 잡기 ===== -->
+  <section class="view" id="view-order">
+
+    <div class="hero" id="hero">
+      <p class="eyebrow">배열오더컷 · 12슬롯</p>
+      <h1>내 가게 영상,<br><em>어떤 순서로</em> 붙일까</h1>
+      <p class="lede">컷 <b>4~12개</b>로 <b>4블록 × 3슬롯 = 12슬롯</b>에 배치한 <b>배열 3가지</b>를 보여 드립니다. 찍어 둔 파일이 있으면 편집 순서표로, 아직 촬영 전이면 촬영표로 바로 씁니다. 게시 3일 뒤 성과가 쌓이면 다음 배열이 더 정확해집니다.</p>
+    </div>
+
+    <!-- step 1 -->
+    <section class="card step" id="step1">
+      <div class="step-h">
+        <span class="step-n">1</span>
+        <div>
+          <h2>어떤 목적의 영상인가요?</h2>
+          <p>목적을 고르면 그 목적에 맞춰 배열 3가지를 만듭니다.</p>
+        </div>
+      </div>
+      <div class="field name-field">
+        <label for="videoName">이번 영상 이름 <span class="req">필수</span></label>
+        <input type="text" id="videoName" maxlength="40" autocomplete="off" placeholder="예: 감자탕 신메뉴 · 패딩 슬립온">
+        <p class="name-hint">제작하시는 영상이나 상품 이름을 짧게 적어 주세요.</p>
+      </div>
+
+      <div class="purpose-list" id="purposeList" role="radiogroup" aria-label="영상 목적"></div>
+
+      <div class="ind-tag">
+        <p class="ind-h"><b>참고 업종</b> <span>선택 사항 — 고르면 컷 역할 이름이 그 업종에 맞게 바뀝니다.</span></p>
+        <div class="tag-row" id="indChips" role="radiogroup" aria-label="참고 업종"></div>
+      </div>
+
+      <p class="pick-summary" id="pickSummary"></p>
+
+      <button class="btn primary wide" id="toStep2" disabled>다음 · 컷 올리기</button>
+    </section>
+
+    <!-- step 2 -->
+    <section class="card step" id="step2" hidden>
+      <div class="step-h">
+        <span class="step-n">2</span>
+        <div>
+          <h2 id="step2Title">컷을 올려 주세요</h2>
+          <p id="step2Sub">사진도 동영상도 됩니다. 동영상은 첫 장면을 이 기기에서 꺼내 씁니다.</p>
+        </div>
+      </div>
+
+      <div class="mode-seg" id="modeSeg" role="radiogroup" aria-label="제작 방식">
+        <button type="button" class="mode-btn" data-mode="real" role="radio" aria-checked="true">
+          <span class="mb-emoji" aria-hidden="true">📸</span>
+          <span class="mb-txt"><b>찍어 둔 파일 있음</b><i>실사 · 편집 순서 짜기</i></span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="plan" role="radio" aria-checked="false">
+          <span class="mb-emoji" aria-hidden="true">🎬</span>
+          <span class="mb-txt"><b>아직 촬영 전</b><i>촬영표 먼저 짜기</i></span>
+        </button>
+      </div>
+
+      <div class="cut-tools">
+        <span class="cut-count"><b id="cutCount">5</b>컷</span>
+        <span class="cut-rule">최소 4컷 · 최대 12컷</span>
+      </div>
+
+      <div class="cut-grid" id="cutGrid"></div>
+
+      <button class="btn add-cut" id="addCut" type="button">+ 컷 추가 (최대 12컷)</button>
+
+      <p class="hint-line" id="roleHint"></p>
+
+      <div class="row-btns">
+        <button class="btn ghost" id="sampleBtn" type="button">예시 컷으로 채우기</button>
+        <button class="btn primary" id="toResult" type="button" disabled>배열 3가지 보기</button>
+      </div>
+      <button class="btn link" id="backTo1" type="button">← 목적 다시 고르기</button>
+    </section>
+
+    <!-- step 3 -->
+    <section class="step" id="step3" hidden>
+      <div class="step-h bare">
+        <span class="step-n">3</span>
+        <div>
+          <h2 id="step3Title">배열 A·B·C안 중 하나를 고르세요</h2>
+          <p id="resSub">4블록 × 3슬롯(S01~S12)에 컷을 배치한 3가지 안입니다.</p>
+        </div>
+      </div>
+
+      <div class="fair-note" role="note" aria-label="A·B·C안 선택 안내">
+        <b class="fn-t">A안만 고르지 마세요</b>
+        <p class="fn-p">무조건 A안만 고르지 마시고 A·B·C안 모두 살펴보세요. 내 채널 조회수가 가장 잘 나올 구성을 직접 골라 주실수록 조회수 올리기에 유리합니다.</p>
+      </div>
+
+      <div class="legend" id="flowLegend"></div>
+
+      <div id="seqList" class="res-list"></div>
+
+      <button class="btn link" id="backTo2" type="button">← 컷 다시 고르기</button>
+    </section>
+
+    <!-- step 4 -->
+    <section class="card step done" id="step4" hidden>
+      <div class="done-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h2 id="doneTitle">배열을 확정했습니다</h2>
+      <p class="done-sub" id="doneSub"></p>
+
+      <div class="final-board" id="finalBoard"></div>
+
+      <div class="order-line">
+        <span class="ol-label">컷 번호 순서</span>
+        <b id="orderNums">3 → 1 → 5 → 2 → 4</b>
+      </div>
+
+      <ol class="final-roles" id="finalRoles"></ol>
+
+      <details class="prod" id="prodBox">
+        <summary>제작 기본 세팅 보기 <span>(참고 · 그대로 써도 됩니다)</span></summary>
+        <div class="recipe-tables">
+          <section class="recipe-block">
+            <h3><span class="rb-n">음성</span> 읽기</h3>
+            <dl class="attrs" id="voiceTable"></dl>
+          </section>
+          <section class="recipe-block">
+            <h3><span class="rb-n">영상</span> 화면</h3>
+            <dl class="attrs" id="visTable"></dl>
+          </section>
+        </div>
+        <p class="prod-note">자막은 안전영역(좌우 5% · 하단 12%) 안에 두고, 한 줄은 12자 안팎으로 짧게 끊으세요.</p>
+      </details>
+
+      <p class="spec-line">규격 1080×1920 · 30fps · 음량 -14 LUFS / True Peak -1.0 dBTP</p>
+
+      <div class="copy-box">
+        <p class="copy-label" id="copyLabel">편집할 때 이 순서대로 이어 붙이세요</p>
+        <pre id="copyText"></pre>
+        <button class="btn primary wide" id="copyBtn" type="button">편집 순서 복사하기</button>
+      </div>
+
+      <div class="row-btns">
+        <button class="btn ghost" id="newVideo" type="button">새 영상 시작</button>
+      </div>
+    </section>
+
+  </section>
+
+  <!-- ===== 성과 기록 (보조 화면: 최하단 링크 · ?tab=d3&sid=… 로만 열림) ===== -->
+  <section class="view" id="view-perf" hidden>
+    <button class="btn link back-order" id="backToOrder" type="button">← 배열 잡기로 돌아가기</button>
+
+    <div class="hero small">
+      <p class="eyebrow">성과 기록</p>
+      <h1>게시 3일 뒤<br>성과를 남겨 주세요</h1>
+      <p class="lede">어떤 배열이 실제로 잘 됐는지 쌓이면, 다음 영상의 배열이 점점 더 정확해집니다. 30초면 끝납니다.</p>
+    </div>
+
+    <form class="card step" id="perfForm" novalidate>
+      <div class="field">
+        <label for="sessionPick">어떤 영상인가요?</label>
+        <select id="sessionPick"></select>
+        <input type="text" id="sessionManual" placeholder="세션 ID 직접 입력 (예: OC-1206-8F3K)" hidden>
+      </div>
+
+      <div class="field">
+        <label for="channel">채널명</label>
+        <input type="text" id="channel" placeholder="예: ○○식당 유튜브" maxlength="60">
+      </div>
+
+      <div class="field">
+        <label for="yt">유튜브 쇼츠 주소 <span class="req">필수</span></label>
+        <input type="url" id="yt" inputmode="url" placeholder="https://youtube.com/shorts/..." required>
+        <p class="err" id="ytErr" hidden>주소를 확인해 주세요. https:// 로 시작해야 합니다.</p>
+      </div>
+
+      <div class="field">
+        <label for="tt">틱톡 주소 <span class="opt">선택</span></label>
+        <input type="url" id="tt" inputmode="url" placeholder="https://tiktok.com/@.../video/...">
+      </div>
+
+      <div class="field">
+        <label>반응</label>
+        <div class="chips" id="reactionChips" role="radiogroup" aria-label="반응">
+          <button type="button" class="chip" data-v="좋음">좋음</button>
+          <button type="button" class="chip" data-v="보통">보통</button>
+          <button type="button" class="chip" data-v="아쉬움">아쉬움</button>
+        </div>
+        <p class="err" id="reactErr" hidden>반응을 하나 골라 주세요.</p>
+      </div>
+
+      <button class="btn primary wide" type="submit" id="perfSubmit">기록 남기기</button>
+      <p class="form-msg" id="perfMsg" hidden></p>
+    </form>
+
+    <section class="card step">
+      <div class="step-h">
+        <span class="step-n">기록</span>
+        <div>
+          <h2>이 기기에 남은 기록</h2>
+          <p>기록은 이 폰에 먼저 저장되고, 전송 설정이 켜져 있으면 함께 보내집니다.</p>
+        </div>
+      </div>
+      <div id="perfList" class="perf-list"></div>
+      <div class="row-btns">
+        <button class="btn ghost" id="exportCsv" type="button">CSV로 내보내기</button>
+        <button class="btn ghost" id="exportJson" type="button">JSON으로 내보내기</button>
+      </div>
+    </section>
+  </section>
+
+</main>
+
+<footer class="foot" id="foot">
+  <button type="button" class="foot-link" id="toPerf">성과 직접 남기기</button>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/ordercut/array/app.js?v=3.6.0"></script>
+</body>
+</html>

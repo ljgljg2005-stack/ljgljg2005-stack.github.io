@@ -1,4 +1,4 @@
-/* OrderCut app v3.5.2 — 배열오더컷
+/* OrderCut app v3.6.0 — 배열오더컷
    · 가변 N컷(4~12) · 사진/동영상 업로드
    · 숏폼 주역 4블록 × 3슬롯 = 12슬롯(S01~S12)에 배치한 배열 3가지 중 1개 선택
    · 채점·가중치·수식은 이 파일에 없습니다. 5컷일 때는 비공개 백엔드(Apps Script)
@@ -18,6 +18,8 @@
      (localStorage ordercut_yt_channel / ordercut_ig_channel / ordercut_tt_channel,
      음성오더컷과 같은 열쇠를 씁니다). 인스타그램 주소는 top3 JSON(instagram_channel)과
      폼 전송 데이터(instagram_url)에 함께 담고, 기존 youtube_url·tiktok_url 은 그대로 둡니다.
+   · v3.6.0: 홈페이지(/ordercut/)와 배열오더컷(/ordercut/array/)을 나눕니다. 앱·서비스워커·
+     매니페스트·성과 기록 링크가 모두 /ordercut/array/ 기준으로 동작합니다.
 */
 (function () {
   'use strict';
@@ -31,8 +33,8 @@
     try { window.__ocErrors.push('promise: ' + String(e.reason)); } catch (_) {}
   });
 
-  var APP_VER = 'v3.5.2';
-  var SITE_URL = 'https://ljgljg2005-stack.github.io/ordercut/';
+  var APP_VER = 'v3.6.0';
+  var SITE_URL = 'https://ljgljg2005-stack.github.io/ordercut/array/';
   var D3_MS = 72 * 60 * 60 * 1000;   /* 게시 3일(72시간) 뒤 성과 기록 */
 
   var MIN_CUTS = 4;
@@ -2222,7 +2224,7 @@
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('/ordercut/sw.js', { scope: '/ordercut/' }).catch(function () {});
+      navigator.serviceWorker.register('/ordercut/array/sw.js', { scope: '/ordercut/array/' }).catch(function () {});
     });
   }
 
