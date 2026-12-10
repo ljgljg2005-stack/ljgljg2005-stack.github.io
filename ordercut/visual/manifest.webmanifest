@@ -1,0 +1,19 @@
+{
+  "name": "OrderCut · 영상오더컷",
+  "short_name": "영상오더컷",
+  "description": "영상 목적과 찍어 둔 재료에 맞춰, 첫 1.5초 화면 구성 3가지를 9:16 미리보기로 골라 주는 숏폼 제작 툴",
+  "lang": "ko-KR",
+  "dir": "ltr",
+  "start_url": "/ordercut/visual/",
+  "scope": "/ordercut/visual/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f5f1",
+  "theme_color": "#12151a",
+  "categories": ["business", "productivity", "photo"],
+  "icons": [
+    { "src": "/ordercut/visual/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/ordercut/visual/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/ordercut/visual/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
