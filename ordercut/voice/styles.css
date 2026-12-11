@@ -159,3 +159,7 @@
 .tts-field .name-hint{margin-top:7px}
 /* 5칩이 390px에서 1~2줄로 정돈되게 — 칩 글자만 짧게 유지 */
 .tts-field .tag-btn{padding:7px 10px;letter-spacing:-.02em}
+
+/* v1.0.6 — 서버 기록 상태 한 줄 */
+#sendState{font-size:11px;color:#8a8579}
+#sendState[data-state="ok"]{color:#1f7a4d}

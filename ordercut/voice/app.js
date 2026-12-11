@@ -1,5 +1,5 @@
 /* ============================================================
-   OrderCut · 음성오더컷 (v1.0.5)
+   OrderCut · 음성오더컷 (v1.0.6)
    · 화면에는 목소리 선택만 제시합니다(배열·영상 선택 없음).
    · 목적·업종에 어울리는 한국어 목소리 3가지를 'A안 · B안 · C안'으로 보여 주고,
      표시 순서는 화면에 그릴 때마다 Fisher–Yates로 섞습니다(위치 편향 방지).
@@ -27,6 +27,10 @@
      Step 3 요약·복사 텍스트·JSON payload에 tts_env(배열) · tts_env_label(s)(배열)로 담습니다.
      서버가 하나만 받던 자리(voice.tts_provider / tts_params.env)는 품질 순 첫 환경을 주(主)로
      두고 tts_envs · tts_providers · tts_params.envs 에 고른 환경 전부를 함께 실어 보냅니다.
+   · v1.0.6: 확정하면 Apps Script 중계(RELAY)로 op:'select' 를 보냅니다. session_id 는
+     같은 영상의 배열오더컷 확정에서 받은 값을 쓰고(ordercut_shared_session), 없으면
+     먼저 op:'recommend' 로 새 세션을 받습니다. 대본 원문(script.text)과 웹앱 자체
+     순위(engine_rank)는 보내지 않습니다 — engine_rank 는 서버 음성 TOP3 순위가 아닙니다.
    ============================================================ */
 (function () {
   'use strict';
@@ -39,7 +43,7 @@
     try { window.__ocvErrors.push('promise: ' + String(e.reason)); } catch (_) {}
   });
 
-  var APP_VER = 'v1.0.5';
+  var APP_VER = 'v1.0.6';
   var SCHEMA = 'voice-1.2.0';   /* v1.0.5 — tts_env / tts_env_label 이 배열로 바뀜(기존 단일 값은 주 선택으로 유지) */
   var PREVIEW_MS = 5000;
   var BASE_CPS = 5.5;              /* 1.0배속에서 1초에 읽는 글자 수(한국어 기준) */
@@ -203,6 +207,10 @@
   var K_LAST = 'ordercut.voice.last.v1';
   var K_TTS = 'ordercut.voice.tts_env';       /* v1.0.4 키 — 주 환경 1개(이전 화면 호환용으로 계속 씀) */
   var K_TTS_LIST = 'ordercut.voice.tts_envs'; /* v1.0.5 — 사용 중인 TTS 배열(기기에 기억) */
+  var K_SHARE = 'ordercut_shared_session';    /* v1.0.6 — 배열오더컷이 만든 session_id 공유 */
+  var K_OUTBOX = 'ordercut.voice.outbox.v1';
+  var MAX_OUTBOX = 20;
+  var SHARE_TTL_MS = 12 * 60 * 60 * 1000;     /* 같은 영상으로 보는 시간 — 12시간 지나면 새 세션 */
 
   function readConsent() {
     try {
@@ -227,6 +235,25 @@
   function saveLast(payload) {
     try { localStorage.setItem(K_LAST, JSON.stringify(payload)); } catch (e) {}
   }
+  function lsGet(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      var v = JSON.parse(raw);
+      return v == null ? fallback : v;
+    } catch (e) { return fallback; }
+  }
+  function lsSet(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
+  }
+  /* 배열오더컷에서 확정한 세션 — 같은 영상이면 그 session_id 를 그대로 씁니다 */
+  function freshShared() {
+    var sh = lsGet(K_SHARE, null);
+    if (!sh || !sh.sid) return null;
+    if (sh.at && (Date.now() - sh.at) > SHARE_TTL_MS) return null;
+    return sh;
+  }
+  function saveShared(o) { lsSet(K_SHARE, o); }
   function ttsEnvExists(id) {
     for (var i = 0; i < TTS_ENVS.length; i++) if (TTS_ENVS[i].id === id) return true;
     return false;
@@ -301,6 +328,7 @@
     doneSub: $('#doneSub'), sumVoice: $('#sumVoice'), sumTrait: $('#sumTrait'),
     sumContentType: $('#sumContentType'),
     sumAI: $('#sumAI'), sumDensity: $('#sumDensity'), sumMeta: $('#sumMeta'), sumChannel: $('#sumChannel'),
+    sendState: $('#sendState'),
     copyText: $('#copyText'), copyBtn: $('#copyBtn'), jsonText: $('#jsonText'),
     again: $('#again'), newVideo: $('#newVideo'), toast: $('#toast')
   };
@@ -1018,9 +1046,9 @@
     return {
       schema_version: SCHEMA,
       app_version: APP_VER,
-      session_id: sessionId(),
+      session_id: (freshShared() && freshShared().sid) || sessionId(),
       ts: Date.now(),
-      data_source: 'internal_test',
+      data_source: relayData(),
       video_name: state.videoName,
       content_type: contentObj(state.contentType).id,
       content_type_label: contentLabel(),
@@ -1144,6 +1172,164 @@
     saveLast(payload);
     showStep(3);
     scrollTop(false);
+    pushVoiceSelect(payload);   /* 서버 기록은 화면을 막지 않고 뒤에서 */
+  }
+
+  /* ============================================================
+     9-2. 중계(RELAY) 전송 — 확정한 목소리를 서버에 남깁니다
+          웹앱에는 API 키가 없습니다. 중계가 키를 붙여 api.ordercut.kr 로 넘깁니다.
+     ============================================================ */
+  var RELAY_TIMEOUT_MS = (window.ORDERCUT_RELAY && window.ORDERCUT_RELAY.timeoutMs) || 22000;
+
+  function relayConf() { return window.ORDERCUT_RELAY || {}; }
+  function relayUrl() { return String(relayConf().url || ''); }
+  function relayData() { return String(relayConf().dataSource || 'webapp'); }
+
+  function relayError(code, status) {
+    var e = new Error(code || 'relay_fail');
+    e.code = code || 'relay_fail';
+    e.status = status || 0;
+    return e;
+  }
+
+  function relayPost(op, body) {
+    var url = relayUrl();
+    if (!url) return Promise.reject(relayError('no_relay', 0));
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, RELAY_TIMEOUT_MS);
+    return fetch(url, {
+      method: 'POST',
+      /* text/plain 은 CORS 사전 요청(preflight)을 만들지 않습니다 */
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ op: op, body: body }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      return res.text().then(function (text) {
+        clearTimeout(timer);
+        var data = null;
+        try { data = JSON.parse(text); } catch (e) {}
+        if (!data || typeof data !== 'object') throw relayError('bad_response', res.status);
+        if (data.ok !== true) throw relayError(data.code || 'relay_fail', data.status || res.status);
+        return data;
+      });
+    }).catch(function (err) {
+      clearTimeout(timer);
+      throw (err && err.code) ? err : relayError('network', 0);
+    });
+  }
+
+  function relayPostOnce(op, body) {
+    return relayPost(op, body).catch(function (err) {
+      if (err.status >= 400 && err.status < 500) throw err;
+      return new Promise(function (r) { setTimeout(r, 900); }).then(function () { return relayPost(op, body); });
+    });
+  }
+
+  /* 웹앱 업종 'seller' 는 서버 표기 'online' 과 같은 뜻입니다 */
+  function indCode(id) {
+    var v = String(id || '').trim();
+    return v === 'seller' ? 'online' : v;
+  }
+
+  function relayHint(err) {
+    var c = err && err.code ? String(err.code) : '';
+    if (c === 'rate_limited') return '요청이 잠깐 몰렸습니다';
+    if (c === 'unknown_session') return '서버에 없는 세션입니다';
+    if (c === 'bad_value' || c === 'missing_field' || c === 'bad_schema_version') return '서버가 받지 못한 항목이 있습니다';
+    if (c === 'edge_blocked') return '서버 쪽 연결 설정이 맞지 않습니다';
+    return '서버에 잠시 연결되지 않습니다';
+  }
+
+  function setSendState(main, sub) {
+    if (!el.sendState) return;
+    el.sendState.textContent = main + (sub ? ' · ' + sub : '');
+    el.sendState.setAttribute('data-state', main.indexOf('완료') >= 0 ? 'ok' : 'wait');
+  }
+
+  function queueLog(item) {
+    if (!item || typeof item.op !== 'string' || !item.body) return;
+    var q = lsGet(K_OUTBOX, []).filter(function (x) { return x && typeof x.op === 'string'; });
+    q.push(item);
+    if (q.length > MAX_OUTBOX) q = q.slice(-MAX_OUTBOX);
+    lsSet(K_OUTBOX, q);
+  }
+
+  function flushOutbox() {
+    if (!relayUrl()) return;
+    var q = lsGet(K_OUTBOX, []).filter(function (x) { return x && typeof x.op === 'string'; });
+    if (!q.length) { lsSet(K_OUTBOX, []); return; }
+    lsSet(K_OUTBOX, []);
+    q.forEach(function (item) {
+      relayPostOnce(item.op, item.body).catch(function (err) {
+        if (err && err.status >= 400 && err.status < 500) return;
+        queueLog(item);
+      });
+    });
+  }
+
+  /* 배열 화면을 거치지 않고 음성만 쓸 때 — 서버 세션을 새로 받습니다 */
+  function fallbackRecommend(title) {
+    var p = purposeObj();
+    var ind = industryObj();
+    return relayPostOnce('recommend', {
+      schema_version: SCHEMA,
+      app_version: APP_VER,
+      data_source: relayData(),
+      purpose: p.id,
+      industry: ind ? indCode(ind.id) : null,
+      cuts: [
+        { index: 1, role: '여는 장면' },
+        { index: 2, role: '핵심 내용' },
+        { index: 3, role: '근거' },
+        { index: 4, role: '마무리' }
+      ],
+      shoot_mode: 'real',
+      video_title: String(title || '').slice(0, 40),
+      content_type: contentObj(state.contentType).id
+    }).then(function (d) {
+      var top0 = (d.top && d.top[0] && d.top[0].array) || null;
+      var sh = { sid: d.session_id, rank: 1, array: top0, top0: top0, title: title, made_by: 'voice', at: Date.now() };
+      saveShared(sh);
+      return sh;
+    });
+  }
+
+  /* 보낼 몸통 — 대본 원문(script.text)과 자체 순위(engine_rank)는 빼고 보냅니다.
+     웹앱의 목소리 3안 순위는 서버 음성 TOP3 순위와 달라 voice_rank 로 쓰지 않습니다. */
+  function voiceSelectBody(payload, sh) {
+    var body = JSON.parse(JSON.stringify(payload));
+    body.session_id = sh.sid;
+    body.chosen_rank = sh.rank || 1;
+    if (sh.array && sh.array.length) body.array = sh.array;
+    else if (sh.top0) body.array = sh.top0;
+    body.data_source = relayData();
+    if (payload.ai_adjust && typeof payload.ai_adjust.chars_per_sec === 'number') {
+      body.chars_per_sec = payload.ai_adjust.chars_per_sec;
+    }
+    if (body.script) delete body.script.text;
+    if (body.voice) delete body.voice.engine_rank;
+    return body;
+  }
+
+  function pushVoiceSelect(payload) {
+    var title = String(state.videoName || '').trim();
+    var sh = freshShared();
+    var ready;
+    if (sh) ready = Promise.resolve(sh);
+    else if (title.length >= 2) ready = fallbackRecommend(title);
+    else { setSendState('기기 저장', '영상 제목이 없어 서버 기록을 건너뜁니다'); return Promise.resolve(false); }
+
+    setSendState('서버 기록 중', '');
+    return ready.then(function (s) {
+      return relayPostOnce('select', voiceSelectBody(payload, s)).then(function (d) {
+        setSendState('서버 기록 완료', (d && d.session_id) ? d.session_id : s.sid);
+        return true;
+      });
+    }).catch(function (err) {
+      queueLog({ op: 'select', body: voiceSelectBody(payload, sh || { sid: payload.session_id }), at: Date.now() });
+      setSendState('기기 저장 · 전송 대기', relayHint(err));
+      return false;
+    });
   }
 
   function choose(pos) {
@@ -1260,6 +1446,7 @@
     bindConsent();
     bind();
     refreshNext();
+    flushOutbox();   /* 지난번에 못 보낸 기록이 있으면 다시 보냅니다 */
   }
 
   /* 검증용 (화면에는 쓰이지 않음) */
@@ -1281,6 +1468,12 @@
     toggleTtsEnv: toggleTtsEnv,
     setContentType: setContentType,
     contentLabel: contentLabel,
+    relayUrl: relayUrl,
+    relayPost: relayPost,
+    voiceSelectBody: voiceSelectBody,
+    pushVoiceSelect: pushVoiceSelect,
+    freshShared: freshShared,
+    fallbackRecommend: fallbackRecommend,
     errors: window.__ocvErrors
   };
 

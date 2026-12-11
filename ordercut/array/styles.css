@@ -710,3 +710,7 @@ select{
   background:#fff;color:var(--ink-2);transition:all .12s ease;
 }
 .ct-chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* ---------- v3.6.2: 서버 기록 상태 한 줄 ---------- */
+.send-state{font-size:11.5px;color:var(--muted);margin:2px 0 12px}
+.send-state[data-state="ok"]{color:#1f7a4d}

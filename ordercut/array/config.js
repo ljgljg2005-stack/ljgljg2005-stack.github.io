@@ -1,34 +1,18 @@
 /* ============================================================
-   OrderCut 설정 (config.js — v2.1)
-   - 비공개 Google Form 1개로 레시피 확정·D+3 성과 기록을 모읍니다.
-   - ORDERCUT_API: 채점·TOP3 추천을 하는 비공개 백엔드(Google Apps Script 웹앱).
-     가중치·채점 공식·역할 속성 수치는 서버 안에만 있고 브라우저로 내려오지 않습니다.
-   - 응답은 운영자 계정 안에만 쌓입니다.
-   - action 을 비우면 이 기기 저장 + CSV/JSON 내보내기만 동작합니다.
-   - v2.1: 채점은 서버(ordercut-recipe v2.1)에서만 수행. top3 안에 점수 없이
-     순위·배열·음성·영상 속성만 기록합니다.
+   OrderCut 설정 (config.js — v3.6.2)
+   - 웹앱은 API 키를 갖지 않습니다. 아래 RELAY(Apps Script 중계)가 키를 붙여
+     https://api.ordercut.kr 로 넘기고, 응답 JSON 을 그대로 돌려줍니다.
+   - 호출 모양: POST RELAY.url · text/plain(사전 요청 없음) · {op, body}
+     op = recommend · select · outcome
+   - dataSource: 시험 기간에는 'internal_test' 로 보내 학습에서 걸러낼 수 있게 합니다.
+     실서비스로 바꿀 때는 아래 dataSource 한 줄만 "webapp" 으로 고치면 됩니다.
+   - v3.6.2: 예전 채점 Apps Script · 비공개 Google Form 전송을 중계(RELAY)로 이전했습니다.
+     가중치·채점 공식은 서버(api.ordercut.kr)에만 있고 브라우저로 내려오지 않습니다.
    ============================================================ */
-window.ORDERCUT_API = {
-  /* Apps Script 웹앱 /exec 주소 — POST(text/plain)로
-     {stage, purpose_id, industry_id, cuts, seq_perm, voice, bias} 를 보냅니다. */
-  base: "https://script.google.com/macros/s/AKfycbzwT8nS9qvp6RSJ1D4bE1Zcz3aOj_JT76_maL1QYykscz4gTrYpKVKHr69IQe4b_0lkdw/exec"
-};
-
-window.ORDERCUT_FORM = {
-  action: "https://docs.google.com/forms/d/e/1FAIpQLSe884_70lzehLYWuHEubFHI88Cb_IKcq_ikbj78iXQR9ZJ3_A/formResponse",
-  entries: {
-    event        : "entry.330022450",
-    session_id   : "entry.349071701",
-    category     : "entry.2027973746",
-    cut_tags     : "entry.1296183350",
-    top3         : "entry.1465051403",
-    chosen_order : "entry.1895795018",
-    chosen_rank  : "entry.28065831",
-    elapsed_sec  : "entry.1716908034",
-    channel      : "entry.147528583",
-    youtube_url  : "entry.1738420056",
-    tiktok_url   : "entry.1410026036",
-    reaction     : "entry.965737530",
-    ts           : "entry.418664304"
-  }
+window.ORDERCUT_RELAY = {
+  /* Apps Script 중계 /exec 주소 — 웹앱은 이 주소로만 이야기합니다. */
+  url: "https://script.google.com/macros/s/AKfycbyMpHwayOQrx8evxj8yFDU7_B1xnzgkxPjxJ7iq29PU0sLAJ5lGcBnHYgv_XG7OsN0rzA/exec",
+  /* 시험 기간 표시 — 실서비스 전환 시 "webapp" */
+  dataSource: "internal_test",
+  timeoutMs: 22000
 };

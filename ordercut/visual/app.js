@@ -1,5 +1,5 @@
 /* ============================================================
-   OrderCut · 영상오더컷 (v1.0.1)
+   OrderCut · 영상오더컷 (v1.0.2)
    · 화면에는 '화면 구성' 선택만 제시합니다(배열·음성 선택 없음).
    · 영상 목적 + 원본 재료 구도(raw_shot_meta)에 맞는 화면 구성 3가지를
      'A안 · B안 · C안'으로 보여 주고, 표시 순서는 그릴 때마다 Fisher–Yates로
@@ -12,6 +12,9 @@
      추후 연동용 payload 구조를 화면에 함께 보여 줍니다.
    · v1.0.1: 3안의 컷 호흡이 가능한 한 서로 다르게 잡히도록 수정(사진 위주에서
      1.5~2.5초 빠른 컷을 쓰지 않는 규칙은 그대로).
+   · v1.0.2: 확정하면 Apps Script 중계(RELAY)로 op:'select' 를 보냅니다. session_id 는
+     배열오더컷 확정에서 받은 값을 쓰고(ordercut_shared_session), 없으면 먼저
+     op:'recommend' 로 새 세션을 받습니다. 기기 저장·JSON 복사는 그대로입니다.
    ============================================================ */
 (function () {
   'use strict';
@@ -24,7 +27,7 @@
     try { window.__ocvErrors.push('promise: ' + String(e.reason)); } catch (_) {}
   });
 
-  var APP_VER = 'v1.0.1';
+  var APP_VER = 'v1.0.2';
   var SCHEMA = 'visual-1.0.0';
   var LETTERS = ['A', 'B', 'C'];
   var K_LAST = 'ordercut.visual.last.v1';
@@ -196,7 +199,9 @@
   var K_IG_CH = 'ordercut_ig_channel';
   var K_TT_CH = 'ordercut_tt_channel';
   var K_OUTBOX = 'ordercut.visual.outbox.v1';
+  var K_SHARE = 'ordercut_shared_session';   /* v1.0.2 — 배열오더컷이 만든 session_id 공유 */
   var MAX_OUTBOX = 20;
+  var SHARE_TTL_MS = 12 * 60 * 60 * 1000;    /* 같은 영상으로 보는 시간 — 12시간 지나면 새 세션 */
 
   function readConsent() {
     try {
@@ -232,6 +237,14 @@
   function lsSet(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
   }
+  /* 배열오더컷에서 확정한 세션 — 같은 영상이면 그 session_id 를 그대로 씁니다 */
+  function freshShared() {
+    var sh = lsGet(K_SHARE, null);
+    if (!sh || !sh.sid) return null;
+    if (sh.at && (Date.now() - sh.at) > SHARE_TTL_MS) return null;
+    return sh;
+  }
+  function saveShared(o) { lsSet(K_SHARE, o); }
 
   /* 화면 표시용 짧은 이름 — '@내채널' */
   function channelHandle(v) {
@@ -284,7 +297,7 @@
     doneSub: $('#doneSub'), finalWire: $('#finalWire'),
     sumContentType: $('#sumContentType'), sumPurpose: $('#sumPurpose'), sumRaw: $('#sumRaw'),
     sumHook: $('#sumHook'), sumLayout: $('#sumLayout'), sumSubtitle: $('#sumSubtitle'),
-    sumRhythm: $('#sumRhythm'), sumAI: $('#sumAI'), sumChannel: $('#sumChannel'),
+    sumRhythm: $('#sumRhythm'), sumAI: $('#sumAI'), sumChannel: $('#sumChannel'), sendState: $('#sendState'),
     sumMeta: $('#sumMeta'), copyText: $('#copyText'), copyBtn: $('#copyBtn'),
     jsonText: $('#jsonText'), again: $('#again'), newVideo: $('#newVideo'), toast: $('#toast')
   };
@@ -1061,7 +1074,7 @@
       stage: 'visual',
       session_id: sid,
       ts: Date.now(),
-      data_source: 'internal_test',
+      data_source: relayData(),
       video_name: state.videoName,
       content_type: contentObj(state.contentType).id,
       content_type_label: contentLabel(),
@@ -1129,7 +1142,8 @@
   }
 
   function renderStep4(card, pos) {
-    var sid = sessionId();
+    var sh = freshShared();
+    var sid = (sh && sh.sid) || sessionId();
     var payload = buildPayload(card, pos, sid);
     var p = purposeObj();
 
@@ -1160,9 +1174,9 @@
     state.chosen = card;
     state.lastPayload = payload;
     saveLast(payload);
-    sendLog(buildConfirmLog(payload));
     showStep(4);
     scrollTop(false);
+    pushVisualSelect(payload);   /* 서버 기록은 화면을 막지 않고 뒤에서 */
   }
 
   function choose(pos) {
@@ -1198,73 +1212,154 @@
   }
 
   /* ============================================================
-     12. 기록 (config.js 의 action 이 채워지면 그대로 전송)
+     12. 기록 — Apps Script 중계(RELAY)로 op:'select' 전송
+         웹앱에는 API 키가 없습니다. 중계가 키를 붙여 api.ordercut.kr 로 넘깁니다.
      ============================================================ */
-  function formReady() {
-    var f = window.ORDERCUT_FORM;
-    return !!(f && f.action && f.entries && f.entries.event);
+  var RELAY_TIMEOUT_MS = (window.ORDERCUT_RELAY && window.ORDERCUT_RELAY.timeoutMs) || 22000;
+
+  function relayConf() { return window.ORDERCUT_RELAY || {}; }
+  function relayUrl() { return String(relayConf().url || ''); }
+  function relayData() { return String(relayConf().dataSource || 'webapp'); }
+
+  function relayError(code, status) {
+    var e = new Error(code || 'relay_fail');
+    e.code = code || 'relay_fail';
+    e.status = status || 0;
+    return e;
   }
-  function queueLog(payload) {
-    var q = lsGet(K_OUTBOX, []);
-    q.push(payload);
-    if (q.length > MAX_OUTBOX) q = q.slice(-MAX_OUTBOX);
-    lsSet(K_OUTBOX, q);
-  }
-  function postForm(payload) {
-    var f = window.ORDERCUT_FORM;
-    var body = new URLSearchParams();
-    Object.keys(payload).forEach(function (key) {
-      var entry = f.entries[key];
-      if (!entry) return;
-      var v = payload[key];
-      if (v === undefined || v === null) return;
-      body.append(entry, String(v));
-    });
-    return fetch(f.action, {
+
+  function relayPost(op, body) {
+    var url = relayUrl();
+    if (!url) return Promise.reject(relayError('no_relay', 0));
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, RELAY_TIMEOUT_MS);
+    return fetch(url, {
       method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-      body: body.toString()
-    }).then(function () { return true; }).catch(function () { return false; });
-  }
-  function sendLog(payload) {
-    if (!formReady()) { queueLog(payload); return Promise.resolve(false); }
-    return postForm(payload).then(function (ok) {
-      if (!ok) queueLog(payload);
-      return ok;
-    });
-  }
-  function flushOutbox() {
-    if (!formReady()) return;
-    var q = lsGet(K_OUTBOX, []);
-    if (!q.length) return;
-    lsSet(K_OUTBOX, []);
-    q.forEach(function (payload) {
-      postForm(payload).then(function (ok) { if (!ok) queueLog(payload); });
+      /* text/plain 은 CORS 사전 요청(preflight)을 만들지 않습니다 */
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ op: op, body: body }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      return res.text().then(function (text) {
+        clearTimeout(timer);
+        var data = null;
+        try { data = JSON.parse(text); } catch (e) {}
+        if (!data || typeof data !== 'object') throw relayError('bad_response', res.status);
+        if (data.ok !== true) throw relayError(data.code || 'relay_fail', data.status || res.status);
+        return data;
+      });
+    }).catch(function (err) {
+      clearTimeout(timer);
+      throw (err && err.code) ? err : relayError('network', 0);
     });
   }
 
-  function buildConfirmLog(p) {
-    var chs = [];
-    if (p.channel.youtube_url) chs.push('유튜브 ' + (channelHandle(p.channel.youtube_url) || '-'));
-    if (p.channel.instagram_url) chs.push('인스타그램 ' + (channelHandle(p.channel.instagram_url) || '-'));
-    if (p.channel.tiktok_url) chs.push('틱톡 ' + (channelHandle(p.channel.tiktok_url) || '-'));
-    var elapsed = Math.max(0, Math.round((performance.now() - state.step3At) / 100) / 10);
-    return {
-      event: 'visual_confirmed',
-      session_id: p.session_id,
-      category: p.purpose_name + ' (' + (p.industry_name || '업종 미선택') + ')',
-      cut_tags: p.vis_hook_label + ' | ' + p.vis_layout_label + ' | ' + p.vis_subtitle + ' | ' + p.vis_rhythm +
-        ' | 재료 ' + p.raw_shot_meta.real_ratio_label,
-      top3: JSON.stringify(p),
-      chosen_order: p.display_letter + ' · ' + p.vis_hook_label + ' / ' + p.vis_layout_label,
-      chosen_rank: String(p.engine_rank),
-      elapsed_sec: String(elapsed),
-      channel: chs.join(' · '),
-      youtube_url: p.channel.youtube_url,
-      tiktok_url: p.channel.tiktok_url,
-      ts: new Date().toISOString()
-    };
+  function relayPostOnce(op, body) {
+    return relayPost(op, body).catch(function (err) {
+      if (err.status >= 400 && err.status < 500) throw err;
+      return new Promise(function (r) { setTimeout(r, 900); }).then(function () { return relayPost(op, body); });
+    });
+  }
+
+  /* 웹앱 업종 'seller' 는 서버 표기 'online' 과 같은 뜻입니다 */
+  function indCode(id) {
+    var v = String(id || '').trim();
+    return v === 'seller' ? 'online' : v;
+  }
+
+  function relayHint(err) {
+    var c = err && err.code ? String(err.code) : '';
+    if (c === 'rate_limited') return '요청이 잠깐 몰렸습니다';
+    if (c === 'unknown_session') return '서버에 없는 세션입니다';
+    if (c === 'bad_value' || c === 'missing_field' || c === 'bad_schema_version') return '서버가 받지 못한 항목이 있습니다';
+    if (c === 'edge_blocked') return '서버 쪽 연결 설정이 맞지 않습니다';
+    return '서버에 잠시 연결되지 않습니다';
+  }
+
+  function setSendState(main, sub) {
+    if (!el.sendState) return;
+    el.sendState.textContent = main + (sub ? ' · ' + sub : '');
+    el.sendState.setAttribute('data-state', main.indexOf('완료') >= 0 ? 'ok' : 'wait');
+  }
+
+  function queueLog(item) {
+    if (!item || typeof item.op !== 'string' || !item.body) return;
+    var q = lsGet(K_OUTBOX, []).filter(function (x) { return x && typeof x.op === 'string'; });
+    q.push(item);
+    if (q.length > MAX_OUTBOX) q = q.slice(-MAX_OUTBOX);
+    lsSet(K_OUTBOX, q);
+  }
+
+  function flushOutbox() {
+    if (!relayUrl()) return;
+    var q = lsGet(K_OUTBOX, []).filter(function (x) { return x && typeof x.op === 'string'; });
+    if (!q.length) { lsSet(K_OUTBOX, []); return; }
+    lsSet(K_OUTBOX, []);
+    q.forEach(function (item) {
+      relayPostOnce(item.op, item.body).catch(function (err) {
+        if (err && err.status >= 400 && err.status < 500) return;
+        queueLog(item);
+      });
+    });
+  }
+
+  /* 배열 화면을 거치지 않고 영상만 쓸 때 — 서버 세션을 새로 받습니다 */
+  function fallbackRecommend(title) {
+    var p = purposeObj();
+    var ind = industryObj();
+    return relayPostOnce('recommend', {
+      schema_version: SCHEMA,
+      app_version: APP_VER,
+      data_source: relayData(),
+      purpose: p.id,
+      industry: ind ? indCode(ind.id) : null,
+      cuts: [
+        { index: 1, role: '여는 장면' },
+        { index: 2, role: '핵심 내용' },
+        { index: 3, role: '근거' },
+        { index: 4, role: '마무리' }
+      ],
+      shoot_mode: 'real',
+      video_title: String(title || '').slice(0, 40),
+      content_type: contentObj(state.contentType).id
+    }).then(function (d) {
+      var top0 = (d.top && d.top[0] && d.top[0].array) || null;
+      var sh = { sid: d.session_id, rank: 1, array: top0, top0: top0, title: title, made_by: 'visual', at: Date.now() };
+      saveShared(sh);
+      return sh;
+    });
+  }
+
+  /* 보낼 몸통 — 화면 구성 속성은 웹앱 이름 그대로(서버가 4속성으로만 저장) */
+  function visualSelectBody(payload, sh) {
+    var body = JSON.parse(JSON.stringify(payload));
+    body.session_id = sh.sid;
+    body.chosen_rank = sh.rank || 1;
+    if (sh.array && sh.array.length) body.array = sh.array;
+    else if (sh.top0) body.array = sh.top0;
+    body.data_source = relayData();
+    return body;
+  }
+
+  function pushVisualSelect(payload) {
+    var title = String(state.videoName || '').trim();
+    var sh = freshShared();
+    var ready;
+    if (sh) ready = Promise.resolve(sh);
+    else if (title.length >= 2) ready = fallbackRecommend(title);
+    else { setSendState('기기 저장', '영상 제목이 없어 서버 기록을 건너뜁니다'); return Promise.resolve(false); }
+
+    setSendState('서버 기록 중', '');
+    return ready.then(function (s) {
+      return relayPostOnce('select', visualSelectBody(payload, s)).then(function (d) {
+        setSendState('서버 기록 완료', (d && d.session_id) ? d.session_id : s.sid);
+        return true;
+      });
+    }).catch(function (err) {
+      queueLog({ op: 'select', body: visualSelectBody(payload, sh || { sid: payload.session_id }), at: Date.now() });
+      setSendState('기기 저장 · 전송 대기', relayHint(err));
+      return false;
+    });
   }
 
   /* ============================================================
@@ -1363,6 +1458,12 @@
     COMPS: COMPS,
     buildCards: buildCards,
     wireSVG: wireSVG,
+    relayUrl: relayUrl,
+    relayPost: relayPost,
+    visualSelectBody: visualSelectBody,
+    pushVisualSelect: pushVisualSelect,
+    freshShared: freshShared,
+    fallbackRecommend: fallbackRecommend,
     contentLabel: contentLabel,
     errors: window.__ocvErrors
   };

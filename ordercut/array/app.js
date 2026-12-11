@@ -1,9 +1,12 @@
-/* OrderCut app v3.6.1 — 배열오더컷
+/* OrderCut app v3.6.2 — 배열오더컷
    · 가변 N컷(4~12) · 사진/동영상 업로드
    · 숏폼 주역 4블록 × 3슬롯 = 12슬롯(S01~S12)에 배치한 배열 3가지 중 1개 선택
-   · 채점·가중치·수식은 이 파일에 없습니다. 5컷일 때는 비공개 백엔드(Apps Script)
-     의 TOP 3 순서만 받아 쓰고, 그 밖의 컷 수는 같은 규칙의 배열 3가지를
-     브라우저에서 구성합니다(점수 없음).
+   · 추천은 Apps Script 중계(RELAY → api.ordercut.kr)에서 받습니다. 점수·가중치·수식은
+     이 파일에 없습니다. 중계가 닿지 않으면 같은 규칙의 배열 3가지를 브라우저에서
+     만들어(점수 없음) 화면이 멈추지 않게 합니다.
+   · v3.6.2: 채점 Apps Script·비공개 Google Form 전송을 중계로 이전 —
+     recommend(추천) · select(확정) · outcome(?tab=d3 성과) 세 가지를 보냅니다.
+     받은 session_id 는 localStorage(ordercut_shared_session)로 음성·영상오더컷과 나눕니다.
    · v3.2: ‘배열 잡기’ 한 화면에 집중 — 탭 바·도래 배너·숙제 박스를 걷어냈습니다.
      ‘개선 추천 동의’는 최초 1회만 묻고 localStorage(ordercut_d3_consent)에
      기억합니다. 성과 기록 화면은 최하단 보조 링크와 ?tab=d3&sid=… 로만 엽니다
@@ -37,7 +40,8 @@
     try { window.__ocErrors.push('promise: ' + String(e.reason)); } catch (_) {}
   });
 
-  var APP_VER = 'v3.6.1';
+  var APP_VER = 'v3.6.2';
+  var SCHEMA_VER = 'v3.6.1';   /* 서버가 아는 웹앱 버전 이름 그대로 (v2.4 로 기록됨) */
   var SITE_URL = 'https://ljgljg2005-stack.github.io/ordercut/array/';
   var D3_MS = 72 * 60 * 60 * 1000;   /* 게시 3일(72시간) 뒤 성과 기록 */
 
@@ -317,6 +321,7 @@
   var K_YT_CH = 'ordercut_yt_channel';    /* 동의 시 한 번 받은 유튜브 채널 주소 (v3.4.0) */
   var K_IG_CH = 'ordercut_ig_channel';    /* 인스타그램 주소 (필수, v3.5.2) */
   var K_TT_CH = 'ordercut_tt_channel';    /* 틱톡 채널 주소 (v3.5.2부터 필수) */
+  var K_SHARE = 'ordercut_shared_session'; /* v3.6.2 — 음성·영상오더컷이 같은 session_id 를 쓰도록 공유 */
   var MAX_SESSIONS = 15;
   var MAX_OUTBOX = 100;
 
@@ -347,6 +352,9 @@
   function readChannel(key) {
     try { return String(localStorage.getItem(key) || '').trim(); } catch (e) { return ''; }
   }
+  /* 같은 영상의 session_id · 확정 배열을 음성·영상오더컷과 나눕니다 */
+  function saveShared(o) { lsSet(K_SHARE, o); }
+  function readShared() { return lsGet(K_SHARE, null); }
   function saveChannel(key, v) {
     try {
       var s = String(v || '').trim();
@@ -403,6 +411,7 @@
     viewOrder: $('#view-order'), viewPerf: $('#view-perf'),
     perfForm: $('#perfForm'), sessionPick: $('#sessionPick'), sessionManual: $('#sessionManual'),
     channel: $('#channel'), yt: $('#yt'), tt: $('#tt'), ytErr: $('#ytErr'), reactErr: $('#reactErr'),
+    views: $('#views'), viewsErr: $('#viewsErr'), chType: $('#chType'), sendState: $('#sendState'),
     reactionChips: $('#reactionChips'), perfSubmit: $('#perfSubmit'), perfMsg: $('#perfMsg'),
     perfList: $('#perfList'), exportCsv: $('#exportCsv'), exportJson: $('#exportJson'),
     installBtn: $('#installBtn'), toast: $('#toast'),
@@ -644,81 +653,123 @@
   function slotId(i) { return 'S' + pad2(i + 1); }
 
   /* ============================================================
-     8. 추천 API — 5컷일 때만 서버 TOP 3 순서를 받습니다
-        (브라우저에는 가중치·채점 공식이 없습니다)
+     8. 추천 서버 — Apps Script 중계(RELAY)로 op:'recommend' 를 보내고
+        응답 top[] 로 A·B·C안 카드를 그립니다. 점수·가중치·공식은 서버에만 있습니다.
      ============================================================ */
-  var API_TIMEOUT_MS = 20000;
-  var API_TRIES = 3;
+  var RELAY_TIMEOUT_MS = (window.ORDERCUT_RELAY && window.ORDERCUT_RELAY.timeoutMs) || 22000;
   var axisToken = 0;
 
-  function apiBase() {
-    var c = window.ORDERCUT_API;
-    return (c && c.base) ? String(c.base) : '';
+  function relayConf() { return window.ORDERCUT_RELAY || {}; }
+  function relayUrl() { return String(relayConf().url || ''); }
+  function relayData() { return String(relayConf().dataSource || 'webapp'); }
+
+  function relayError(code, status) {
+    var e = new Error(code || 'relay_fail');
+    e.code = code || 'relay_fail';
+    e.status = status || 0;
+    return e;
   }
 
-  function apiAsk(payload, attempt) {
-    var base = apiBase();
-    if (!base) return Promise.reject(new Error('no_api'));
-    attempt = attempt || 0;
+  /* 중계 호출 — 본문은 {op, body} 하나뿐입니다(키는 중계 서버에만). */
+  function relayPost(op, body) {
+    var url = relayUrl();
+    if (!url) return Promise.reject(relayError('no_relay', 0));
     var ctrl = ('AbortController' in window) ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, API_TIMEOUT_MS);
-    return fetch(base, {
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, RELAY_TIMEOUT_MS);
+    return fetch(url, {
       method: 'POST',
       /* text/plain 은 CORS 사전 요청(preflight)을 만들지 않습니다 */
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ op: op, body: body }),
       signal: ctrl ? ctrl.signal : undefined
     }).then(function (res) {
-      clearTimeout(timer);
-      if (!res.ok) throw new Error('http_' + res.status);
-      return res.text();
-    }).then(function (text) {
-      var data = null;
-      try { data = JSON.parse(text); } catch (e) { throw new Error('bad_response'); }
-      if (!data || !data.ok) {
-        var e2 = new Error((data && data.code) || 'api_fail');
-        e2.api = true;
-        throw e2;
-      }
-      return data;
+      return res.text().then(function (text) {
+        clearTimeout(timer);
+        var data = null;
+        try { data = JSON.parse(text); } catch (e) {}
+        if (!data || typeof data !== 'object') throw relayError('bad_response', res.status);
+        if (data.ok !== true) throw relayError(data.code || 'relay_fail', data.status || res.status);
+        return data;
+      });
     }).catch(function (err) {
       clearTimeout(timer);
-      if (!err.api && attempt + 1 < API_TRIES) {
-        return new Promise(function (resolve) { setTimeout(resolve, 700 * (attempt + 1)); })
-          .then(function () { return apiAsk(payload, attempt + 1); });
-      }
-      throw err;
+      throw (err && err.code) ? err : relayError('network', 0);
+    });
+  }
+
+  /* 중계·API 가 잠깐 막힐 때 한 번 더 (4xx 는 값이 틀린 것이라 다시 보내지 않습니다) */
+  function relayPostOnce(op, body) {
+    return relayPost(op, body).catch(function (err) {
+      if (err.status >= 400 && err.status < 500) throw err;
+      return new Promise(function (r) { setTimeout(r, 900); }).then(function () { return relayPost(op, body); });
     });
   }
 
   /* 서버를 미리 깨워 둡니다(첫 호출 지연 방지). 결과는 쓰지 않습니다. */
   function warmApi() {
-    var base = apiBase();
-    if (!base) return;
-    try {
-      fetch(base, { method: 'GET', mode: 'cors', cache: 'no-store' }).catch(function () {});
-    } catch (e) {}
+    var url = relayUrl();
+    if (!url) return;
+    try { fetch(url, { method: 'GET', cache: 'no-store' }).catch(function () {}); } catch (e) {}
   }
 
+  /* 사용자에게 보일 한 줄 — 서버 오류 코드는 화면에 그대로 내보내지 않습니다 */
+  /* 웹앱 업종 'seller' 는 서버 표기 'online' 과 같은 뜻입니다 */
+  function indCode(id) {
+    var v = String(id || '').trim();
+    return v === 'seller' ? 'online' : v;
+  }
+
+  function relayHint(err) {
+    var c = err && err.code ? String(err.code) : '';
+    if (c === 'rate_limited') return '요청이 잠깐 몰렸습니다. 잠시 뒤 다시 시도해 주세요';
+    if (c === 'unknown_session') return '서버에 없는 세션입니다. 배열을 다시 확정해 주세요';
+    if (c === 'bad_value' || c === 'missing_field' || c === 'bad_schema_version') return '보낸 값 중 서버가 받지 못한 항목이 있습니다';
+    if (c === 'edge_blocked') return '서버 쪽 연결 설정이 맞지 않습니다';
+    return '서버에 잠시 연결되지 않습니다. 이 기기에 저장해 두고 다시 보냅니다';
+  }
+
+  /* 컷 역할은 글자로 — [{index, role}] (숫자 아님) */
   function cutsPayload() {
     var out = [];
     for (var i = 0; i < state.cuts.length; i++) {
-      /* 서버는 기본 5개 역할 기준이므로 역할 번호는 0~4로 맞춰 보냅니다.
-         화면에 보이는 역할 이름은 이 기기에서 컷별로 다시 붙입니다. */
-      var c = state.cuts[i];
-      var r = c && typeof c.role === 'number' ? c.role : i;
-      out.push({ role: Math.min(r, 4) });
+      out.push({ index: i + 1, role: roleOf(i).name });
     }
     return out;
   }
 
-  function askSeq() {
-    return apiAsk({
-      stage: 'seq',
-      purpose_id: state.purposeId,
-      industry_id: state.industryId || '',
+  function recommendBody() {
+    var p = purposeObj(), ind = industryObj();
+    return {
+      schema_version: SCHEMA_VER,
+      app_version: APP_VER,
+      data_source: relayData(),
+      purpose: p.id,
+      industry: ind ? indCode(ind.id) : null,
       cuts: cutsPayload(),
-      bias: { voice: {}, vis: {} }
+      shoot_mode: isPlan() ? 'plan' : 'real',
+      video_title: String(state.memo || '').slice(0, 40),
+      content_type: contentObj(state.contentType).id
+    };
+  }
+
+  /* 추천 + 받은 session_id 를 음성·영상오더컷과 공유 */
+  function askRecommend() {
+    return relayPostOnce('recommend', recommendBody()).then(function (data) {
+      state.srvSession = data.session_id || '';
+      state.srvTop = (data.top || []).slice();
+      saveShared({
+        sid: state.srvSession,
+        rank: null,
+        array: null,
+        top0: (state.srvTop[0] && state.srvTop[0].array) || null,
+        title: state.memo || '',
+        purpose_id: purposeObj().id,
+        industry_id: state.industryId || '',
+        content_type: contentObj(state.contentType).id,
+        cut_count: state.cuts.length,
+        at: Date.now()
+      });
+      return data;
     });
   }
 
@@ -1220,24 +1271,26 @@
     return cards;
   }
 
-  function cardsFromApi(list) {
+  /* 서버 응답 top[] → 카드. array 는 컷 번호(1부터)의 순서입니다. 점수는 오지 않습니다. */
+  function cardsFromApi(top) {
     var cards = [];
     var seen = {};
-    (list || []).forEach(function (item, i) {
-      var perm = item && item.perm ? item.perm.slice() : [];
-      if (perm.length !== state.cuts.length) return;
-      var bag = {};
-      for (var k = 0; k < perm.length; k++) {
-        var v = perm[k];
+    (top || []).forEach(function (item, i) {
+      var arr = item && item.array ? item.array : null;
+      if (!arr || arr.length !== state.cuts.length) return;
+      var perm = [], bag = {};
+      for (var k = 0; k < arr.length; k++) {
+        var v = arr[k] - 1;
         if (typeof v !== 'number' || v < 0 || v >= state.cuts.length || bag[v]) return;
         bag[v] = 1;
+        perm.push(v);
       }
       var key = perm.join(',');
       if (seen[key]) return;
       seen[key] = 1;
       var f = fillSlots(perm, 'tail');
       cards.push({
-        rank: cards.length + 1,
+        rank: (typeof item.rank === 'number' && item.rank > 0) ? item.rank : (cards.length + 1),
         name: cardName(perm),
         label: cardName(perm),   /* arrangeCards()가 'A안 · 이름'으로 바꿉니다 */
         mode: 'tail',
@@ -1245,9 +1298,9 @@
         slots: f.slots,
         counts: f.counts,
         rhythm: f.counts.join('-'),
-        reasons: (item.reasons || []).slice(0, 2),
+        reasons: item.reason ? [String(item.reason)] : [],
         source: 'api',
-        apiRank: item.rank || (i + 1)
+        srvLabel: item.label || ''
       });
     });
     return cards;
@@ -1321,7 +1374,7 @@
     el.seqList.innerHTML = '<div class="axis-note"><span class="spin" aria-hidden="true"></span><p>' +
       (isPlan()
         ? '찍을 순서를 4블록으로 나눈 촬영표 3가지를 만들고 있습니다'
-        : (state.cuts.length === 5 ? '목적에 맞는 배열 3가지를 채점하고 있습니다' : '12슬롯에 컷을 배치한 배열 3가지를 만들고 있습니다')) + '…</p></div>';
+        : '목적에 맞는 배열 3가지를 만들고 있습니다') + '…</p></div>';
     el.resSub.textContent = isPlan()
       ? '4블록 × 3슬롯(' + slotId(0) + '~' + slotId(11) + ')에 촬영 순서를 배치한 3가지 안입니다. 컷 ' +
         state.cuts.length + '개 · 여백은 ‘여백’으로 표시됩니다.'
@@ -1346,18 +1399,18 @@
       if (msg) toast(msg, 3200);
     }
 
-    if (n !== 5) { local(''); return; }
-
-    askSeq().then(function (data) {
+    askRecommend().then(function (data) {
       if (my !== axisToken) return;
-      var cards = cardsFromApi(data && data.seq ? data.seq.cards : null);
-      if (cards.length < 3) { local(''); return; }
+      var cards = cardsFromApi(data && data.top);
+      if (!cards.length) { local('추천을 받지 못해 기본 배열 3가지로 구성했습니다'); return; }
       state.cards = cards;
       state.cardsFrom = 'api';
       arrangeCards();
       renderCards();
-    }).catch(function () {
-      local('서버 추천을 받지 못해 기본 배열 3가지로 구성했습니다');
+    }).catch(function (err) {
+      if (my !== axisToken) return;
+      state.srvSession = '';
+      local(relayHint(err));
     });
   }
 
@@ -1537,7 +1590,7 @@
     var p = purposeObj(), ind = industryObj();
 
     var chosen = {
-      id: newSessionId(),
+      id: state.srvSession || newSessionId(),   /* 서버가 만든 session_id 가 있으면 그값 */
       ts: Date.now(),
       schema: 'v3.6.1',
       appVersion: APP_VER,
@@ -1593,10 +1646,23 @@
     if (sessions.length > MAX_SESSIONS) sessions = sessions.slice(0, MAX_SESSIONS);
     if (!lsSet(K_SESSIONS, sessions)) lsSet(K_SESSIONS, sessions.slice(0, 4));
 
-    sendLog(buildConfirmLog(chosen));
+    saveShared({
+      sid: chosen.id,
+      rank: chosen.rank,
+      array: chosen.order.map(function (x) { return x + 1; }),
+      top0: (state.srvTop && state.srvTop[0] && state.srvTop[0].array) || null,
+      title: chosen.memo || '',
+      purpose_id: chosen.purposeId,
+      industry_id: chosen.industryId || '',
+      content_type: chosen.contentType,
+      cut_count: chosen.cutCount,
+      at: Date.now()
+    });
+
     renderDone();
     showStep(4);
     scrollTop();
+    pushSelect(chosen);      /* 서버 기록은 화면을 막지 않고 뒤에서 보냅니다 */
   }
 
   function slotsText(card) {
@@ -1797,53 +1863,71 @@
   }
 
   /* ============================================================
-     15. 전송 (비공개 Google Form — config.js 엔트리 그대로 사용)
+     15. 전송 (Apps Script 중계 — select · outcome)
+        화면은 먼저 그려 두고, 실패하면 기기에 쌓아 두었다가 다음에 다시 보냅니다.
      ============================================================ */
-  function formReady() {
-    var f = window.ORDERCUT_FORM;
-    return !!(f && f.action && f.entries && f.entries.event);
+  function relayReady() { return !!relayUrl(); }
+
+  function setSendState(main, sub) {
+    if (!el.sendState) return;
+    el.sendState.textContent = main + (sub ? ' · ' + sub : '');
+    el.sendState.setAttribute('data-state', main.indexOf('완료') >= 0 ? 'ok' : 'wait');
   }
 
-  function queueLog(payload) {
-    var q = lsGet(K_OUTBOX, []);
-    q.push(payload);
+  function queueLog(item) {
+    if (!item || typeof item.op !== 'string' || !item.body) return;
+    var q = lsGet(K_OUTBOX, []).filter(function (x) { return x && typeof x.op === 'string'; });
+    q.push(item);
     if (q.length > MAX_OUTBOX) q = q.slice(-MAX_OUTBOX);
     lsSet(K_OUTBOX, q);
   }
 
   function flushOutbox() {
-    if (!formReady()) return;
-    var q = lsGet(K_OUTBOX, []);
-    if (!q.length) return;
+    if (!relayReady()) return;
+    var q = lsGet(K_OUTBOX, []).filter(function (x) { return x && typeof x.op === 'string'; });
+    if (!q.length) { lsSet(K_OUTBOX, []); return; }
     lsSet(K_OUTBOX, []);
-    q.forEach(function (payload) {
-      postForm(payload).then(function (ok) { if (!ok) queueLog(payload); });
+    q.forEach(function (item) {
+      relayPostOnce(item.op, item.body).catch(function (err) {
+        /* 값 자체가 틀려 거절된 것은 다시 쌓지 않습니다 */
+        if (err && err.status >= 400 && err.status < 500) return;
+        queueLog(item);
+      });
     });
   }
 
-  function postForm(payload) {
-    var f = window.ORDERCUT_FORM;
-    var body = new URLSearchParams();
-    Object.keys(payload).forEach(function (key) {
-      var entry = f.entries[key];
-      if (!entry) return;
-      var v = payload[key];
-      if (v === undefined || v === null) return;
-      body.append(entry, String(v));
-    });
-    return fetch(f.action, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-      body: body.toString()
-    }).then(function () { return true; }).catch(function () { return false; });
+  /* 확정 → op:'select' (동의했을 때만 3채널 주소를 함께) */
+  function selectBody(ch) {
+    var body = {
+      schema_version: SCHEMA_VER,
+      app_version: APP_VER,
+      data_source: relayData(),
+      session_id: ch.id,
+      chosen_rank: ch.rank,
+      array: ch.order.map(function (x) { return x + 1; }),
+      elapsed_sec: ch.elapsedSec,
+      consent_d3: ch.consentD3 === true,
+      video_title: ch.memo || ''
+    };
+    if (ch.consentD3 === true) {
+      body.youtube_channel = ch.youtubeChannel || '';
+      body.instagram_channel = ch.instagramChannel || '';
+      body.tiktok_channel = ch.tiktokChannel || '';
+    }
+    return body;
   }
 
-  function sendLog(payload) {
-    if (!formReady()) { queueLog(payload); return Promise.resolve(false); }
-    return postForm(payload).then(function (ok) {
-      if (!ok) queueLog(payload);
-      return ok;
+  function pushSelect(ch) {
+    if (!relayReady()) { setSendState('기기 저장만', '서버 주소가 비어 있습니다'); return Promise.resolve(false); }
+    setSendState('서버 기록 중', ch.id);
+    return relayPostOnce('select', selectBody(ch)).then(function (d) {
+      setSendState('서버 기록 완료', (d && d.session_id ? d.session_id : ch.id) +
+        (d && d.channel_recorded === false ? ' · 채널 주소는 저장되지 않았습니다' : ''));
+      return true;
+    }).catch(function (err) {
+      queueLog({ op: 'select', body: selectBody(ch), at: Date.now() });
+      setSendState('기기 저장 · 전송 대기', relayHint(err));
+      return false;
     });
   }
 
@@ -1901,6 +1985,7 @@
       return '<div class="perf-item">' +
         '<div class="perf-top"><span class="tag">' + esc(p.reaction || '기록') + '</span>' +
           '<span>' + fmtTime(p.ts) + '</span>' +
+          (typeof p.views === 'number' ? '<span>· 조회 ' + p.views.toLocaleString('ko-KR') + '</span>' : '') +
           (p.channel ? '<span>· ' + esc(p.channel) + '</span>' : '') +
         '</div>' +
         '<div class="perf-main">' + (url
@@ -1917,6 +2002,7 @@
     e.preventDefault();
     var yt = el.yt.value.trim();
     var tt = el.tt.value.trim();
+    var viewsRaw = el.views ? String(el.views.value || '').replace(/[,\s]/g, '') : '';
     var ok = true;
 
     if (!/^https?:\/\/.+/.test(yt)) {
@@ -1933,9 +2019,26 @@
     } else {
       el.reactErr.hidden = true;
     }
+    /* 조회수 — 서버 학습에는 이 숫자만 들어갑니다(주소·채널명은 보내지 않음) */
+    if (!/^\d{1,9}$/.test(viewsRaw)) {
+      if (el.viewsErr) el.viewsErr.hidden = false;
+      if (el.views) el.views.classList.add('bad');
+      ok = false;
+    } else {
+      if (el.viewsErr) el.viewsErr.hidden = true;
+      if (el.views) el.views.classList.remove('bad');
+    }
     if (!ok) { el.perfMsg.hidden = true; return; }
 
     var sid = el.sessionPick.value || el.sessionManual.value.trim();
+    if (!sid) {
+      el.perfMsg.hidden = false;
+      el.perfMsg.className = 'form-msg info';
+      el.perfMsg.textContent = '어떤 영상인지(세션)를 먼저 골라 주세요.';
+      return;
+    }
+    var views = Number(viewsRaw);
+    var chType = el.chType && el.chType.value ? el.chType.value : 'youtube_shorts';
     var sessions = lsGet(K_SESSIONS, []);
     var found = null;
     for (var i = 0; i < sessions.length; i++) if (sessions[i].id === sid) found = sessions[i];
@@ -1944,6 +2047,8 @@
       ts: Date.now(),
       session_id: sid,
       channel: el.channel.value.trim(),
+      channel_type: chType,
+      views: views,
       youtube_url: yt,
       tiktok_url: tt,
       reaction: state.reaction,
@@ -1958,23 +2063,35 @@
     lsSet(K_PERF, list);
     sessionOptions();
 
-    sendLog({
-      event: 'performance',
-      session_id: record.session_id,
-      category: record.category,
-      chosen_order: record.chosen_order,
-      chosen_rank: record.chosen_rank == null ? '' : String(record.chosen_rank),
-      channel: record.channel,
-      youtube_url: record.youtube_url,
-      tiktok_url: record.tiktok_url,
-      reaction: record.reaction,
-      ts: new Date().toISOString()
-    }).then(function (sent) {
+    /* op:'outcome' — 조회수·유형만 보냅니다(주소·채널명은 이 기기에만) */
+    var outcome = {
+      schema_version: SCHEMA_VER,
+      app_version: APP_VER,
+      data_source: relayData(),
+      session_id: sid,
+      d_plus: 3,
+      measured_at: new Date().toISOString(),
+      channel: { type: chType },
+      metrics: { views: views }
+    };
+    if (found && found.rank) {
+      outcome.chosen_rank = found.rank;
+      outcome.array = (found.order || found.perm || []).map(function (x) { return x + 1; });
+    }
+
+    relayPostOnce('outcome', outcome).then(function (d) {
       el.perfMsg.hidden = false;
-      el.perfMsg.className = 'form-msg ' + (sent ? 'ok' : 'info');
-      el.perfMsg.textContent = sent
-        ? '기록을 보냈습니다. 다음 배열을 맞추는 데 쓰입니다.'
-        : '이 기기에 기록했습니다. 전송 설정이 켜지면 함께 보내집니다.';
+      el.perfMsg.className = 'form-msg ok';
+      el.perfMsg.textContent = '기록을 보냈습니다. 다음 배열을 맞추는 데 쓰입니다.' +
+        (d && typeof d.relative_score === 'number' ? ' (상대 성과 ' + d.relative_score + '배)' : '');
+    }).catch(function (err) {
+      var rejected = err && err.status >= 400 && err.status < 500;
+      if (!rejected) queueLog({ op: 'outcome', body: outcome, at: Date.now() });
+      el.perfMsg.hidden = false;
+      el.perfMsg.className = 'form-msg ' + (rejected ? 'info' : 'ok');
+      el.perfMsg.textContent = (err && err.code === 'unknown_session')
+        ? '이 기기에는 남겼습니다. 다만 서버에 없는 세션이라 학습에는 쓰이지 않습니다.'
+        : '이 기기에 기록했습니다. 서버가 켜지면 함께 보내집니다.';
     });
 
     renderPerfList();
@@ -2141,6 +2258,8 @@
     state.view = [];
     state.pickIdx = -1;
     state.chosen = null;
+    state.srvSession = '';
+    state.srvTop = [];
     state.memo = '';
     state.contentType = DEFAULT_CONTENT_TYPE;
     state.cardsFrom = '';
@@ -2308,13 +2427,15 @@
     buildLocalCards: buildLocalCards, buildRecipePayload: buildRecipePayload,
     arrangeCards: arrangeCards, shuffleIdx: shuffleIdx, cardName: cardName,
     buildConfirmLog: buildConfirmLog, copySummary: copySummary,
-    showStep: showStep, formReady: formReady, apiBase: apiBase, askSeq: askSeq,
+    showStep: showStep, relayReady: relayReady, relayUrl: relayUrl, relayPost: relayPost,
+    askRecommend: askRecommend, recommendBody: recommendBody, selectBody: selectBody, pushSelect: pushSelect,
     APP_VER: APP_VER, dueSessions: dueSessions,
     d3Link: d3Link, prefSession: prefSession,
     setMemo: setMemo, copySummaryOf: copySummary,
     CONTENT_TYPES: CONTENT_TYPES, setContentType: setContentType, contentLabel: contentLabel,
     readConsent: readConsent, saveConsent: saveConsent, renderCards: renderCards,
     consentRowHTML: consentRowHTML, channelHandle: channelHandle, normChannel: normChannel,
-    readChannel: readChannel, saveChannel: saveChannel
+    readChannel: readChannel, saveChannel: saveChannel,
+    readShared: readShared, saveShared: saveShared
   };
 })();

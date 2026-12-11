@@ -177,3 +177,7 @@
   .ratio-btn .rb-t i{font-size:10px}
   .final-wire{max-width:200px}
 }
+
+/* v1.0.2 — 서버 기록 상태 한 줄 */
+#sendState{font-size:11px;color:#8a8579}
+#sendState[data-state="ok"]{color:#1f7a4d}
