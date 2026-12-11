@@ -1,5 +1,5 @@
 /* ============================================================
-   OrderCut · 영상오더컷 (v1.0.2)
+   OrderCut · 영상오더컷 (v1.0.3)
    · 화면에는 '화면 구성' 선택만 제시합니다(배열·음성 선택 없음).
    · 영상 목적 + 원본 재료 구도(raw_shot_meta)에 맞는 화면 구성 3가지를
      'A안 · B안 · C안'으로 보여 주고, 표시 순서는 그릴 때마다 Fisher–Yates로
@@ -27,7 +27,7 @@
     try { window.__ocvErrors.push('promise: ' + String(e.reason)); } catch (_) {}
   });
 
-  var APP_VER = 'v1.0.2';
+  var APP_VER = 'v1.0.3';
   var SCHEMA = 'visual-1.0.0';
   var LETTERS = ['A', 'B', 'C'];
   var K_LAST = 'ordercut.visual.last.v1';
