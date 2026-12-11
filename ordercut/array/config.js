@@ -14,5 +14,5 @@ window.ORDERCUT_RELAY = {
   url: "https://script.google.com/macros/s/AKfycbyMpHwayOQrx8evxj8yFDU7_B1xnzgkxPjxJ7iq29PU0sLAJ5lGcBnHYgv_XG7OsN0rzA/exec",
   /* 시험 기간 표시 — 실서비스 전환 시 "webapp" */
   dataSource: "internal_test",
-  timeoutMs: 22000
+  timeoutMs: 30000
 };

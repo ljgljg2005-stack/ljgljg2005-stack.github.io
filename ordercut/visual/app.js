@@ -1269,6 +1269,7 @@
 
   function relayHint(err) {
     var c = err && err.code ? String(err.code) : '';
+    if (c === 'no_relay') return '중계 주소가 설정되지 않았습니다';
     if (c === 'rate_limited') return '요청이 잠깐 몰렸습니다';
     if (c === 'unknown_session') return '서버에 없는 세션입니다';
     if (c === 'bad_value' || c === 'missing_field' || c === 'bad_schema_version') return '서버가 받지 못한 항목이 있습니다';

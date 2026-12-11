@@ -1,24 +1,14 @@
 /* ============================================================
-   OrderCut 설정 — 영상오더컷 (config.js · v1.0.0)
-   - action 을 비우면 이 기기 저장 + 요청 데이터(JSON) 출력만 동작합니다.
-   - action 을 채우면 아래 엔트리 이름에 맞춰 비공개 Google Form 으로 보냅니다.
-     (top3 칸에 화면 구성 페이로드 JSON 이 그대로 실립니다)
+   OrderCut 설정 — 영상오더컷 (config.js · v1.0.2)
+   - 웹앱은 API 키를 갖지 않습니다. 아래 RELAY(Apps Script 중계)가 키를 붙여
+     https://api.ordercut.kr 로 넘기고, 응답 JSON 을 그대로 돌려줍니다.
+   - 호출 모양: POST RELAY.url · text/plain(사전 요청 없음) · {op, body}
+     영상 화면은 op:'recommend'(세션이 없을 때) · op:'select' 만 씁니다.
+   - dataSource: 시험 기간에는 'internal_test'. 실서비스 전환 시 한 줄만 "webapp".
+   - v1.0.2: 예전 비공개 Google Form 전송 설정을 중계(RELAY)로 바꿨습니다.
    ============================================================ */
-window.ORDERCUT_FORM = {
-  action: "",
-  entries: {
-    event        : "entry.330022450",
-    session_id   : "entry.349071701",
-    category     : "entry.2027973746",
-    cut_tags     : "entry.1296183350",
-    top3         : "entry.1465051403",
-    chosen_order : "entry.1895795018",
-    chosen_rank  : "entry.28065831",
-    elapsed_sec  : "entry.1716908034",
-    channel      : "entry.147528583",
-    youtube_url  : "entry.1738420056",
-    tiktok_url   : "entry.1410026036",
-    reaction     : "entry.965737530",
-    ts           : "entry.418664304"
-  }
+window.ORDERCUT_RELAY = {
+  url: "https://script.google.com/macros/s/AKfycbyMpHwayOQrx8evxj8yFDU7_B1xnzgkxPjxJ7iq29PU0sLAJ5lGcBnHYgv_XG7OsN0rzA/exec",
+  dataSource: "internal_test",   /* 실서비스: "webapp" */
+  timeoutMs: 30000
 };

@@ -9,5 +9,5 @@
 window.ORDERCUT_RELAY = {
   url: "https://script.google.com/macros/s/AKfycbyMpHwayOQrx8evxj8yFDU7_B1xnzgkxPjxJ7iq29PU0sLAJ5lGcBnHYgv_XG7OsN0rzA/exec",
   dataSource: "internal_test",   /* 실서비스: "webapp" */
-  timeoutMs: 22000
+  timeoutMs: 30000
 };

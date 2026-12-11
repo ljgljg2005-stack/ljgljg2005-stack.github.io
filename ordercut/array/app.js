@@ -721,6 +721,7 @@
 
   function relayHint(err) {
     var c = err && err.code ? String(err.code) : '';
+    if (c === 'no_relay') return '중계 주소가 설정되지 않았습니다';
     if (c === 'rate_limited') return '요청이 잠깐 몰렸습니다. 잠시 뒤 다시 시도해 주세요';
     if (c === 'unknown_session') return '서버에 없는 세션입니다. 배열을 다시 확정해 주세요';
     if (c === 'bad_value' || c === 'missing_field' || c === 'bad_schema_version') return '보낸 값 중 서버가 받지 못한 항목이 있습니다';
@@ -1922,7 +1923,7 @@
     setSendState('서버 기록 중', ch.id);
     return relayPostOnce('select', selectBody(ch)).then(function (d) {
       setSendState('서버 기록 완료', (d && d.session_id ? d.session_id : ch.id) +
-        (d && d.channel_recorded === false ? ' · 채널 주소는 저장되지 않았습니다' : ''));
+        (ch.consentD3 === true && d && d.channel_recorded === false ? ' · 채널 주소는 저장되지 않았습니다' : ''));
       return true;
     }).catch(function (err) {
       queueLog({ op: 'select', body: selectBody(ch), at: Date.now() });
