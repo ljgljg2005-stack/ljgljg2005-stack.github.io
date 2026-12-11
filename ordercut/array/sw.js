@@ -1,12 +1,12 @@
 /* OrderCut 배열오더컷 서비스워커 — 범위: /ordercut/array/ */
-const VERSION = 'ordercut-array-v3.6.2-2026-12-11';
+const VERSION = 'ordercut-array-v3.6.3-2026-12-11';
 const SCOPE = '/ordercut/array/';
 const SHELL = [
   SCOPE,
   SCOPE + 'index.html',
-  SCOPE + 'styles.css?v=3.6.2',
-  SCOPE + 'app.js?v=3.6.2',
-  SCOPE + 'config.js?v=3.6.2',
+  SCOPE + 'styles.css?v=3.6.3',
+  SCOPE + 'app.js?v=3.6.3',
+  SCOPE + 'config.js?v=3.6.3',
   SCOPE + 'manifest.webmanifest',
   SCOPE + 'icons/icon-192.png',
   SCOPE + 'icons/icon-512.png',

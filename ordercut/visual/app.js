@@ -1,5 +1,5 @@
 /* ============================================================
-   OrderCut · 영상오더컷 (v1.0.3)
+   OrderCut · 영상오더컷 (v1.0.4)
    · 화면에는 '화면 구성' 선택만 제시합니다(배열·음성 선택 없음).
    · 영상 목적 + 원본 재료 구도(raw_shot_meta)에 맞는 화면 구성 3가지를
      'A안 · B안 · C안'으로 보여 주고, 표시 순서는 그릴 때마다 Fisher–Yates로
@@ -27,7 +27,7 @@
     try { window.__ocvErrors.push('promise: ' + String(e.reason)); } catch (_) {}
   });
 
-  var APP_VER = 'v1.0.3';
+  var APP_VER = 'v1.0.4';
   var SCHEMA = 'visual-1.0.0';
   var LETTERS = ['A', 'B', 'C'];
   var K_LAST = 'ordercut.visual.last.v1';
@@ -1215,7 +1215,6 @@
      12. 기록 — Apps Script 중계(RELAY)로 op:'select' 전송
          웹앱에는 API 키가 없습니다. 중계가 키를 붙여 api.ordercut.kr 로 넘깁니다.
      ============================================================ */
-  var RELAY_TIMEOUT_MS = (window.ORDERCUT_RELAY && window.ORDERCUT_RELAY.timeoutMs) || 22000;
 
   function relayConf() { return window.ORDERCUT_RELAY || {}; }
   function relayUrl() { return String(relayConf().url || ''); }
@@ -1231,17 +1230,13 @@
   function relayPost(op, body) {
     var url = relayUrl();
     if (!url) return Promise.reject(relayError('no_relay', 0));
-    var ctrl = ('AbortController' in window) ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, RELAY_TIMEOUT_MS);
     return fetch(url, {
       method: 'POST',
       /* text/plain 은 CORS 사전 요청(preflight)을 만들지 않습니다 */
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ op: op, body: body }),
-      signal: ctrl ? ctrl.signal : undefined
+      body: JSON.stringify({ op: op, body: body })
     }).then(function (res) {
       return res.text().then(function (text) {
-        clearTimeout(timer);
         var data = null;
         try { data = JSON.parse(text); } catch (e) {}
         if (!data || typeof data !== 'object') throw relayError('bad_response', res.status);
@@ -1249,16 +1244,13 @@
         return data;
       });
     }).catch(function (err) {
-      clearTimeout(timer);
       throw (err && err.code) ? err : relayError('network', 0);
     });
   }
 
+  /* 한 번만 보냅니다. 실패하면 기기에 쌓아 두었다가 다음에 다시 보냅니다. */
   function relayPostOnce(op, body) {
-    return relayPost(op, body).catch(function (err) {
-      if (err.status >= 400 && err.status < 500) throw err;
-      return new Promise(function (r) { setTimeout(r, 900); }).then(function () { return relayPost(op, body); });
-    });
+    return relayPost(op, body);
   }
 
   /* 웹앱 업종 'seller' 는 서버 표기 'online' 과 같은 뜻입니다 */

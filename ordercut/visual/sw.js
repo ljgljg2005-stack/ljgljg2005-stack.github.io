@@ -1,13 +1,13 @@
 /* OrderCut 영상오더컷 서비스워커 — 범위: /ordercut/visual/
    · 캐시 이름 접두어를 'ocvisual-' 로 두어 다른 OrderCut 화면의 캐시 정리와 섞이지 않게 합니다. */
-const VERSION = 'ocvisual-v1.0.3-2026-12-11';
+const VERSION = 'ocvisual-v1.0.4-2026-12-11';
 const SCOPE = '/ordercut/visual/';
 const SHELL = [
   SCOPE,
   SCOPE + 'index.html',
-  SCOPE + 'styles.css?v=1.0.3',
-  SCOPE + 'app.js?v=1.0.3',
-  SCOPE + 'config.js?v=1.0.3',
+  SCOPE + 'styles.css?v=1.0.4',
+  SCOPE + 'app.js?v=1.0.4',
+  SCOPE + 'config.js?v=1.0.4',
   SCOPE + 'manifest.webmanifest',
   SCOPE + 'icons/icon-192.png',
   SCOPE + 'icons/icon-512.png'

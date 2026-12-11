@@ -1,4 +1,4 @@
-/* OrderCut app v3.6.2 — 배열오더컷
+/* OrderCut app v3.6.3 — 배열오더컷
    · 가변 N컷(4~12) · 사진/동영상 업로드
    · 숏폼 주역 4블록 × 3슬롯 = 12슬롯(S01~S12)에 배치한 배열 3가지 중 1개 선택
    · 추천은 Apps Script 중계(RELAY → api.ordercut.kr)에서 받습니다. 점수·가중치·수식은
@@ -40,7 +40,7 @@
     try { window.__ocErrors.push('promise: ' + String(e.reason)); } catch (_) {}
   });
 
-  var APP_VER = 'v3.6.2';
+  var APP_VER = 'v3.6.3';
   var SCHEMA_VER = 'v3.6.1';   /* 서버가 아는 웹앱 버전 이름 그대로 (v2.4 로 기록됨) */
   var SITE_URL = 'https://ljgljg2005-stack.github.io/ordercut/array/';
   var D3_MS = 72 * 60 * 60 * 1000;   /* 게시 3일(72시간) 뒤 성과 기록 */
@@ -656,7 +656,6 @@
      8. 추천 서버 — Apps Script 중계(RELAY)로 op:'recommend' 를 보내고
         응답 top[] 로 A·B·C안 카드를 그립니다. 점수·가중치·공식은 서버에만 있습니다.
      ============================================================ */
-  var RELAY_TIMEOUT_MS = (window.ORDERCUT_RELAY && window.ORDERCUT_RELAY.timeoutMs) || 22000;
   var axisToken = 0;
 
   function relayConf() { return window.ORDERCUT_RELAY || {}; }
@@ -674,17 +673,13 @@
   function relayPost(op, body) {
     var url = relayUrl();
     if (!url) return Promise.reject(relayError('no_relay', 0));
-    var ctrl = ('AbortController' in window) ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, RELAY_TIMEOUT_MS);
     return fetch(url, {
       method: 'POST',
       /* text/plain 은 CORS 사전 요청(preflight)을 만들지 않습니다 */
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ op: op, body: body }),
-      signal: ctrl ? ctrl.signal : undefined
+      body: JSON.stringify({ op: op, body: body })
     }).then(function (res) {
       return res.text().then(function (text) {
-        clearTimeout(timer);
         var data = null;
         try { data = JSON.parse(text); } catch (e) {}
         if (!data || typeof data !== 'object') throw relayError('bad_response', res.status);
@@ -692,17 +687,13 @@
         return data;
       });
     }).catch(function (err) {
-      clearTimeout(timer);
       throw (err && err.code) ? err : relayError('network', 0);
     });
   }
 
-  /* 중계·API 가 잠깐 막힐 때 한 번 더 (4xx 는 값이 틀린 것이라 다시 보내지 않습니다) */
+  /* 한 번만 보냅니다. 실패하면 기기에 쌓아 두었다가 다음에 다시 보냅니다. */
   function relayPostOnce(op, body) {
-    return relayPost(op, body).catch(function (err) {
-      if (err.status >= 400 && err.status < 500) throw err;
-      return new Promise(function (r) { setTimeout(r, 900); }).then(function () { return relayPost(op, body); });
-    });
+    return relayPost(op, body);
   }
 
   /* 서버를 미리 깨워 둡니다(첫 호출 지연 방지). 결과는 쓰지 않습니다. */
